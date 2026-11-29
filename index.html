@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Principle OS" />
-  <title>Principle OS v2.4 — 제1원리 사고 및 본질 추출 워크스페이스</title>
+  <title>Principle OS v2.5 — 제1원리 사고 및 다중 브랜치 트리 워크스페이스</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -75,8 +75,8 @@
     textarea.auto-expand {
       resize: none;
       overflow: hidden;
-      min-height: 2.75rem;
-      line-height: 1.65;
+      min-height: 2.5rem;
+      line-height: 1.6;
       word-break: keep-all;
       overflow-wrap: break-word;
     }
@@ -107,7 +107,7 @@
       transition: filter 0.15s ease;
     }
     .svg-node-group:hover {
-      filter: brightness(1.08);
+      filter: brightness(1.1);
     }
   </style>
 </head>
@@ -128,7 +128,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="text-sm font-extrabold tracking-tight text-white">Principle OS</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold">v2.4</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold">v2.5</span>
             <span id="save-badge" class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 font-semibold">로컬 저장됨</span>
           </div>
         </div>
@@ -153,84 +153,107 @@
   <!-- ==================== MAIN VIEWPORT ==================== -->
   <main class="flex-1 relative overflow-hidden w-full">
 
-    <!-- TAB 1: 1. 원리 추출기 (4-STEP WORKFLOW) -->
+    <!-- TAB 1: 1. 원리 추출기 (DYNAMIC MULTI-ITEM TREE BUILDER) -->
     <section id="tab-extractor" class="scroll-area h-full w-full px-4 py-4 pb-28 space-y-4">
 
-      <!-- Active Topic Control Banner -->
+      <!-- Topic Header Card -->
       <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/45 to-slate-900 border border-indigo-500/35 space-y-2.5 shadow-xl">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider">제1원리 사고 및 본질 추출 워크스페이스</span>
+          <span class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider">다중 브랜치 제1원리 트리 빌더</span>
           <div class="flex items-center gap-1.5">
             <button onclick="app.renameCurrentTopic()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 font-semibold active:scale-95">이름 변경</button>
             <button onclick="app.deleteCurrentTopic()" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 font-semibold active:scale-95">삭제</button>
           </div>
         </div>
-        <p class="text-[11px] text-slate-400 leading-relaxed">
-          신규 무료 등급 전용 <code class="text-emerald-300 font-bold">gemini-3.8-flash</code> 3단계 지수 백오프(즉시 → 2초 → 4초) 엔진을 탑재했으며, 모든 기록은 기기(<code class="text-slate-200">localStorage</code>)에만 저장됩니다.
-        </p>
+        <div class="space-y-1">
+          <label class="block text-[11px] font-bold text-amber-300">ROOT · 탐구 주제 (트리의 최상위 뿌리)</label>
+          <textarea id="field-topic" rows="1" oninput="app.updateTopicTitle(this.value); app.autoResizeTextarea(this);" placeholder="예) 소크라테스 / 칼 포퍼" class="auto-expand w-full rounded-xl bg-slate-950 border border-amber-500/40 px-3.5 py-2.5 text-sm font-extrabold text-amber-100 placeholder-slate-600 focus:outline-none focus:border-amber-400 select-text"></textarea>
+        </div>
       </div>
 
-      <!-- STEP 1: 원재료 및 불변 교집합 -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-lg">
+      <!-- STEP 1: 원재료 및 불변 교집합 (Level 1 Tree Branches) -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
-            <h3 class="text-sm font-extrabold text-slate-100">원재료 및 불변 교집합</h3>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-100">원재료 및 불변 교집합</h3>
+              <p class="text-[10px] text-slate-400">각 교집합 항목이 트리의 1단계 핵심 가지(Branch)가 됩니다</p>
+            </div>
           </div>
           <button id="ai-btn-1" onclick="app.requestStepAdvice(1)" class="px-3 py-1.5 rounded-xl bg-emerald-600/25 border border-emerald-500/45 hover:bg-emerald-600/35 text-emerald-300 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition shrink-0">
-            <span>✨ AI 코치 조언</span>
+            <span>✨ AI 조언</span>
           </button>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-slate-300">탐구 주제</label>
-          <textarea id="field-topic" rows="1" oninput="app.updateField('topic', this.value); app.autoResizeTextarea(this);" placeholder="예) 소크라테스 / 칼 포퍼" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs font-bold text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
+        <!-- Primary Sources List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-slate-300">수집한 1급 자료 (원전 · 사상가 · 사례)</label>
+            <button onclick="app.addSourceItem()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
+              + 1급 자료 추가
+            </button>
+          </div>
+          <div id="sources-list" class="space-y-2"></div>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-slate-300">수집한 1급 자료</label>
-          <textarea id="field-sources" rows="2" oninput="app.updateField('sources', this.value); app.autoResizeTextarea(this);" placeholder="비교할 사상가, 원전, 대가, 실험 데이터를 기록하세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
+        <!-- Invariant Intersections (Level 1 Branches) -->
+        <div class="space-y-2 pt-1 border-t border-slate-800/80">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-emerald-400">불변 교집합 (Level 1 핵심 원리 가지)</label>
+            <button onclick="app.addInvariantItem()" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/45 text-emerald-300 text-[11px] font-extrabold active:scale-95 transition">
+              + 불변 교집합 추가
+            </button>
+          </div>
+          <div id="invariants-list" class="space-y-2.5"></div>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-emerald-400">현재 작성된 불변 교집합</label>
-          <textarea id="field-invariants" rows="2" oninput="app.updateField('invariants', this.value); app.autoResizeTextarea(this);" placeholder="지엽적 스타일을 걷어내고 남는 공통 원리를 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-emerald-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
-        </div>
-
-        <!-- Step 1 AI Coach Advice Box (No max-height truncation) -->
+        <!-- Step 1 AI Coach Advice Box -->
         <div id="ai-panel-1" class="hidden rounded-2xl bg-emerald-950/35 border border-emerald-500/40 p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-[11px] font-extrabold text-emerald-300">✨ 1단계 제1원리 코치 조언</span>
             <div class="flex items-center gap-1.5 flex-wrap">
               <button onclick="app.openFullAdviceModal(1)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold active:scale-95">📖 전체 화면 크게 읽기</button>
               <button onclick="app.copyAiAdvice(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95">📋 조언 복사</button>
-              <button id="ai-apply-1" onclick="app.applyAiRecommendation(1)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 항목 반영</button>
+              <button id="ai-apply-1" onclick="app.applyAiRecommendation(1)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 가지 추가</button>
             </div>
           </div>
           <div id="ai-content-1" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
         </div>
       </div>
 
-      <!-- STEP 2: 제1원리 심층 파고들기 -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-lg">
+      <!-- STEP 2: 제1원리 심층 파고들기 (Level 2 Sub-Branches Grouped by Level 1 Node) -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
-            <h3 class="text-sm font-extrabold text-slate-100">제1원리 심층 파고들기</h3>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-100">제1원리 심층 파고들기 (하위 가지 확장)</h3>
+              <p class="text-[10px] text-slate-400">1단계의 각 불변 교집합 아래에 쪼갤 수 없는 근본 전제를 뻗어 나갑니다</p>
+            </div>
           </div>
           <button id="ai-btn-2" onclick="app.requestStepAdvice(2)" class="px-3 py-1.5 rounded-xl bg-amber-600/25 border border-amber-500/45 hover:bg-amber-600/35 text-amber-300 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition shrink-0">
-            <span>✨ AI 코치 조언</span>
+            <span>✨ AI 조언</span>
           </button>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-slate-300">당연시되는 통념 / 가정</label>
-          <textarea id="field-assumptions" rows="2" oninput="app.updateField('assumptions', this.value); app.autoResizeTextarea(this);" placeholder="사람들이 의심 없이 받아들이는 기존 관습이나 착각을 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text"></textarea>
+        <!-- Common Assumptions List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-slate-300">해체할 통념 / 당연시되는 가정</label>
+            <button onclick="app.addAssumptionItem()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
+              + 통념 항목 추가
+            </button>
+          </div>
+          <div id="assumptions-list" class="space-y-2"></div>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-amber-400">더 이상 쪼갤 수 없는 근본 전제 / 물리·논리적 제약</label>
-          <textarea id="field-firstPrinciple" rows="2" oninput="app.updateField('firstPrinciple', this.value); app.autoResizeTextarea(this);" placeholder="통념을 해체하고 남은 바닥 원리(물리적·논리적 필연)를 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-amber-500/35 px-3.5 py-2.5 text-xs font-bold text-amber-100 placeholder-slate-600 focus:outline-none focus:border-amber-400 select-text"></textarea>
+        <!-- Grouped Level 2 Sub-Principles under each Level 1 Invariant -->
+        <div class="space-y-3 pt-1 border-t border-slate-800/80">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-amber-400">Level 2 · 불변 교집합별 근본 전제 (하위 파생 원리)</label>
+          </div>
+          <div id="first-principles-grouped-list" class="space-y-3"></div>
         </div>
 
         <!-- Step 2 AI Coach Advice Box -->
@@ -240,33 +263,36 @@
             <div class="flex items-center gap-1.5 flex-wrap">
               <button onclick="app.openFullAdviceModal(2)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[11px] font-bold active:scale-95">📖 전체 화면 크게 읽기</button>
               <button onclick="app.copyAiAdvice(2)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95">📋 조언 복사</button>
-              <button id="ai-apply-2" onclick="app.applyAiRecommendation(2)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 항목 반영</button>
+              <button id="ai-apply-2" onclick="app.applyAiRecommendation(2)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 가지 추가</button>
             </div>
           </div>
           <div id="ai-content-2" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
         </div>
       </div>
 
-      <!-- STEP 3: 역설계 메커니즘 -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-lg">
+      <!-- STEP 3: 역설계 메커니즘 (Level 3 Execution Leaf Nodes) -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-            <h3 class="text-sm font-extrabold text-slate-100">역설계 메커니즘</h3>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-100">역설계 메커니즘 (실행 노드)</h3>
+              <p class="text-[10px] text-slate-400">근본 전제를 현실 결과로 전환하는 작동 원리와 규칙을 추가합니다</p>
+            </div>
           </div>
           <button id="ai-btn-3" onclick="app.requestStepAdvice(3)" class="px-3 py-1.5 rounded-xl bg-blue-600/25 border border-blue-500/45 hover:bg-blue-600/35 text-blue-300 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition shrink-0">
-            <span>✨ AI 코치 조언</span>
+            <span>✨ AI 조언</span>
           </button>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-blue-300">근본 원리로부터 다시 쌓아 올린 실행 구조 / 작동 원리</label>
-          <textarea id="field-mechanism" rows="2" oninput="app.updateField('mechanism', this.value); app.autoResizeTextarea(this);" placeholder="근본 전제가 어떤 입력 → 변환 → 출력 순서로 결과를 만들어내는지 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-blue-300">실전 적용 규칙 (재현 가능한 실행 기준)</label>
-          <textarea id="field-applicationRules" rows="2" oninput="app.updateField('applicationRules', this.value); app.autoResizeTextarea(this);" placeholder="현실 문제 해결과 훈련에 즉시 적용할 구체적 행동 규칙을 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-blue-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-blue-300">Level 3 · 실행 메커니즘 및 적용 규칙</label>
+            <button onclick="app.addMechanismItem()" class="px-2.5 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/35 border border-blue-500/45 text-blue-300 text-[11px] font-extrabold active:scale-95 transition">
+              + 실행 메커니즘 추가
+            </button>
+          </div>
+          <div id="mechanisms-list" class="space-y-2.5"></div>
         </div>
 
         <!-- Step 3 AI Coach Advice Box -->
@@ -276,33 +302,46 @@
             <div class="flex items-center gap-1.5 flex-wrap">
               <button onclick="app.openFullAdviceModal(3)" class="px-2.5 py-1 rounded-lg bg-blue-500/20 border border-blue-500/40 text-blue-200 text-[11px] font-bold active:scale-95">📖 전체 화면 크게 읽기</button>
               <button onclick="app.copyAiAdvice(3)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95">📋 조언 복사</button>
-              <button id="ai-apply-3" onclick="app.applyAiRecommendation(3)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 항목 반영</button>
+              <button id="ai-apply-3" onclick="app.applyAiRecommendation(3)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 노드 추가</button>
             </div>
           </div>
           <div id="ai-content-3" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
         </div>
       </div>
 
-      <!-- STEP 4: 반증 및 스트레스 테스트 -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-lg">
+      <!-- STEP 4: 반증 및 스트레스 테스트 (Level 3/4 Falsification & Final Leaf Nodes) -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
-            <h3 class="text-sm font-extrabold text-slate-100">반증 및 스트레스 테스트</h3>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-100">반증 및 스트레스 테스트 (반례 · 최종 노드)</h3>
+              <p class="text-[10px] text-slate-400">원리가 무너지는 반례 조건과 보완된 최종 결론을 추가합니다</p>
+            </div>
           </div>
           <button id="ai-btn-4" onclick="app.requestStepAdvice(4)" class="px-3 py-1.5 rounded-xl bg-purple-600/25 border border-purple-500/45 hover:bg-purple-600/35 text-purple-300 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition shrink-0">
-            <span>✨ AI 코치 조언</span>
+            <span>✨ AI 조언</span>
           </button>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-rose-400">이 원리가 무너지는 반례 조건 / 포퍼식 반증 시나리오</label>
-          <textarea id="field-falsification" rows="2" oninput="app.updateField('falsification', this.value); app.autoResizeTextarea(this);" placeholder="어떤 극단적 조건이나 반례에서 이 원리가 무너지는지 기록하세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-rose-100 placeholder-slate-600 focus:outline-none focus:border-rose-500/60 select-text"></textarea>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-rose-400">반례 조건 / 포퍼식 반증 시나리오</label>
+            <button onclick="app.addFalsificationItem()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold active:scale-95 transition">
+              + 반증 시나리오 추가
+            </button>
+          </div>
+          <div id="falsifications-list" class="space-y-2.5"></div>
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-bold text-purple-300">수정·보완된 최종 원리</label>
-          <textarea id="field-finalPrinciple" rows="2" oninput="app.updateField('finalPrinciple', this.value); app.autoResizeTextarea(this);" placeholder="반증 테스트를 통과하여 한계 조건까지 통합한 최종 원리를 완성하세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-purple-500/35 px-3.5 py-2.5 text-xs font-bold text-purple-100 placeholder-slate-600 focus:outline-none focus:border-purple-400 select-text"></textarea>
+        <div class="space-y-2 pt-1 border-t border-slate-800/80">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-purple-300">수정·보완된 최종 원리 (완성 노드)</label>
+            <button onclick="app.addFinalPrincipleItem()" class="px-2.5 py-1 rounded-lg bg-purple-600/25 hover:bg-purple-600/35 border border-purple-500/45 text-purple-300 text-[11px] font-extrabold active:scale-95 transition">
+              + 최종 원리 추가
+            </button>
+          </div>
+          <div id="final-principles-list" class="space-y-2.5"></div>
         </div>
 
         <!-- Step 4 AI Coach Advice Box -->
@@ -312,7 +351,7 @@
             <div class="flex items-center gap-1.5 flex-wrap">
               <button onclick="app.openFullAdviceModal(4)" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-200 text-[11px] font-bold active:scale-95">📖 전체 화면 크게 읽기</button>
               <button onclick="app.copyAiAdvice(4)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95">📋 조언 복사</button>
-              <button id="ai-apply-4" onclick="app.applyAiRecommendation(4)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 항목 반영</button>
+              <button id="ai-apply-4" onclick="app.applyAiRecommendation(4)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 최종 원리 추가</button>
             </div>
           </div>
           <div id="ai-content-4" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
@@ -322,24 +361,24 @@
       <!-- Bottom Quick Action Buttons -->
       <div class="pt-1 space-y-2.5">
         <button onclick="app.openFullDocModal()" class="w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-750 border border-slate-700 text-amber-300 text-xs font-extrabold active:scale-[0.99] transition flex items-center justify-center gap-2">
-          <span>📑 내 기록 전체 한눈에 보기 (4단계 + AI 조언 통합)</span>
+          <span>📑 내 기록 전체 한눈에 보기 (계층 트리 + AI 조언 통합)</span>
         </button>
         <button onclick="app.switchTab('diagram')" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-extrabold shadow-xl shadow-indigo-600/30 active:scale-[0.99] transition flex items-center justify-center gap-2">
-          <span>🌳 원리 트리 캔버스에서 계층 구조 보기 →</span>
+          <span>🌳 다중 브랜치 원리 트리 맵 보기 →</span>
         </button>
       </div>
     </section>
 
-    <!-- TAB 2: 2. 원리 트리 캔버스 (DYNAMIC MULTI-LINE SVG TREE + NODE EDITING) -->
+    <!-- TAB 2: 2. 원리 트리 맵 (INTERACTIVE MULTI-BRANCH SVG TREE DIAGRAM) -->
     <section id="tab-diagram" class="hidden h-full w-full relative overflow-hidden">
-      <!-- Legend & Zoom Readout -->
+      <!-- Top Legend & Zoom Badge -->
       <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
         <div class="flex flex-wrap gap-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">탐구 주제</span>
-          <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">1. 불변 교집합</span>
-          <span class="px-2 py-0.5 rounded-md bg-yellow-500/20 border border-yellow-500/40 text-yellow-200 text-[10px] font-bold">2. 제1원리</span>
-          <span class="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-300 text-[10px] font-bold">3. 메커니즘</span>
-          <span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-bold">4. 최종 원리</span>
+          <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">ROOT 주제</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">L1 불변 교집합</span>
+          <span class="px-2 py-0.5 rounded-md bg-yellow-500/20 border border-yellow-500/40 text-yellow-200 text-[10px] font-bold">L2 제1원리</span>
+          <span class="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-300 text-[10px] font-bold">L3 메커니즘</span>
+          <span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-bold">L3 반증·최종</span>
         </div>
         <span id="zoom-readout" class="px-2.5 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-slate-200 text-[10px] font-extrabold">100%</span>
       </div>
@@ -360,24 +399,26 @@
       <!-- Floating Bottom Controls -->
       <div class="absolute bottom-4 left-3 right-3 z-20 flex flex-col items-center gap-2 pointer-events-none">
         <div class="px-3 py-1 rounded-full bg-slate-950/90 border border-slate-800 text-[10px] text-slate-300 shadow">
-          노드 탭 시 즉시 편집 · 줄바꿈 자동 높이 박스 · 드래그/핀치 줌 지원
+          노드 탭 시 편집/하위 가지 추가 · 손가락 드래그/핀치 줌 지원
         </div>
         <div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/90 p-1.5 rounded-2xl shadow-2xl pointer-events-auto max-w-full">
-          <button onclick="app.zoomBy(0.15)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold active:scale-95 transition">＋ 확대</button>
-          <button onclick="app.zoomBy(-0.15)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold active:scale-95 transition">－ 축소</button>
+          <button onclick="app.openQuickAddNodeModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold active:scale-95 transition">+ 노드 추가</button>
+          <button onclick="app.zoomBy(0.15)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold active:scale-95 transition">＋</button>
+          <button onclick="app.zoomBy(-0.15)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold active:scale-95 transition">－</button>
           <button onclick="app.fitDiagramToScreen(true)" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95 transition">화면 맞춤</button>
-          <button onclick="app.exportDiagramPNG()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold active:scale-95 transition">PNG 저장</button>
+          <button onclick="app.exportDiagramSVG()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">SVG</button>
+          <button onclick="app.exportDiagramPNG()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold active:scale-95 transition">PNG</button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: 3. 설치·유지보수 (GEMINI-3.8-FLASH 3-STAGE BACKOFF ENGINE, BACKUP & HTML EXPORT) -->
+    <!-- TAB 3: 3. 설치·유지보수 (GEMINI-3.8-FLASH ENGINE, BACKUP & HTML EXPORT) -->
     <section id="tab-system" class="hidden scroll-area h-full w-full px-4 py-4 pb-28 space-y-4">
 
       <!-- Version Banner -->
       <div class="rounded-2xl bg-indigo-950/50 border border-indigo-500/40 px-4 py-3 flex items-center justify-between gap-2">
-        <div class="text-xs font-extrabold text-indigo-200">Principle OS v2.4 — gemini-3.8-flash 3단계 지수 백오프 엔진</div>
-        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold shrink-0">Free-Tier 확정</span>
+        <div class="text-xs font-extrabold text-indigo-200">Principle OS v2.5 — 다중 브랜치 트리 & gemini-3.8-flash</div>
+        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold shrink-0">100% 로컬 저장</span>
       </div>
 
       <!-- Gemini API Configuration & Immediate Diagnosis -->
@@ -391,8 +432,7 @@
         </div>
 
         <p class="text-xs text-slate-300 leading-relaxed">
-          지원 종료 모델(<code class="text-rose-300">2.0/2.5</code>) 및 무료 한도 0 모델(<code class="text-rose-300">3.1-pro</code>)을 모두 제거하고, 신규 Google AI Studio 키(<code class="text-amber-300">AQ.Ab8...</code> / <code class="text-amber-300">AIza...</code>)에서 작동하는 <strong class="text-emerald-300">gemini-3.8-flash 단독 3단계 지수 백오프 재시도</strong>를 적용했습니다:<br/>
-          <span class="text-emerald-300 font-semibold">① 즉시 호출 (10초) → ② 혼잡 시 2초 대기 재시도 → ③ 4초 대기 마지막 재시도</span>
+          신규 Google AI Studio 키(<code class="text-amber-300">AQ.Ab8...</code>) 및 표준 키(<code class="text-amber-300">AIza...</code>)를 자동 정제하며, <strong class="text-emerald-300">gemini-3.8-flash</strong> 모델(10초 타임아웃 · 8,192 토큰 출력 · 일일 무료 한도 429 도달 시 불필요한 재시도 없이 즉시 안내)을 사용합니다.
         </p>
 
         <div class="flex gap-2">
@@ -414,7 +454,7 @@
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3 shadow-lg">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-slate-100">데이터 백업 · 복원 · GitHub 배포 파일 추출</h3>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold">100% 로컬 저장</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold">JSON / HTML</span>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -442,8 +482,8 @@
           </button>
         </div>
         <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 text-xs text-slate-300 leading-relaxed space-y-1.5">
-          <div><strong class="text-amber-300">1. 배포 업데이트:</strong> 위 <strong>[📥 앱 소스코드(.html) 다운로드 (index.html)]</strong> 버튼으로 내려받은 파일을 GitHub 저장소(<code class="text-slate-200">Add file → Upload files</code>)에 덮어쓴 뒤 <strong>Commit changes</strong>를 누릅니다.</div>
-          <div><strong class="text-emerald-300">2. 홈 화면 앱 실행:</strong> 약 1분 뒤 GitHub Pages 주소를 새로고침하면 기존 기록과 API 키는 유지된 채 <strong>v2.4</strong>로 자동 업데이트됩니다. 처음 설치할 때는 Chrome 메뉴(⋮) → <strong>홈 화면에 추가 / 앱 설치</strong>를 선택하세요.</div>
+          <div><strong class="text-amber-300">1. 배포 업데이트:</strong> 위 <strong>[📥 앱 소스코드(.html) 다운로드 (index.html)]</strong> 버튼으로 내려받은 파일을 GitHub 저장소에 덮어쓴 뒤 <strong>Commit changes</strong>를 누릅니다.</div>
+          <div><strong class="text-emerald-300">2. 자동 데이터 호환:</strong> 기존 v2.4 이하에서 저장한 단일 텍스트 기록도 v2.5에서 자동으로 다중 트리 항목으로 변환되어 안전하게 유지됩니다.</div>
         </div>
       </div>
 
@@ -459,7 +499,7 @@
 
     <button onclick="app.switchTab('diagram')" id="nav-diagram" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 transition">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4m0 0-5.5 5m5.5-5 5.5 5"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/></svg>
-      <span class="text-[11px] font-bold">2. 원리 트리 캔버스</span>
+      <span class="text-[11px] font-bold">2. 원리 트리 맵</span>
     </button>
 
     <button onclick="app.switchTab('system')" id="nav-system" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 transition">
@@ -472,7 +512,7 @@
   <div id="full-doc-modal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
     <header class="pt-safe px-4 pb-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
       <div class="min-w-0">
-        <div class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">내 기록 전체 한눈에 보기 (4단계 + 코치 조언)</div>
+        <div class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">내 기록 전체 한눈에 보기 (계층 트리 + 코치 조언)</div>
         <h2 id="full-doc-title" class="text-sm font-extrabold text-white truncate">탐구 주제</h2>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -516,17 +556,56 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: 트리 노드 즉시 편집 ==================== -->
+  <!-- ==================== MODAL 4: 트리 노드 편집 & 하위 가지 추가 ==================== -->
   <div id="node-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 id="node-edit-title" class="text-sm font-extrabold text-white">노드 내용 편집</h3>
+        <h3 id="node-edit-title" class="text-sm font-extrabold text-white">트리 노드 편집</h3>
         <button onclick="app.closeNodeEditModal()" class="text-xs text-slate-400 hover:text-white">✕</button>
       </div>
       <div id="node-edit-fields" class="space-y-3"></div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="app.closeNodeEditModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">취소</button>
-        <button onclick="app.saveNodeEdit()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">저장 및 캔버스 반영</button>
+      <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+        <button id="node-add-child-btn" onclick="app.addChildFromNodeModal()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600/25 border border-emerald-500/45 text-emerald-300 text-xs font-extrabold active:scale-95 transition">
+          + 하위 가지 추가
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="app.closeNodeEditModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">취소</button>
+          <button onclick="app.saveNodeEdit()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: 트리 맵 내 빠른 노드 추가 ==================== -->
+  <div id="quick-add-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">+ 트리 노드 직접 추가</h3>
+        <button onclick="app.closeQuickAddNodeModal()" class="text-xs text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">추가할 트리 계층 선택</label>
+          <select id="quick-add-type" onchange="app.onQuickAddTypeChange()" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+            <option value="invariant">Level 1 · 불변 교집합 (핵심 가지)</option>
+            <option value="firstPrinciple">Level 2 · 제1원리 근본 전제 (하위 파생 가지)</option>
+            <option value="mechanism">Level 3 · 역설계 실행 메커니즘</option>
+            <option value="falsification">Level 3 · 반증 / 반례 시나리오</option>
+            <option value="finalPrinciple">Level 3 · 최종 보완된 원리</option>
+          </select>
+        </div>
+        <div id="quick-add-parent-wrap" class="hidden">
+          <label class="block text-[11px] font-bold text-emerald-300 mb-1">연결할 상위 불변 교집합(Level 1)</label>
+          <select id="quick-add-parent" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">노드 내용</label>
+          <textarea id="quick-add-text" rows="3" placeholder="트리에 추가할 원리 또는 실행 규칙을 입력하세요." class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-indigo-500 select-text"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="app.closeQuickAddNodeModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">취소</button>
+        <button onclick="app.confirmQuickAddNode()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">트리에 추가</button>
       </div>
     </div>
   </div>
@@ -536,10 +615,10 @@
     <div id="toast-msg" class="px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-white shadow-2xl whitespace-nowrap"></div>
   </div>
 
-  <!-- ==================== APPLICATION LOGIC (v2.4) ==================== -->
+  <!-- ==================== APPLICATION LOGIC (v2.5) ==================== -->
   <script>
     /**
-     * 1. PWA Manifest & Service Worker Setup (Inline Data URI / Blob)
+     * 1. PWA Manifest & Service Worker Setup
      */
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -555,9 +634,9 @@
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
 
         const manifest = {
-          name: 'Principle OS v2.4 - 제1원리 사고 워크스페이스',
+          name: 'Principle OS v2.5 - 제1원리 다중 브랜치 트리 워크스페이스',
           short_name: 'Principle OS',
-          description: '제1원리 사고 및 본질 추출 4단계 워크플로우 & 원리 트리 캔버스 (gemini-3.8-flash)',
+          description: '제1원리 사고 및 다중 브랜치 트리 구축 PWA (gemini-3.8-flash)',
           start_url: '.',
           display: 'standalone',
           background_color: '#090d16',
@@ -576,7 +655,7 @@
 
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
           const swCode = `
-            const CACHE_NAME = 'principle-os-v2-4';
+            const CACHE_NAME = 'principle-os-v2-5';
             self.addEventListener('install', (e) => {
               self.skipWaiting();
               e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
@@ -604,7 +683,7 @@
     })();
 
     /**
-     * 2. API Key Auto-Sanitizer (Extracts pure AQ.* or AIza* ASCII token)
+     * 2. API Key Sanitization & Description
      */
     function sanitizeApiKey(raw) {
       if (!raw) return '';
@@ -617,33 +696,31 @@
     }
 
     function describeApiKey(key) {
-      if (!key) return { label: '미설정', typeText: '미설정', isAQ: false };
+      if (!key) return { label: '미설정', typeText: '미설정' };
       if (key.startsWith('AQ.')) {
         return {
           label: `신규 Google AI Studio 키 (AQ.*) · ${key.length}자`,
-          typeText: '신규 Google AI Studio 키 (AQ.*)',
-          isAQ: true
+          typeText: '신규 Google AI Studio 키 (AQ.*)'
         };
       }
       if (key.startsWith('AIza')) {
         return {
           label: `표준 키 (AIza.*) · ${key.length}자`,
-          typeText: '표준 키 (AIza.*)',
-          isAQ: false
+          typeText: '표준 키 (AIza.*)'
         };
       }
       return {
         label: `사용자 지정 키 · ${key.length}자`,
-        typeText: '사용자 지정 키',
-        isAQ: false
+        typeText: '사용자 지정 키'
       };
     }
 
     /**
-     * 3. Default Sample Topic ('소크라테스 / 칼 포퍼') & Storage Keys
+     * 3. Hierarchical Multi-Branch Data Model & Migration from v2.4
      */
-    const STORAGE_KEY = 'principle_os_v2_4_topics';
+    const STORAGE_KEY = 'principle_os_v2_5_topics';
     const LEGACY_STORAGE_KEYS = [
+      'principle_os_v2_4_topics',
       'principle_os_v2_3_topics',
       'principle_os_v2_2_topics',
       'principle_os_v2_1_topics',
@@ -651,30 +728,148 @@
     ];
     const API_KEY_STORAGE = 'principle_os_gemini_api_key_v1';
 
+    function uid(prefix = 'id') {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function splitLinesToArray(str) {
+      if (!str || !String(str).trim()) return [];
+      return String(str)
+        .split(/\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
     function createDefaultTopic() {
+      const inv1Id = uid('inv');
+      const inv2Id = uid('inv');
       return {
         id: 'topic-socrates-popper-' + Date.now(),
         topic: '소크라테스 / 칼 포퍼',
-        sources: '소크라테스 (산파술·반박술 문답법 — 아테네 광장의 변증법적 질문)\n칼 포퍼 (<추측과 논박>, <과학적 발견의 논리> — 반증주의 인식론)',
-        invariants: '무지의 지 / 나는 내가 알지 못하는 것만 안다 / 모든 것은 잠정적 가설이다\n절대 진리의 증명이 아닌 모순과 오류의 제거를 통해서만 앎이 전진한다.',
-        assumptions: '확실한 근거로 최종 증명된 지식만이 참된 앎이며, 권위·전통·다수의 합의가 진리를 보장한다는 통념',
-        firstPrinciple: '인간은 절대 진리를 한 번에 소유할 수 없으며, 오직 치열한 비판과 반박(오류 소거)을 견뎌낸 잠정적 가설만이 살아남는다.',
-        mechanism: '① 반증 가능한 명확한 가설(추측) 수립 → ② 의도적 반례 및 모순 충돌 테스트 → ③ 오류 폐기 후 더 설명력 높은 가설로 재구성',
-        applicationRules: '새로운 결론이나 전략을 세울 때마다 "이 주장이 틀렸음을 증명할 반증 조건 2가지"를 먼저 기록하고 검증한다.',
-        falsification: '어떠한 반례로도 검증 불가능하게 만든 순환 논리(독단론)이거나, 질문 자체를 권위로 봉쇄하는 폐쇄적 집단에서는 작동하지 않는다.',
-        finalPrinciple: '모든 결론은 반박 테스트를 대기하는 잠정적 가설이며, 지식의 성장은 정당화가 아닌 체계적 오류 제거의 연속이다.',
+        sources: [
+          { id: uid('src'), text: '소크라테스 — 산파술과 반박술(엘렌코스)을 통한 무지의 자각' },
+          { id: uid('src'), text: '칼 포퍼 — <추측과 논박>, 검증이 아닌 반증 가능성을 과학의 기준으로 제시' }
+        ],
+        invariants: [
+          { id: inv1Id, text: '오류 제거를 통한 점진적 접근: 절대 진리의 한 번에 증명이 아니라 모순과 거짓을 걷어냄으로써 앎이 전진한다.' },
+          { id: inv2Id, text: '권위와 독단의 해체: 모든 명제와 결론은 치열한 비판과 반박 테스트를 대기하는 잠정적 가설이다.' }
+        ],
+        assumptions: [
+          { id: uid('asm'), text: '확실한 근거로 최종 증명된 지식만이 참된 앎이며, 권위나 다수의 합의가 진리를 보장한다는 통념' }
+        ],
+        firstPrinciples: [
+          { id: uid('fp'), parentId: inv1Id, text: '인간은 완전한 진리를 소유할 수 없으므로, 오직 틀린 가설을 소거하는 과정만이 유일한 인식의 엔진이다.' },
+          { id: uid('fp'), parentId: inv2Id, text: '반증 불가능하게 닫힌 주장은 지식이 아니라 독단이며, 깨질 위험을 감수할 때만 검증력이 생긴다.' }
+        ],
+        mechanisms: [
+          { id: uid('mec'), parentId: inv1Id, text: '① 반증 가능한 가설(추측) 수립 → ② 의도적 반례 충돌 테스트 → ③ 오류 폐기 후 더 정교한 가설로 재구성' },
+          { id: uid('mec'), parentId: inv2Id, text: '실전 적용 규칙: 중요한 판단을 내릴 때마다 "이 결론이 틀렸음을 입증할 반증 조건 2가지"를 먼저 적는다.' }
+        ],
+        falsifications: [
+          { id: uid('fal'), text: '반례 제시 자체를 권위로 봉쇄하거나 어떤 결과도 자기합리화로 해석하는 순환 논리 환경에서는 작동하지 않는다.' }
+        ],
+        finalPrinciples: [
+          { id: uid('fin'), text: '모든 결론은 반박 테스트를 대기하는 잠정적 가설이며, 지식의 성장은 정당화가 아닌 체계적 오류 제거의 연속이다.' }
+        ],
         aiAdvices: {}
       };
     }
 
-    /**
-     * 4. Dynamic SVG Tree Layout Helpers (Multi-line Korean Wrapping, Zero '...' Ellipsis)
-     */
-    const NODE_W = 284;
-    const MIN_NODE_H = 112;
-    const NODE_GAP_Y = 58;
+    function normalizeTopic(raw) {
+      const t = { ...raw };
+      t.id = t.id || uid('topic');
+      t.topic = t.topic || '제목 없는 탐구 주제';
 
-    function wrapKoreanLines(text, maxChars = 22) {
+      // Migrate sources
+      if (Array.isArray(t.sources)) {
+        t.sources = t.sources.map(item => typeof item === 'string' ? { id: uid('src'), text: item } : { id: item.id || uid('src'), text: item.text || '' });
+      } else {
+        const arr = splitLinesToArray(t.sources);
+        t.sources = arr.length ? arr.map(text => ({ id: uid('src'), text })) : [{ id: uid('src'), text: '' }];
+      }
+
+      // Migrate invariants (Level 1 Branches)
+      if (Array.isArray(t.invariants)) {
+        t.invariants = t.invariants.map(item => typeof item === 'string' ? { id: uid('inv'), text: item } : { id: item.id || uid('inv'), text: item.text || '' });
+      } else {
+        const arr = splitLinesToArray(t.invariants);
+        t.invariants = arr.length ? arr.map(text => ({ id: uid('inv'), text })) : [{ id: uid('inv'), text: '' }];
+      }
+      if (t.invariants.length === 0) {
+        t.invariants.push({ id: uid('inv'), text: '' });
+      }
+      const defaultInvId = t.invariants[0].id;
+
+      // Migrate assumptions
+      if (Array.isArray(t.assumptions)) {
+        t.assumptions = t.assumptions.map(item => typeof item === 'string' ? { id: uid('asm'), text: item } : { id: item.id || uid('asm'), text: item.text || '' });
+      } else {
+        const arr = splitLinesToArray(t.assumptions);
+        t.assumptions = arr.length ? arr.map(text => ({ id: uid('asm'), text })) : [{ id: uid('asm'), text: '' }];
+      }
+
+      // Migrate firstPrinciples (Level 2 Sub-branches linked to parentId)
+      if (Array.isArray(t.firstPrinciples)) {
+        t.firstPrinciples = t.firstPrinciples.map(item => ({
+          id: item.id || uid('fp'),
+          parentId: t.invariants.some(inv => inv.id === item.parentId) ? item.parentId : defaultInvId,
+          text: item.text || ''
+        }));
+      } else {
+        const arr = splitLinesToArray(t.firstPrinciple);
+        t.firstPrinciples = arr.length
+          ? arr.map(text => ({ id: uid('fp'), parentId: defaultInvId, text }))
+          : [{ id: uid('fp'), parentId: defaultInvId, text: '' }];
+      }
+
+      // Migrate mechanisms (Level 3 Execution nodes)
+      if (Array.isArray(t.mechanisms)) {
+        t.mechanisms = t.mechanisms.map(item => ({
+          id: item.id || uid('mec'),
+          parentId: item.parentId || defaultInvId,
+          text: item.text || ''
+        }));
+      } else {
+        const combined = [
+          ...splitLinesToArray(t.mechanism),
+          ...splitLinesToArray(t.applicationRules).map(r => `실전 규칙: ${r}`)
+        ];
+        t.mechanisms = combined.length
+          ? combined.map(text => ({ id: uid('mec'), parentId: defaultInvId, text }))
+          : [{ id: uid('mec'), parentId: defaultInvId, text: '' }];
+      }
+
+      // Migrate falsifications
+      if (Array.isArray(t.falsifications)) {
+        t.falsifications = t.falsifications.map(item => typeof item === 'string' ? { id: uid('fal'), text: item } : { id: item.id || uid('fal'), text: item.text || '' });
+      } else {
+        const arr = splitLinesToArray(t.falsification);
+        t.falsifications = arr.length ? arr.map(text => ({ id: uid('fal'), text })) : [{ id: uid('fal'), text: '' }];
+      }
+
+      // Migrate finalPrinciples
+      if (Array.isArray(t.finalPrinciples)) {
+        t.finalPrinciples = t.finalPrinciples.map(item => typeof item === 'string' ? { id: uid('fin'), text: item } : { id: item.id || uid('fin'), text: item.text || '' });
+      } else {
+        const arr = splitLinesToArray(t.finalPrinciple);
+        t.finalPrinciples = arr.length ? arr.map(text => ({ id: uid('fin'), text })) : [{ id: uid('fin'), text: '' }];
+      }
+
+      if (!t.aiAdvices || typeof t.aiAdvices !== 'object') {
+        t.aiAdvices = {};
+      }
+      return t;
+    }
+
+    /**
+     * 4. Dynamic Multi-Branch SVG Tree Layout Helpers
+     */
+    const NODE_W = 246;
+    const MIN_NODE_H = 92;
+    const H_GAP = 26;
+    const V_GAP = 54;
+
+    function wrapKoreanLines(text, maxChars = 20) {
       const clean = String(text || '').replace(/\r/g, '').trim();
       if (!clean) return ['(미입력)'];
       const paragraphs = clean.split('\n');
@@ -706,17 +901,17 @@
     }
 
     /**
-     * 5. Main Application Controller (v2.4 — gemini-3.8-flash 3-Stage Exponential Backoff)
+     * 5. Main Application Controller (v2.5)
      */
     const app = {
       topics: [],
       currentId: null,
       activeTab: 'extractor',
       fullAdviceStep: null,
-      editingNodeId: null,
+      editingNodeMeta: null,
 
       // SVG Camera State
-      cam: { x: 40, y: 56, scale: 0.9 },
+      cam: { x: 40, y: 56, scale: 0.85 },
       isPanning: false,
       panStart: { x: 0, y: 0 },
       camStart: { x: 0, y: 0 },
@@ -724,7 +919,6 @@
       pointerDownPos: { x: 0, y: 0 },
 
       init() {
-        // Auto-sanitize existing key on startup
         const rawKey = localStorage.getItem(API_KEY_STORAGE);
         if (rawKey) {
           const clean = sanitizeApiKey(rawKey);
@@ -758,7 +952,7 @@
       autoResizeTextarea(el) {
         if (!el) return;
         el.style.height = 'auto';
-        el.style.height = Math.max(44, el.scrollHeight) + 'px';
+        el.style.height = Math.max(40, el.scrollHeight) + 'px';
       },
 
       resizeAllTextareas() {
@@ -778,7 +972,7 @@
         }
       },
 
-      /* ---------------- GEMINI API ENGINE (v2.4: gemini-3.8-flash Exclusive 3-Attempt Backoff) ---------------- */
+      /* ---------------- GEMINI API ENGINE (gemini-3.8-flash, Smart 429 Stop, 503 Backoff) ---------------- */
       getCleanApiKey() {
         const raw = localStorage.getItem(API_KEY_STORAGE) || '';
         const cleaned = sanitizeApiKey(raw);
@@ -799,33 +993,27 @@
           return { ok: false, message: '유효한 ASCII API 키가 아닙니다.' };
         }
 
-        /**
-         * Exclusive Model: gemini-3.8-flash (3-attempt exponential backoff)
-         * Attempt 1: immediate call with 10s AbortController timeout
-         * Attempt 2: wait 2000ms on HTTP 503/429/timeout, then retry with 10s timeout
-         * Attempt 3: wait 4000ms on HTTP 503/429/timeout, then final retry with 10s timeout
-         */
         const MODEL_NAME = 'gemini-3.8-flash';
         const attempts = [
           {
             attemptNum: 1,
             delayBeforeMs: 0,
             timeoutMs: 10000,
-            activeMsg: 'gemini-3.8-flash 즉시 연결 시도 중 (1/3 · 제한시간 10초)...'
+            activeMsg: 'gemini-3.8-flash 연결 중 (1/3 · 제한시간 10초)...'
           },
           {
             attemptNum: 2,
             delayBeforeMs: 2000,
             timeoutMs: 10000,
-            waitMsg: '1차 트래픽 혼잡(503) — 2초 후 자동 재시도 중 (2/3)...',
-            activeMsg: 'gemini-3.8-flash 2차 재시도 연결 중 (2/3 · 제한시간 10초)...'
+            waitMsg: '일시적 혼잡(503) — 2초 후 자동 재시도 중 (2/3)...',
+            activeMsg: 'gemini-3.8-flash 2차 재시도 중 (2/3)...'
           },
           {
             attemptNum: 3,
             delayBeforeMs: 4000,
             timeoutMs: 10000,
-            waitMsg: '2차 트래픽 혼잡(503) — 4초 후 마지막 재시도 중 (3/3)...',
-            activeMsg: 'gemini-3.8-flash 마지막 재시도 연결 중 (3/3 · 제한시간 10초)...'
+            waitMsg: '일시적 혼잡(503) — 4초 후 마지막 재시도 중 (3/3)...',
+            activeMsg: 'gemini-3.8-flash 마지막 재시도 중 (3/3)...'
           }
         ];
 
@@ -844,15 +1032,11 @@
           const step = attempts[i];
 
           if (step.delayBeforeMs > 0) {
-            if (onStatus && step.waitMsg) {
-              onStatus(step.waitMsg);
-            }
+            if (onStatus && step.waitMsg) onStatus(step.waitMsg);
             await sleep(step.delayBeforeMs);
           }
 
-          if (onStatus) {
-            onStatus(step.activeMsg);
-          }
+          if (onStatus) onStatus(step.activeMsg);
 
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(safeAsciiKey)}`;
           const controller = new AbortController();
@@ -878,16 +1062,9 @@
               const text = parts.map(p => p.text || '').join('');
               if (text) {
                 const elapsedSec = ((performance.now() - overallStart) / 1000).toFixed(2);
-                return {
-                  ok: true,
-                  model: MODEL_NAME,
-                  attemptNum: step.attemptNum,
-                  elapsedSec,
-                  text
-                };
+                return { ok: true, model: MODEL_NAME, attemptNum: step.attemptNum, elapsedSec, text };
               }
-              lastErrorDetail = `[HTTP 200 / 모델: ${MODEL_NAME} / 시도 ${step.attemptNum}/3] 응답 본문이 비어 있습니다.`;
-              if (i < attempts.length - 1) continue;
+              lastErrorDetail = `[HTTP 200 / 모델: ${MODEL_NAME}] 응답 본문이 비어 있습니다.`;
               return { ok: false, message: lastErrorDetail };
             }
 
@@ -900,19 +1077,18 @@
 
             const apiMsg = errJson?.error?.message || rawErrText.slice(0, 340) || '상세 오류 메시지 없음';
             const apiStatus = errJson?.error?.status || '';
-            lastErrorDetail = `[HTTP ${response.status} ${apiStatus} / 모델: ${MODEL_NAME} / 시도 ${step.attemptNum}/3]\n사유: ${apiMsg}`;
+            lastErrorDetail = `[HTTP ${response.status} ${apiStatus} / 모델: ${MODEL_NAME}]\n사유: ${apiMsg}`;
 
-            // Retry only on transient overload / rate-limit statuses (503 or 429)
-            const isTransient = (response.status === 503 || response.status === 429);
-            if (isTransient && i < attempts.length - 1) {
-              if (onStatus) {
-                const nextStep = attempts[i + 1];
-                onStatus(
-                  response.status === 503
-                    ? nextStep.waitMsg
-                    : `${step.attemptNum}차 요청 제한(429) — ${nextStep.delayBeforeMs / 1000}초 후 자동 재시도 중 (${nextStep.attemptNum}/3)...`
-                );
-              }
+            // Immediately stop on 429 quota exceeded to save quota and avoid pointless waiting
+            if (response.status === 429) {
+              return {
+                ok: false,
+                message: `${lastErrorDetail}\n\n💡 안내: Google AI Studio 무료 등급 일일 할당량(20회)에 도달했습니다. 할당량 초기화(한국 시간 오후 5시경) 후 다시 이용하시거나 다른 Google 계정의 무료 키를 입력해 주세요.`
+              };
+            }
+
+            // Retry only on transient HTTP 503 overload
+            if (response.status === 503 && i < attempts.length - 1) {
               continue;
             }
 
@@ -922,14 +1098,8 @@
             const waitedSec = ((performance.now() - attemptStart) / 1000).toFixed(1);
 
             if (err && err.name === 'AbortError') {
-              lastErrorDetail = `[요청 시간 초과 (${(step.timeoutMs / 1000).toFixed(0)}초) / 모델: ${MODEL_NAME} / 시도 ${step.attemptNum}/3]\n사유: ${MODEL_NAME} 서버가 ${waitedSec}초 동안 응답하지 않아 중단되었습니다.`;
-              if (i < attempts.length - 1) {
-                if (onStatus) {
-                  const nextStep = attempts[i + 1];
-                  onStatus(`${step.attemptNum}차 응답 지연(타임아웃) — ${nextStep.delayBeforeMs / 1000}초 후 자동 재시도 중 (${nextStep.attemptNum}/3)...`);
-                }
-                continue;
-              }
+              lastErrorDetail = `[요청 시간 초과 (${(step.timeoutMs / 1000).toFixed(0)}초) / 모델: ${MODEL_NAME} / 시도 ${step.attemptNum}/3]\n사유: 서버가 ${waitedSec}초 동안 응답하지 않아 중단되었습니다.`;
+              if (i < attempts.length - 1) continue;
             } else {
               lastErrorDetail = `[네트워크/CORS 예외 / 모델: ${MODEL_NAME}]\n사유: ${err?.message || String(err)}\n※ 스마트폰의 광고 차단 DNS(Private DNS), VPN, 또는 오프라인 상태를 확인해 주세요.`;
               return { ok: false, message: lastErrorDetail };
@@ -958,11 +1128,11 @@
         btn.disabled = true;
         btn.innerHTML = `<span class="animate-pulse">gemini-3.8-flash 연결 진단 중...</span>`;
         resultBox.className = 'rounded-xl bg-slate-950/95 border border-indigo-500/40 p-3 text-xs text-indigo-200 leading-relaxed whitespace-pre-wrap select-text';
-        resultBox.textContent = `감지된 키: ${keyInfo.typeText} (${keyPreview}, 길이 ${apiKey.length}자)\ngemini-3.8-flash 즉시 연결 시도 중 (1/3 · 제한시간 10초)...`;
+        resultBox.textContent = `감지된 키: ${keyInfo.typeText} (${keyPreview}, 길이 ${apiKey.length}자)\ngemini-3.8-flash 연결 시도 중...`;
 
         try {
           const res = await this.callGeminiGenerate(
-            '한 줄로 "Principle OS v2.4 (gemini-3.8-flash) 연결 성공!"이라고만 답해주세요.',
+            '한 줄로 "Principle OS v2.5 (gemini-3.8-flash) 연결 성공!"이라고만 답해주세요.',
             64,
             (statusMsg) => {
               resultBox.textContent = `감지된 키: ${keyInfo.typeText} (${keyPreview}, 길이 ${apiKey.length}자)\n진행 상태: ${statusMsg}`;
@@ -971,7 +1141,7 @@
 
           if (res.ok) {
             resultBox.className = 'rounded-xl bg-emerald-950/50 border border-emerald-500/40 p-3 text-xs text-emerald-200 leading-relaxed whitespace-pre-wrap select-text';
-            resultBox.textContent = `✅ 연결 성공! (모델: ${res.model} · ${res.attemptNum}차 시도 성공 · 총 ${res.elapsedSec}초)\n• 키 유형: ${keyInfo.typeText} (${keyPreview}, ${apiKey.length}자)\n• AI 응답: ${res.text.trim()}`;
+            resultBox.textContent = `✅ 연결 성공! (모델: ${res.model} · ${res.elapsedSec}초)\n• 키 유형: ${keyInfo.typeText} (${keyPreview}, ${apiKey.length}자)\n• AI 응답: ${res.text.trim()}`;
             this.showToast(`연결 성공! (${res.model})`);
           } else {
             resultBox.className = 'rounded-xl bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200 leading-relaxed whitespace-pre-wrap select-text';
@@ -983,7 +1153,7 @@
         }
       },
 
-      /* ---------------- TOPIC MANAGEMENT & STORAGE ---------------- */
+      /* ---------------- STORAGE & TOPIC SWITCHING ---------------- */
       loadFromStorage() {
         try {
           let raw = localStorage.getItem(STORAGE_KEY);
@@ -999,7 +1169,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed.topics)) {
-              this.topics = parsed.topics;
+              this.topics = parsed.topics.map(t => normalizeTopic(t));
               this.currentId = parsed.currentId || (this.topics[0] && this.topics[0].id);
               this.saveToStorage();
             }
@@ -1028,7 +1198,6 @@
           item = this.topics[0];
           this.currentId = item.id;
         }
-        if (!item.aiAdvices) item.aiAdvices = {};
         return item;
       },
 
@@ -1067,17 +1236,17 @@
 
       createTopic() {
         const val = (document.getElementById('new-topic-input').value || '').trim() || '새 제1원리 탐구';
+        const inv1Id = uid('inv');
         const newItem = {
-          id: 'topic-' + Date.now(),
+          id: uid('topic'),
           topic: val,
-          sources: '',
-          invariants: '',
-          assumptions: '',
-          firstPrinciple: '',
-          mechanism: '',
-          applicationRules: '',
-          falsification: '',
-          finalPrinciple: '',
+          sources: [{ id: uid('src'), text: '' }],
+          invariants: [{ id: inv1Id, text: '' }],
+          assumptions: [{ id: uid('asm'), text: '' }],
+          firstPrinciples: [{ id: uid('fp'), parentId: inv1Id, text: '' }],
+          mechanisms: [{ id: uid('mec'), parentId: inv1Id, text: '' }],
+          falsifications: [{ id: uid('fal'), text: '' }],
+          finalPrinciples: [{ id: uid('fin'), text: '' }],
           aiAdvices: {}
         };
         this.topics.unshift(newItem);
@@ -1094,7 +1263,7 @@
         if (topicTextarea) {
           topicTextarea.focus();
           topicTextarea.select();
-          this.showToast(`1단계 '탐구 주제' 칸에서 이름을 바로 수정할 수 있습니다.`);
+          this.showToast(`상단 '탐구 주제' 입력란에서 이름을 바로 수정할 수 있습니다.`);
         }
       },
 
@@ -1114,19 +1283,299 @@
         }
       },
 
-      /* ---------------- FORM RENDERING & AUTO-RESIZE ---------------- */
+      /* ---------------- DYNAMIC TREE ITEM CRUD OPERATIONS ---------------- */
+      updateTopicTitle(val) {
+        const t = this.getCurrentTopic();
+        t.topic = val;
+        this.saveToStorage();
+        this.renderTopicPills();
+      },
+
+      // Step 1: Primary Sources
+      addSourceItem(initialText = '') {
+        const t = this.getCurrentTopic();
+        t.sources.push({ id: uid('src'), text: initialText });
+        this.saveToStorage();
+        this.renderForm();
+      },
+      updateSourceItem(id, text) {
+        const t = this.getCurrentTopic();
+        const item = t.sources.find(s => s.id === id);
+        if (item) {
+          item.text = text;
+          this.saveToStorage();
+        }
+      },
+      removeSourceItem(id) {
+        const t = this.getCurrentTopic();
+        t.sources = t.sources.filter(s => s.id !== id);
+        if (t.sources.length === 0) t.sources.push({ id: uid('src'), text: '' });
+        this.saveToStorage();
+        this.renderForm();
+      },
+
+      // Step 1: Invariant Intersections (Level 1 Branches)
+      addInvariantItem(initialText = '') {
+        const t = this.getCurrentTopic();
+        const newInvId = uid('inv');
+        t.invariants.push({ id: newInvId, text: initialText });
+        // Automatically spawn an initial Level 2 sub-principle branch under this new Level 1 branch
+        t.firstPrinciples.push({ id: uid('fp'), parentId: newInvId, text: '' });
+        this.saveToStorage();
+        this.renderForm();
+        return newInvId;
+      },
+      updateInvariantItem(id, text) {
+        const t = this.getCurrentTopic();
+        const item = t.invariants.find(inv => inv.id === id);
+        if (item) {
+          item.text = text;
+          this.saveToStorage();
+          // Update branch header labels in Step 2 without losing focus
+          const labelEl = document.getElementById(`fp-group-label-${id}`);
+          if (labelEl) {
+            labelEl.textContent = text.trim() || '(미입력 불변 교집합)';
+          }
+        }
+      },
+      removeInvariantItem(id) {
+        const t = this.getCurrentTopic();
+        if (t.invariants.length <= 1) {
+          this.showToast('최소 1개의 불변 교집합 가지는 유지되어야 합니다.');
+          return;
+        }
+        t.invariants = t.invariants.filter(inv => inv.id !== id);
+        const fallbackParentId = t.invariants[0].id;
+        // Re-parent orphaned child nodes cleanly so no data is lost
+        t.firstPrinciples.forEach(fp => {
+          if (fp.parentId === id) fp.parentId = fallbackParentId;
+        });
+        t.mechanisms.forEach(mec => {
+          if (mec.parentId === id) mec.parentId = fallbackParentId;
+        });
+        this.saveToStorage();
+        this.renderForm();
+      },
+
+      // Step 2: Assumptions
+      addAssumptionItem(initialText = '') {
+        const t = this.getCurrentTopic();
+        t.assumptions.push({ id: uid('asm'), text: initialText });
+        this.saveToStorage();
+        this.renderForm();
+      },
+      updateAssumptionItem(id, text) {
+        const t = this.getCurrentTopic();
+        const item = t.assumptions.find(a => a.id === id);
+        if (item) {
+          item.text = text;
+          this.saveToStorage();
+        }
+      },
+      removeAssumptionItem(id) {
+        const t = this.getCurrentTopic();
+        t.assumptions = t.assumptions.filter(a => a.id !== id);
+        if (t.assumptions.length === 0) t.assumptions.push({ id: uid('asm'), text: '' });
+        this.saveToStorage();
+        this.renderForm();
+      },
+
+      // Step 2: First Principles (Level 2 Sub-Branches grouped by Level 1 Invariant)
+      addFirstPrincipleItem(parentId, initialText = '') {
+        const t = this.getCurrentTopic();
+        const validParentId = t.invariants.some(inv => inv.id === parentId) ? parentId : t.invariants[0].id;
+        t.firstPrinciples.push({ id: uid('fp'), parentId: validParentId, text: initialText });
+        this.saveToStorage();
+        this.renderForm();
+      },
+      updateFirstPrincipleItem(id, text) {
+        const t = this.getCurrentTopic();
+        const item = t.firstPrinciples.find(fp => fp.id === id);
+        if (item) {
+          item.text = text;
+          this.saveToStorage();
+        }
+      },
+      removeFirstPrincipleItem(id) {
+        const t = this.getCurrentTopic();
+        t.firstPrinciples = t.firstPrinciples.filter(fp => fp.id !== id);
+        this.saveToStorage();
+        this.renderForm();
+      },
+
+      // Step 3: Mechanisms (Level 3 Execution Nodes)
+      addMechanismItem(initialText = '', parentId = null) {
+        const t = this.getCurrentTopic();
+        const validParentId = (parentId && t.invariants.some(inv => inv.id === parentId)) ? parentId : t.invariants[0].id;
+        t.mechanisms.push({ id: uid('mec'), parentId: validParentId, text: initialText });
+        this.saveToStorage();
+        this.renderForm();
+      },
+      updateMechanismItem(id, text) {
+        const t = this.getCurrentTopic();
+        const item = t.mechanisms.find(m => m.id === id);
+        if (item) {
+          item.text = text;
+          this.saveToStorage();
+        }
+      },
+      updateMechanismParent(id, parentId) {
+        const t = this.getCurrentTopic();
+        const item = t.mechanisms.find(m => m.id === id);
+        if (item) {
+          item.parentId = parentId;
+          this.saveToStorage();
+        }
+      },
+      removeMechanismItem(id) {
+        const t = this.getCurrentTopic();
+        t.mechanisms = t.mechanisms.filter(m => m.id !== id);
+        if (t.mechanisms.length === 0) t.mechanisms.push({ id: uid('mec'), parentId: t.invariants[0].id, text: '' });
+        this.saveToStorage();
+        this.renderForm();
+      },
+
+      // Step 4: Falsifications
+      addFalsificationItem(initialText = '') {
+        const t = this.getCurrentTopic();
+        t.falsifications.push({ id: uid('fal'), text: initialText });
+        this.saveToStorage();
+        this.renderForm();
+      },
+      updateFalsificationItem(id, text) {
+        const t = this.getCurrentTopic();
+        const item = t.falsifications.find(f => f.id === id);
+        if (item) {
+          item.text = text;
+          this.saveToStorage();
+        }
+      },
+      removeFalsificationItem(id) {
+        const t = this.getCurrentTopic();
+        t.falsifications = t.falsifications.filter(f => f.id !== id);
+        if (t.falsifications.length === 0) t.falsifications.push({ id: uid('fal'), text: '' });
+        this.saveToStorage();
+        this.renderForm();
+      },
+
+      // Step 4: Final Principles
+      addFinalPrincipleItem(initialText = '') {
+        const t = this.getCurrentTopic();
+        t.finalPrinciples.push({ id: uid('fin'), text: initialText });
+        this.saveToStorage();
+        this.renderForm();
+      },
+      updateFinalPrincipleItem(id, text) {
+        const t = this.getCurrentTopic();
+        const item = t.finalPrinciples.find(f => f.id === id);
+        if (item) {
+          item.text = text;
+          this.saveToStorage();
+        }
+      },
+      removeFinalPrincipleItem(id) {
+        const t = this.getCurrentTopic();
+        t.finalPrinciples = t.finalPrinciples.filter(f => f.id !== id);
+        if (t.finalPrinciples.length === 0) t.finalPrinciples.push({ id: uid('fin'), text: '' });
+        this.saveToStorage();
+        this.renderForm();
+      },
+
+      /* ---------------- RENDERING DYNAMIC FORM LISTS ---------------- */
       renderForm() {
         const t = this.getCurrentTopic();
         document.getElementById('field-topic').value = t.topic || '';
-        document.getElementById('field-sources').value = t.sources || '';
-        document.getElementById('field-invariants').value = t.invariants || '';
-        document.getElementById('field-assumptions').value = t.assumptions || '';
-        document.getElementById('field-firstPrinciple').value = t.firstPrinciple || '';
-        document.getElementById('field-mechanism').value = t.mechanism || '';
-        document.getElementById('field-applicationRules').value = t.applicationRules || '';
-        document.getElementById('field-falsification').value = t.falsification || '';
-        document.getElementById('field-finalPrinciple').value = t.finalPrinciple || '';
 
+        // 1A. Primary Sources
+        document.getElementById('sources-list').innerHTML = t.sources.map((item, idx) => `
+          <div class="flex items-start gap-2 rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <span class="mt-1.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-extrabold shrink-0">자료 ${idx + 1}</span>
+            <textarea rows="1" oninput="app.updateSourceItem('${item.id}', this.value); app.autoResizeTextarea(this);" placeholder="1급 자료(원전, 사상가, 핵심 사례)를 입력하세요." class="auto-expand flex-1 bg-transparent text-xs text-slate-100 placeholder-slate-600 focus:outline-none select-text">${this.escapeHtml(item.text)}</textarea>
+            <button onclick="app.removeSourceItem('${item.id}')" title="삭제" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs font-extrabold flex items-center justify-center shrink-0">×</button>
+          </div>
+        `).join('');
+
+        // 1B. Invariant Intersections (Level 1 Branches)
+        document.getElementById('invariants-list').innerHTML = t.invariants.map((item, idx) => `
+          <div class="flex items-start gap-2 rounded-xl bg-emerald-950/20 border border-emerald-500/35 p-2.5">
+            <span class="mt-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold shrink-0">가지 ${idx + 1}</span>
+            <textarea rows="1" oninput="app.updateInvariantItem('${item.id}', this.value); app.autoResizeTextarea(this);" placeholder="개인 스타일을 걷어내고 남는 불변의 공통 원리를 적으세요." class="auto-expand flex-1 bg-transparent text-xs font-semibold text-emerald-100 placeholder-slate-600 focus:outline-none select-text">${this.escapeHtml(item.text)}</textarea>
+            <button onclick="app.removeInvariantItem('${item.id}')" title="가지 삭제" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs font-extrabold flex items-center justify-center shrink-0">×</button>
+          </div>
+        `).join('');
+
+        // 2A. Assumptions
+        document.getElementById('assumptions-list').innerHTML = t.assumptions.map((item, idx) => `
+          <div class="flex items-start gap-2 rounded-xl bg-slate-950 border border-slate-800 p-2.5">
+            <span class="mt-1.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-extrabold shrink-0">통념 ${idx + 1}</span>
+            <textarea rows="1" oninput="app.updateAssumptionItem('${item.id}', this.value); app.autoResizeTextarea(this);" placeholder="의심 없이 받아들이는 기존 통념이나 가정을 적으세요." class="auto-expand flex-1 bg-transparent text-xs text-slate-100 placeholder-slate-600 focus:outline-none select-text">${this.escapeHtml(item.text)}</textarea>
+            <button onclick="app.removeAssumptionItem('${item.id}')" title="삭제" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs font-extrabold flex items-center justify-center shrink-0">×</button>
+          </div>
+        `).join('');
+
+        // 2B. Grouped Level 2 Sub-Principles per Level 1 Invariant
+        document.getElementById('first-principles-grouped-list').innerHTML = t.invariants.map((inv, invIdx) => {
+          const children = t.firstPrinciples.filter(fp => fp.parentId === inv.id);
+          return `
+            <div class="rounded-xl bg-slate-950/90 border border-amber-500/30 p-3 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-extrabold text-emerald-400">상위 가지 ${invIdx + 1} (불변 교집합)</div>
+                  <div id="fp-group-label-${inv.id}" class="text-xs font-bold text-slate-200 break-words">${this.escapeHtml(inv.text.trim() || '(미입력 불변 교집합)')}</div>
+                </div>
+                <button onclick="app.addFirstPrincipleItem('${inv.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold active:scale-95 transition shrink-0">
+                  + 하위 파생 원리 추가
+                </button>
+              </div>
+              <div class="space-y-2 pl-2.5 border-l-2 border-amber-500/40">
+                ${children.length === 0 ? `<div class="text-[11px] text-slate-500 py-1">아직 하위 파생 원리가 없습니다. 우측 버튼으로 추가하세요.</div>` : ''}
+                ${children.map((fp, fpIdx) => `
+                  <div class="flex items-start gap-2 rounded-xl bg-amber-950/20 border border-amber-500/30 p-2.5">
+                    <span class="mt-1.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-extrabold shrink-0">근본 ${invIdx + 1}-${fpIdx + 1}</span>
+                    <textarea rows="1" oninput="app.updateFirstPrincipleItem('${fp.id}', this.value); app.autoResizeTextarea(this);" placeholder="더 이상 쪼갤 수 없는 근본 전제 / 물리·논리적 제약을 적으세요." class="auto-expand flex-1 bg-transparent text-xs font-semibold text-amber-100 placeholder-slate-600 focus:outline-none select-text">${this.escapeHtml(fp.text)}</textarea>
+                    <button onclick="app.removeFirstPrincipleItem('${fp.id}')" title="하위 노드 삭제" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs font-extrabold flex items-center justify-center shrink-0">×</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 3. Mechanisms (Level 3 Execution Nodes with Parent Branch Selector)
+        document.getElementById('mechanisms-list').innerHTML = t.mechanisms.map((item, idx) => `
+          <div class="rounded-xl bg-blue-950/20 border border-blue-500/35 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px] font-extrabold shrink-0">실행 ${idx + 1}</span>
+                <select onchange="app.updateMechanismParent('${item.id}', this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-[10px] text-slate-300 max-w-[185px] truncate focus:outline-none">
+                  ${t.invariants.map((inv, iIdx) => `<option value="${inv.id}" ${item.parentId === inv.id ? 'selected' : ''}>연결: 가지 ${iIdx + 1} (${this.escapeHtml((inv.text || '미입력').slice(0, 14))})</option>`).join('')}
+                </select>
+              </div>
+              <button onclick="app.removeMechanismItem('${item.id}')" title="삭제" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs font-extrabold flex items-center justify-center shrink-0">×</button>
+            </div>
+            <textarea rows="1" oninput="app.updateMechanismItem('${item.id}', this.value); app.autoResizeTextarea(this);" placeholder="근본 원리로부터 다시 쌓아 올린 작동 원리 및 실전 적용 규칙을 적으세요." class="auto-expand w-full bg-transparent text-xs text-blue-100 placeholder-slate-600 focus:outline-none select-text">${this.escapeHtml(item.text)}</textarea>
+          </div>
+        `).join('');
+
+        // 4A. Falsifications
+        document.getElementById('falsifications-list').innerHTML = t.falsifications.map((item, idx) => `
+          <div class="flex items-start gap-2 rounded-xl bg-rose-950/20 border border-rose-500/35 p-2.5">
+            <span class="mt-1.5 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-extrabold shrink-0">반례 ${idx + 1}</span>
+            <textarea rows="1" oninput="app.updateFalsificationItem('${item.id}', this.value); app.autoResizeTextarea(this);" placeholder="어떤 극단적 조건이나 반례에서 이 원리가 무너지는지 적으세요." class="auto-expand flex-1 bg-transparent text-xs text-rose-100 placeholder-slate-600 focus:outline-none select-text">${this.escapeHtml(item.text)}</textarea>
+            <button onclick="app.removeFalsificationItem('${item.id}')" title="삭제" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs font-extrabold flex items-center justify-center shrink-0">×</button>
+          </div>
+        `).join('');
+
+        // 4B. Final Principles
+        document.getElementById('final-principles-list').innerHTML = t.finalPrinciples.map((item, idx) => `
+          <div class="flex items-start gap-2 rounded-xl bg-purple-950/25 border border-purple-500/40 p-2.5">
+            <span class="mt-1.5 px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-extrabold shrink-0">최종 ${idx + 1}</span>
+            <textarea rows="1" oninput="app.updateFinalPrincipleItem('${item.id}', this.value); app.autoResizeTextarea(this);" placeholder="반증 테스트를 통과하여 한계 조건까지 통합한 최종 원리를 적으세요." class="auto-expand flex-1 bg-transparent text-xs font-bold text-purple-100 placeholder-slate-600 focus:outline-none select-text">${this.escapeHtml(item.text)}</textarea>
+            <button onclick="app.removeFinalPrincipleItem('${item.id}')" title="삭제" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs font-extrabold flex items-center justify-center shrink-0">×</button>
+          </div>
+        `).join('');
+
+        // Saved AI Coach Panels
         [1, 2, 3, 4].forEach(step => {
           const saved = (t.aiAdvices || {})[step];
           const panel = document.getElementById(`ai-panel-${step}`);
@@ -1149,15 +1598,6 @@
         });
 
         this.resizeAllTextareas();
-      },
-
-      updateField(field, value) {
-        const t = this.getCurrentTopic();
-        t[field] = value;
-        this.saveToStorage();
-        if (field === 'topic') {
-          this.renderTopicPills();
-        }
       },
 
       switchTab(tabName) {
@@ -1186,25 +1626,25 @@
         }
       },
 
-      /* ---------------- SPECIALIZED AI COACHING PROMPTS & HANDLERS ---------------- */
+      /* ---------------- AI COACHING PROMPTS & APPLY TO TREE ---------------- */
       buildCoachPrompt(step) {
         const t = this.getCurrentTopic();
         const topic = t.topic || '(미입력)';
-        const sources = t.sources || '(미입력)';
-        const invariants = t.invariants || '(미입력)';
-        const assumptions = t.assumptions || '(미입력)';
-        const firstPrinciple = t.firstPrinciple || '(미입력)';
-        const mechanism = t.mechanism || '(미입력)';
-        const applicationRules = t.applicationRules || '(미입력)';
-        const falsification = t.falsification || '(미입력)';
-        const finalPrinciple = t.finalPrinciple || '(미입력)';
+        const sourcesText = t.sources.map((s, i) => `${i + 1}. ${s.text}`).filter(Boolean).join('\n') || '(미입력)';
+        const invariantsText = t.invariants.map((inv, i) => `[가지 ${i + 1}] ${inv.text}`).filter(Boolean).join('\n') || '(미입력)';
+        const assumptionsText = t.assumptions.map((a, i) => `${i + 1}. ${a.text}`).filter(Boolean).join('\n') || '(미입력)';
+        const fpText = t.firstPrinciples.map((fp, i) => `${i + 1}. ${fp.text}`).filter(Boolean).join('\n') || '(미입력)';
+        const mecText = t.mechanisms.map((m, i) => `${i + 1}. ${m.text}`).filter(Boolean).join('\n') || '(미입력)';
+        const falText = t.falsifications.map((f, i) => `${i + 1}. ${f.text}`).filter(Boolean).join('\n') || '(미입력)';
+        const finText = t.finalPrinciples.map((f, i) => `${i + 1}. ${f.text}`).filter(Boolean).join('\n') || '(미입력)';
 
         if (step === 1) {
           return `당신은 '제1원리 사고 및 본질 추출 전문 코치'입니다.
 [탐구 주제]: ${topic}
 [수집한 1급 자료]:
-${sources}
-[현재 작성된 불변 교집합]: ${invariants}
+${sourcesText}
+[현재 작성된 불변 교집합 가지들]:
+${invariantsText}
 
 요청:
 1. 위 자료들에서 개인의 지엽적 스타일이나 우연을 걷어내고 반드시 남는 '불변 교집합(공통 원리)' 2가지를 핵심만 짚어 추출해 주세요.
@@ -1216,9 +1656,12 @@ ${sources}
         if (step === 2) {
           return `당신은 '제1원리 사고 및 본질 추출 전문 코치'입니다.
 [탐구 주제]: ${topic}
-[불변 교집합]: ${invariants}
-[당연시되는 통념/가정]: ${assumptions}
-[더 이상 쪼갤 수 없는 근본 전제 / 물리·논리적 제약]: ${firstPrinciple}
+[불변 교집합 가지들]:
+${invariantsText}
+[당연시되는 통념/가정]:
+${assumptionsText}
+[더 이상 쪼갤 수 없는 근본 전제들]:
+${fpText}
 
 요청:
 1. 현재 통념을 해체하고 남은 '근본 전제(제1원리)'의 핵심 원리 2가지를 날카롭게 추출해 주세요.
@@ -1230,9 +1673,10 @@ ${sources}
         if (step === 3) {
           return `당신은 '제1원리 사고 및 본질 추출 전문 코치'입니다.
 [탐구 주제]: ${topic}
-[근본 전제(제1원리)]: ${firstPrinciple}
-[실행 구조 / 작동 원리]: ${mechanism}
-[실전 적용 규칙]: ${applicationRules}
+[근본 전제(제1원리)]:
+${fpText}
+[역설계 실행 메커니즘 및 적용 규칙]:
+${mecText}
 
 요청:
 1. 근본 전제가 현실 결과로 전환되는 인과 메커니즘의 핵심 원리 2가지를 추출해 주세요.
@@ -1243,10 +1687,14 @@ ${sources}
 
         return `당신은 '제1원리 사고 및 본질 추출 전문 코치'입니다.
 [탐구 주제]: ${topic}
-[근본 전제(제1원리)]: ${firstPrinciple}
-[실행 구조 / 작동 원리]: ${mechanism}
-[이 원리가 무너지는 반례 조건 / 포퍼식 반증 시나리오]: ${falsification}
-[수정·보완된 최종 원리]: ${finalPrinciple}
+[근본 전제(제1원리)]:
+${fpText}
+[실행 메커니즘]:
+${mecText}
+[반례 조건 / 포퍼식 반증 시나리오]:
+${falText}
+[수정·보완된 최종 원리]:
+${finText}
 
 요청:
 1. 이 원리를 극한으로 시험했을 때 드러나는 핵심 반증 통찰 2가지를 추출해 주세요.
@@ -1268,7 +1716,7 @@ ${sources}
         const origHtml = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = `<span class="animate-pulse">분석 중...</span>`;
-        contentEl.textContent = 'gemini-3.8-flash 즉시 연결 시도 중 (1/3 · 8,192 토큰)...';
+        contentEl.textContent = 'gemini-3.8-flash 연결 중 (8,192 토큰)...';
 
         let res;
         try {
@@ -1282,7 +1730,7 @@ ${sources}
         }
 
         if (!res || !res.ok) {
-          contentEl.textContent = `⚠️ 코치 조언 요청 실패:\n${res?.message || '알 수 없는 오류'}\n\n※ 하단 [3. 설치·유지보수] 탭에서 API 키와 '⚡ API 연결 즉시 테스트' 결과를 확인해 주세요.`;
+          contentEl.textContent = `⚠️ 코치 조언 요청 실패:\n${res?.message || '알 수 없는 오류'}`;
           return;
         }
 
@@ -1301,7 +1749,7 @@ ${sources}
         if (recommendation) {
           applyBtn.classList.remove('hidden');
         }
-        this.showToast(`${step}단계 코치 조언이 저장되었습니다. (${res.model} · ${res.attemptNum}차 성공)`);
+        this.showToast(`${step}단계 코치 조언이 저장되었습니다.`);
       },
 
       applyAiRecommendation(step) {
@@ -1312,19 +1760,38 @@ ${sources}
           return;
         }
 
-        const targetFieldMap = {
-          1: 'invariants',
-          2: 'firstPrinciple',
-          3: 'applicationRules',
-          4: 'finalPrinciple'
-        };
-        const fieldKey = targetFieldMap[step];
-        const currentVal = (t[fieldKey] || '').trim();
-        t[fieldKey] = currentVal ? `${currentVal}\n${saved.recommendation}` : saved.recommendation;
+        const rec = saved.recommendation;
+        if (step === 1) {
+          // Append as a new Level 1 Invariant branch (replacing empty placeholder if only 1 empty item exists)
+          if (t.invariants.length === 1 && !t.invariants[0].text.trim()) {
+            t.invariants[0].text = rec;
+          } else {
+            this.addInvariantItem(rec);
+          }
+        } else if (step === 2) {
+          const emptyFp = t.firstPrinciples.find(fp => !fp.text.trim());
+          if (emptyFp) {
+            emptyFp.text = rec;
+          } else {
+            t.firstPrinciples.push({ id: uid('fp'), parentId: t.invariants[0].id, text: rec });
+          }
+        } else if (step === 3) {
+          if (t.mechanisms.length === 1 && !t.mechanisms[0].text.trim()) {
+            t.mechanisms[0].text = rec;
+          } else {
+            t.mechanisms.push({ id: uid('mec'), parentId: t.invariants[0].id, text: rec });
+          }
+        } else if (step === 4) {
+          if (t.finalPrinciples.length === 1 && !t.finalPrinciples[0].text.trim()) {
+            t.finalPrinciples[0].text = rec;
+          } else {
+            t.finalPrinciples.push({ id: uid('fin'), text: rec });
+          }
+        }
 
         this.saveToStorage();
         this.renderForm();
-        this.showToast('추천 항목이 해당 단계 입력창에 반영되었습니다!');
+        this.showToast('추천 항목이 새 트리 노드로 추가되었습니다!');
       },
 
       copyAiAdvice(step) {
@@ -1379,22 +1846,35 @@ ${sources}
         const advices = t.aiAdvices || {};
         document.getElementById('full-doc-title').textContent = t.topic || '제목 없는 탐구 주제';
 
-        const card = (badge, title, badgeCls, contentHtml) => `
-          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${badgeCls}">${badge}</span>
-              <h3 class="text-sm font-extrabold text-white">${title}</h3>
+        const listItemsHtml = (arr, prefix) => {
+          const valid = (arr || []).filter(x => x.text && x.text.trim());
+          if (!valid.length) return `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-500">(미입력)</div>`;
+          return valid.map((x, i) => `
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words">
+              <span class="text-indigo-300 font-bold mr-1.5">[${prefix} ${i + 1}]</span>${this.escapeHtml(x.text)}
             </div>
-            <div class="text-xs text-slate-200 leading-relaxed space-y-2.5">${contentHtml}</div>
-          </div>
-        `;
+          `).join('');
+        };
 
-        const fieldBlock = (label, val, accent = 'text-slate-400') => `
-          <div>
-            <div class="text-[11px] font-bold ${accent} mb-1">${label}</div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words">${this.escapeHtml(val || '(미입력)')}</div>
-          </div>
-        `;
+        const branchTreeHtml = t.invariants.map((inv, idx) => {
+          const fps = t.firstPrinciples.filter(fp => fp.parentId === inv.id && fp.text.trim());
+          const mecs = t.mechanisms.filter(m => m.parentId === inv.id && m.text.trim());
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/35 space-y-2">
+              <div class="text-xs font-extrabold text-emerald-300">🌿 [가지 ${idx + 1}] ${this.escapeHtml(inv.text || '(미입력 불변 교집합)')}</div>
+              ${fps.map((fp, fIdx) => `
+                <div class="pl-3 border-l-2 border-amber-500/50 text-xs text-amber-100 whitespace-pre-wrap break-words">
+                  └ <strong>[근본 ${idx + 1}-${fIdx + 1}]</strong> ${this.escapeHtml(fp.text)}
+                </div>
+              `).join('')}
+              ${mecs.map((m, mIdx) => `
+                <div class="pl-6 border-l-2 border-blue-500/50 text-xs text-blue-100 whitespace-pre-wrap break-words">
+                  └ <strong>[실행 ${mIdx + 1}]</strong> ${this.escapeHtml(m.text)}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }).join('');
 
         const adviceBlock = (step, boxCls, titleCls) => advices[step]?.text ? `
           <div class="p-3.5 rounded-xl ${boxCls}">
@@ -1403,29 +1883,35 @@ ${sources}
           </div>
         ` : '';
 
-        const html = [
-          card('STEP 1', '원재료 및 불변 교집합', 'bg-emerald-500/20 text-emerald-300',
-            fieldBlock('탐구 주제', t.topic) +
-            fieldBlock('수집한 1급 자료', t.sources) +
-            fieldBlock('현재 작성된 불변 교집합', t.invariants, 'text-emerald-400') +
-            adviceBlock(1, 'bg-emerald-950/35 border border-emerald-500/35', 'text-emerald-300')
-          ),
-          card('STEP 2', '제1원리 심층 파고들기', 'bg-amber-500/20 text-amber-300',
-            fieldBlock('당연시되는 통념 / 가정', t.assumptions) +
-            fieldBlock('더 이상 쪼갤 수 없는 근본 전제 / 물리·논리적 제약', t.firstPrinciple, 'text-amber-400') +
-            adviceBlock(2, 'bg-amber-950/35 border border-amber-500/35', 'text-amber-300')
-          ),
-          card('STEP 3', '역설계 메커니즘', 'bg-blue-500/20 text-blue-300',
-            fieldBlock('실행 구조 / 작동 원리', t.mechanism, 'text-blue-300') +
-            fieldBlock('실전 적용 규칙', t.applicationRules, 'text-blue-300') +
-            adviceBlock(3, 'bg-blue-950/35 border border-blue-500/35', 'text-blue-300')
-          ),
-          card('STEP 4', '반증 및 스트레스 테스트', 'bg-purple-500/20 text-purple-300',
-            fieldBlock('이 원리가 무너지는 반례 조건 / 포퍼식 반증 시나리오', t.falsification, 'text-rose-400') +
-            fieldBlock('수정·보완된 최종 원리', t.finalPrinciple, 'text-purple-300') +
-            adviceBlock(4, 'bg-purple-950/35 border border-purple-500/35', 'text-purple-300')
-          )
-        ].join('');
+        const html = `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+            <div class="text-xs font-extrabold text-amber-300">🌳 계층 트리 구조 요약</div>
+            ${branchTreeHtml}
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-emerald-300">STEP 1 · 수집한 1급 자료 & 불변 교집합</div>
+            ${listItemsHtml(t.sources, '자료')}
+            ${listItemsHtml(t.invariants, '불변 교집합')}
+            ${adviceBlock(1, 'bg-emerald-950/35 border border-emerald-500/35', 'text-emerald-300')}
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-amber-300">STEP 2 · 통념 해체 & 근본 전제</div>
+            ${listItemsHtml(t.assumptions, '통념')}
+            ${listItemsHtml(t.firstPrinciples, '근본 전제')}
+            ${adviceBlock(2, 'bg-amber-950/35 border border-amber-500/35', 'text-amber-300')}
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-blue-300">STEP 3 · 역설계 실행 메커니즘</div>
+            ${listItemsHtml(t.mechanisms, '실행')}
+            ${adviceBlock(3, 'bg-blue-950/35 border border-blue-500/35', 'text-blue-300')}
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-purple-300">STEP 4 · 반증 테스트 & 최종 원리</div>
+            ${listItemsHtml(t.falsifications, '반례')}
+            ${listItemsHtml(t.finalPrinciples, '최종 원리')}
+            ${adviceBlock(4, 'bg-purple-950/35 border border-purple-500/35', 'text-purple-300')}
+          </div>
+        `;
 
         document.getElementById('full-doc-body').innerHTML = html;
         document.getElementById('full-doc-modal').classList.remove('hidden');
@@ -1438,170 +1924,227 @@ ${sources}
       copyFullDocText() {
         const t = this.getCurrentTopic();
         const a = t.aiAdvices || {};
-        const docText = [
+        const lines = [
           `========================================`,
-          `[Principle OS v2.4] ${t.topic || '제목 없음'}`,
+          `[Principle OS v2.5] ${t.topic || '제목 없음'}`,
           `========================================`,
           ``,
-          `[1단계: 원재료 및 불변 교집합]`,
-          `• 수집한 1급 자료:\n${t.sources || '(미입력)'}`,
-          `• 현재 작성된 불변 교집합:\n${t.invariants || '(미입력)'}`,
-          a[1]?.text ? `\n[✨ 1단계 AI 코치 조언]\n${a[1].text}` : '',
+          `[1급 자료]`,
+          ...t.sources.filter(s => s.text.trim()).map((s, i) => `- 자료 ${i + 1}: ${s.text}`),
           ``,
-          `[2단계: 제1원리 심층 파고들기]`,
-          `• 당연시되는 통념/가정:\n${t.assumptions || '(미입력)'}`,
-          `• 더 이상 쪼갤 수 없는 근본 전제:\n${t.firstPrinciple || '(미입력)'}`,
-          a[2]?.text ? `\n[✨ 2단계 AI 코치 조언]\n${a[2].text}` : '',
+          `[계층 트리 구조]`,
+          ...t.invariants.flatMap((inv, idx) => {
+            const out = [`🌿 가지 ${idx + 1} (불변 교집합): ${inv.text || '(미입력)'}`];
+            t.firstPrinciples.filter(fp => fp.parentId === inv.id && fp.text.trim()).forEach((fp, fIdx) => {
+              out.push(`   └ 근본 ${idx + 1}-${fIdx + 1}: ${fp.text}`);
+            });
+            t.mechanisms.filter(m => m.parentId === inv.id && m.text.trim()).forEach((m, mIdx) => {
+              out.push(`      └ 실행 ${mIdx + 1}: ${m.text}`);
+            });
+            return out;
+          }),
           ``,
-          `[3단계: 역설계 메커니즘]`,
-          `• 실행 구조 / 작동 원리:\n${t.mechanism || '(미입력)'}`,
-          `• 실전 적용 규칙:\n${t.applicationRules || '(미입력)'}`,
-          a[3]?.text ? `\n[✨ 3단계 AI 코치 조언]\n${a[3].text}` : '',
-          ``,
-          `[4단계: 반증 및 스트레스 테스트]`,
-          `• 반례 조건 / 포퍼식 반증 시나리오:\n${t.falsification || '(미입력)'}`,
-          `• 수정·보완된 최종 원리:\n${t.finalPrinciple || '(미입력)'}`,
-          a[4]?.text ? `\n[✨ 4단계 AI 코치 조언]\n${a[4].text}` : ''
-        ].filter(Boolean).join('\n');
-
-        this.copyToClipboard(docText, '전체 기록과 AI 코치 조언이 복사되었습니다!');
+          `[반증 및 최종 원리]`,
+          ...t.falsifications.filter(f => f.text.trim()).map((f, i) => `- 반례 ${i + 1}: ${f.text}`),
+          ...t.finalPrinciples.filter(f => f.text.trim()).map((f, i) => `- 최종 ${i + 1}: ${f.text}`),
+          ...[1, 2, 3, 4].filter(s => a[s]?.text).map(s => `\n[✨ ${s}단계 AI 코치 조언]\n${a[s].text}`)
+        ];
+        this.copyToClipboard(lines.join('\n'), '전체 계층 트리 기록과 AI 조언이 복사되었습니다!');
       },
 
-      /* ---------------- INTERACTIVE SVG TREE CANVAS & NODE EDITING ---------------- */
-      buildTreeNodesData() {
+      /* ---------------- INTERACTIVE MULTI-BRANCH SVG TREE LAYOUT ENGINE ---------------- */
+      buildHierarchicalTree() {
         const t = this.getCurrentTopic();
-        return [
-          {
-            id: 'root',
-            badge: 'ROOT · 탐구 주제 (탭하여 편집)',
-            title: t.topic || '탐구 주제 미입력',
-            body: t.sources || '1단계에서 수집한 1급 자료를 입력하세요.',
-            fill: '#1c1917',
-            stroke: '#f59e0b',
-            accent: '#fbbf24',
-            badgeText: '#fcd34d',
-            titleText: '#fef3c7'
-          },
-          {
-            id: 'step1',
-            badge: 'STEP 1 · 불변 교집합 (탭하여 편집)',
-            title: '지엽적 스타일을 걷어낸 공통 원리',
-            body: t.invariants || '(불변 교집합 미입력)',
+
+        const rootNode = {
+          id: 'root',
+          kind: 'root',
+          badge: 'ROOT · 탐구 주제',
+          text: t.topic || '탐구 주제 미입력',
+          subText: t.sources.filter(s => s.text.trim()).map(s => `• ${s.text}`).join('\n'),
+          fill: '#1c1917',
+          stroke: '#f59e0b',
+          accent: '#fbbf24',
+          badgeText: '#fcd34d',
+          bodyText: '#fef3c7',
+          children: []
+        };
+
+        // Level 1: Each Invariant Intersection
+        t.invariants.forEach((inv, invIdx) => {
+          const invNode = {
+            id: inv.id,
+            kind: 'invariant',
+            itemId: inv.id,
+            badge: `L1 · 불변 교집합 #${invIdx + 1}`,
+            text: inv.text || '(불변 교집합 미입력)',
+            subText: '',
             fill: '#06201a',
             stroke: '#10b981',
             accent: '#34d399',
             badgeText: '#6ee7b7',
-            titleText: '#ecfdf5'
-          },
-          {
-            id: 'step2',
-            badge: 'STEP 2 · 제1원리 (탭하여 편집)',
-            title: '더 이상 쪼갤 수 없는 근본 전제',
-            body: t.firstPrinciple || '(근본 전제 미입력)',
-            fill: '#1e1b0d',
-            stroke: '#eab308',
-            accent: '#facc15',
-            badgeText: '#fef08a',
-            titleText: '#fefce8'
-          },
-          {
-            id: 'step3',
-            badge: 'STEP 3 · 역설계 메커니즘 (탭하여 편집)',
-            title: '실행 구조 & 실전 적용 규칙',
-            body: [t.mechanism, t.applicationRules].filter(Boolean).join('\n▶ 적용: ') || '(작동 원리 미입력)',
-            fill: '#0c192e',
-            stroke: '#3b82f6',
-            accent: '#60a5fa',
-            badgeText: '#93c5fd',
-            titleText: '#eff6ff'
-          },
-          {
-            id: 'step4',
-            badge: 'STEP 4 · 반증 통과 최종 원리 (탭하여 편집)',
-            title: '스트레스 테스트 후 완성된 원리',
-            body: [t.finalPrinciple, t.falsification ? `※ 반례 조건: ${t.falsification}` : ''].filter(Boolean).join('\n') || '(최종 원리 미입력)',
-            fill: '#1e1035',
-            stroke: '#a855f7',
-            accent: '#c084fc',
-            badgeText: '#d8b4fe',
-            titleText: '#faf5ff'
+            bodyText: '#ecfdf5',
+            children: []
+          };
+
+          // Level 2: First Principles attached to this Invariant
+          const childFPs = t.firstPrinciples.filter(fp => fp.parentId === inv.id);
+          const childMecs = t.mechanisms.filter(m => m.parentId === inv.id && m.text.trim());
+
+          if (childFPs.length > 0) {
+            childFPs.forEach((fp, fpIdx) => {
+              const fpNode = {
+                id: fp.id,
+                kind: 'firstPrinciple',
+                itemId: fp.id,
+                parentId: inv.id,
+                badge: `L2 · 근본 전제 #${invIdx + 1}-${fpIdx + 1}`,
+                text: fp.text || '(근본 전제 미입력)',
+                subText: '',
+                fill: '#1e1b0d',
+                stroke: '#eab308',
+                accent: '#facc15',
+                badgeText: '#fef08a',
+                bodyText: '#fefce8',
+                children: []
+              };
+
+              // Distribute mechanisms & terminal nodes under the first Level 2 branch of each Level 1 branch
+              if (fpIdx === 0) {
+                childMecs.forEach((mec, mIdx) => {
+                  fpNode.children.push({
+                    id: mec.id,
+                    kind: 'mechanism',
+                    itemId: mec.id,
+                    badge: `L3 · 실행 메커니즘 #${mIdx + 1}`,
+                    text: mec.text,
+                    subText: '',
+                    fill: '#0c192e',
+                    stroke: '#3b82f6',
+                    accent: '#60a5fa',
+                    badgeText: '#93c5fd',
+                    bodyText: '#eff6ff',
+                    children: []
+                  });
+                });
+
+                // Attach Step 4 Falsification & Final Principle nodes under the primary branch
+                if (invIdx === 0) {
+                  t.falsifications.filter(f => f.text.trim()).forEach((fal, fIdx) => {
+                    fpNode.children.push({
+                      id: fal.id,
+                      kind: 'falsification',
+                      itemId: fal.id,
+                      badge: `L3 · 반증 조건 #${fIdx + 1}`,
+                      text: fal.text,
+                      subText: '',
+                      fill: '#230d16',
+                      stroke: '#f43f5e',
+                      accent: '#fb7185',
+                      badgeText: '#fda4af',
+                      bodyText: '#ffe4e6',
+                      children: []
+                    });
+                  });
+
+                  t.finalPrinciples.filter(fin => fin.text.trim()).forEach((fin, finIdx) => {
+                    fpNode.children.push({
+                      id: fin.id,
+                      kind: 'finalPrinciple',
+                      itemId: fin.id,
+                      badge: `L3 · 최종 원리 #${finIdx + 1}`,
+                      text: fin.text,
+                      subText: '',
+                      fill: '#1e1035',
+                      stroke: '#a855f7',
+                      accent: '#c084fc',
+                      badgeText: '#d8b4fe',
+                      bodyText: '#faf5ff',
+                      children: []
+                    });
+                  });
+                }
+              }
+
+              invNode.children.push(fpNode);
+            });
+          } else {
+            // If no Level 2 node yet, attach mechanisms directly under Level 1
+            childMecs.forEach((mec, mIdx) => {
+              invNode.children.push({
+                id: mec.id,
+                kind: 'mechanism',
+                itemId: mec.id,
+                badge: `L3 · 실행 메커니즘 #${mIdx + 1}`,
+                text: mec.text,
+                subText: '',
+                fill: '#0c192e',
+                stroke: '#3b82f6',
+                accent: '#60a5fa',
+                badgeText: '#93c5fd',
+                bodyText: '#eff6ff',
+                children: []
+              });
+            });
           }
-        ];
-      },
 
-      openNodeEditModal(nodeId) {
-        this.editingNodeId = nodeId;
-        const t = this.getCurrentTopic();
-        const titleEl = document.getElementById('node-edit-title');
-        const fieldsEl = document.getElementById('node-edit-fields');
+          rootNode.children.push(invNode);
+        });
 
-        const makeField = (id, label, val) => `
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">${label}</label>
-            <textarea id="${id}" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-indigo-500 select-text">${this.escapeHtml(val || '')}</textarea>
-          </div>
-        `;
+        // Measure dynamic box heights for every node
+        const measureNode = (node) => {
+          node.mainLines = wrapKoreanLines(node.text, 20);
+          node.subLines = node.subText ? wrapKoreanLines(node.subText, 22) : [];
+          node.mainStartY = 44;
+          node.mainLineH = 16.5;
+          node.subStartY = node.mainStartY + node.mainLines.length * node.mainLineH + (node.subLines.length ? 6 : 0);
+          node.subLineH = 14.5;
+          node.h = Math.max(
+            MIN_NODE_H,
+            node.subStartY + node.subLines.length * node.subLineH + 14
+          );
+          node.children.forEach(measureNode);
+        };
+        measureNode(rootNode);
 
-        if (nodeId === 'root') {
-          titleEl.textContent = 'ROOT · 탐구 주제 & 1급 자료 편집';
-          fieldsEl.innerHTML =
-            makeField('ne-topic', '탐구 주제', t.topic) +
-            makeField('ne-sources', '수집한 1급 자료', t.sources);
-        } else if (nodeId === 'step1') {
-          titleEl.textContent = 'STEP 1 · 불변 교집합 편집';
-          fieldsEl.innerHTML = makeField('ne-invariants', '현재 작성된 불변 교집합', t.invariants);
-        } else if (nodeId === 'step2') {
-          titleEl.textContent = 'STEP 2 · 제1원리(근본 전제) 편집';
-          fieldsEl.innerHTML =
-            makeField('ne-assumptions', '당연시되는 통념 / 가정', t.assumptions) +
-            makeField('ne-firstPrinciple', '더 이상 쪼갤 수 없는 근본 전제', t.firstPrinciple);
-        } else if (nodeId === 'step3') {
-          titleEl.textContent = 'STEP 3 · 역설계 메커니즘 편집';
-          fieldsEl.innerHTML =
-            makeField('ne-mechanism', '실행 구조 / 작동 원리', t.mechanism) +
-            makeField('ne-applicationRules', '실전 적용 규칙', t.applicationRules);
-        } else if (nodeId === 'step4') {
-          titleEl.textContent = 'STEP 4 · 반증 & 최종 원리 편집';
-          fieldsEl.innerHTML =
-            makeField('ne-falsification', '이 원리가 무너지는 반례 조건', t.falsification) +
-            makeField('ne-finalPrinciple', '수정·보완된 최종 원리', t.finalPrinciple);
-        }
+        // Compute recursive subtree width
+        const computeSubtreeW = (node) => {
+          if (!node.children || node.children.length === 0) {
+            node.subtreeW = NODE_W;
+            return NODE_W;
+          }
+          const childrenTotalW = node.children.reduce((acc, c, idx) => {
+            return acc + computeSubtreeW(c) + (idx > 0 ? H_GAP : 0);
+          }, 0);
+          node.subtreeW = Math.max(NODE_W, childrenTotalW);
+          return node.subtreeW;
+        };
+        computeSubtreeW(rootNode);
 
-        document.getElementById('node-edit-modal').classList.remove('hidden');
-      },
+        // Assign (x, y) coordinates top-down
+        const flatNodes = [];
+        const flatEdges = [];
 
-      closeNodeEditModal() {
-        document.getElementById('node-edit-modal').classList.add('hidden');
-        this.editingNodeId = null;
-      },
+        const layoutNode = (node, leftX, topY) => {
+          node.x = leftX + (node.subtreeW - NODE_W) / 2;
+          node.y = topY;
+          flatNodes.push(node);
 
-      saveNodeEdit() {
-        const t = this.getCurrentTopic();
-        const id = this.editingNodeId;
-        if (!id) return;
+          if (node.children && node.children.length > 0) {
+            const childrenTotalW = node.children.reduce((acc, c, idx) => acc + c.subtreeW + (idx > 0 ? H_GAP : 0), 0);
+            let curX = leftX + (node.subtreeW - childrenTotalW) / 2;
+            const childY = topY + node.h + V_GAP;
 
-        if (id === 'root') {
-          t.topic = document.getElementById('ne-topic').value;
-          t.sources = document.getElementById('ne-sources').value;
-        } else if (id === 'step1') {
-          t.invariants = document.getElementById('ne-invariants').value;
-        } else if (id === 'step2') {
-          t.assumptions = document.getElementById('ne-assumptions').value;
-          t.firstPrinciple = document.getElementById('ne-firstPrinciple').value;
-        } else if (id === 'step3') {
-          t.mechanism = document.getElementById('ne-mechanism').value;
-          t.applicationRules = document.getElementById('ne-applicationRules').value;
-        } else if (id === 'step4') {
-          t.falsification = document.getElementById('ne-falsification').value;
-          t.finalPrinciple = document.getElementById('ne-finalPrinciple').value;
-        }
+            node.children.forEach(child => {
+              layoutNode(child, curX, childY);
+              flatEdges.push({ from: node, to: child });
+              curX += child.subtreeW + H_GAP;
+            });
+          }
+        };
 
-        this.saveToStorage();
-        this.renderTopicPills();
-        this.renderForm();
-        this.renderTreeCanvas();
-        this.closeNodeEditModal();
-        this.showToast('노드 내용이 저장되어 추출기와 캔버스에 동기화되었습니다.');
+        layoutNode(rootNode, 0, 0);
+        return { nodes: flatNodes, edges: flatEdges, totalW: rootNode.subtreeW };
       },
 
       renderTreeCanvas() {
@@ -1613,52 +2156,35 @@ ${sources}
         edgesLayer.innerHTML = '';
         nodesLayer.innerHTML = '';
 
-        const nodes = this.buildTreeNodesData();
-        let currentY = 0;
+        const tree = this.buildHierarchicalTree();
+        this._renderedTree = tree;
 
-        nodes.forEach((node) => {
-          node.titleLines = wrapKoreanLines(node.title, 20);
-          node.bodyLines = wrapKoreanLines(node.body, 25);
-          node.titleStartY = 46;
-          node.titleLineH = 17;
-          node.bodyStartY = node.titleStartY + node.titleLines.length * node.titleLineH + 6;
-          node.bodyLineH = 15.5;
-          node.h = Math.max(MIN_NODE_H, node.bodyStartY + node.bodyLines.length * node.bodyLineH + 16);
-          node.x = 0;
-          node.y = currentY;
-          currentY += node.h + NODE_GAP_Y;
-        });
+        // Draw smooth cubic Bezier branch connectors
+        tree.edges.forEach(({ from, to }) => {
+          const sx = from.x + NODE_W / 2;
+          const sy = from.y + from.h;
+          const ex = to.x + NODE_W / 2;
+          const ey = to.y;
+          const midY = sy + (ey - sy) * 0.5;
 
-        this._renderedNodes = nodes;
-
-        // Draw connecting vertical spine & connectors
-        for (let i = 0; i < nodes.length - 1; i++) {
-          const parent = nodes[i];
-          const child = nodes[i + 1];
-          const cx = NODE_W / 2;
-          const sy = parent.y + parent.h;
-          const ey = child.y;
-
-          const line = document.createElementNS(svgNS, 'line');
-          line.setAttribute('x1', cx);
-          line.setAttribute('y1', sy);
-          line.setAttribute('x2', cx);
-          line.setAttribute('y2', ey);
-          line.setAttribute('stroke', child.stroke);
-          line.setAttribute('stroke-width', '2.8');
-          line.setAttribute('stroke-opacity', '0.85');
-          edgesLayer.appendChild(line);
+          const path = document.createElementNS(svgNS, 'path');
+          path.setAttribute('d', `M ${sx} ${sy} C ${sx} ${midY}, ${ex} ${midY}, ${ex} ${ey}`);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', to.stroke);
+          path.setAttribute('stroke-width', '2.5');
+          path.setAttribute('stroke-opacity', '0.85');
+          edgesLayer.appendChild(path);
 
           const dot = document.createElementNS(svgNS, 'circle');
-          dot.setAttribute('cx', cx);
+          dot.setAttribute('cx', ex);
           dot.setAttribute('cy', ey);
-          dot.setAttribute('r', '4');
-          dot.setAttribute('fill', child.accent);
+          dot.setAttribute('r', '3.8');
+          dot.setAttribute('fill', to.accent);
           edgesLayer.appendChild(dot);
-        }
+        });
 
-        // Draw dynamic-height multi-line cards
-        nodes.forEach((node) => {
+        // Draw dynamic-height tree cards
+        tree.nodes.forEach((node) => {
           const g = document.createElementNS(svgNS, 'g');
           g.setAttribute('class', 'svg-node-group');
           g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
@@ -1668,7 +2194,7 @@ ${sources}
             const dx = Math.abs(e.clientX - this.pointerDownPos.x);
             const dy = Math.abs(e.clientY - this.pointerDownPos.y);
             if (dx < 8 && dy < 8) {
-              this.openNodeEditModal(node.id);
+              this.openNodeEditModal(node);
             }
           });
 
@@ -1677,50 +2203,50 @@ ${sources}
           rect.setAttribute('y', '0');
           rect.setAttribute('width', NODE_W);
           rect.setAttribute('height', node.h);
-          rect.setAttribute('rx', '16');
+          rect.setAttribute('rx', '15');
           rect.setAttribute('fill', node.fill);
           rect.setAttribute('stroke', node.stroke);
           rect.setAttribute('stroke-width', '2.2');
           g.appendChild(rect);
 
           const topBar = document.createElementNS(svgNS, 'rect');
-          topBar.setAttribute('x', '16');
+          topBar.setAttribute('x', '14');
           topBar.setAttribute('y', '0');
-          topBar.setAttribute('width', NODE_W - 32);
+          topBar.setAttribute('width', NODE_W - 28);
           topBar.setAttribute('height', '4');
           topBar.setAttribute('rx', '2');
           topBar.setAttribute('fill', node.accent);
           g.appendChild(topBar);
 
           const badge = document.createElementNS(svgNS, 'text');
-          badge.setAttribute('x', '16');
-          badge.setAttribute('y', '24');
+          badge.setAttribute('x', '14');
+          badge.setAttribute('y', '23');
           badge.setAttribute('fill', node.badgeText);
-          badge.setAttribute('font-size', '10.5');
+          badge.setAttribute('font-size', '10');
           badge.setAttribute('font-weight', '800');
           badge.textContent = node.badge;
           g.appendChild(badge);
 
-          node.titleLines.forEach((lineStr, idx) => {
-            const tEl = document.createElementNS(svgNS, 'text');
-            tEl.setAttribute('x', '16');
-            tEl.setAttribute('y', node.titleStartY + idx * node.titleLineH);
-            tEl.setAttribute('fill', node.titleText);
-            tEl.setAttribute('font-size', '13');
-            tEl.setAttribute('font-weight', '800');
-            tEl.textContent = lineStr;
-            g.appendChild(tEl);
+          node.mainLines.forEach((lineStr, idx) => {
+            const mEl = document.createElementNS(svgNS, 'text');
+            mEl.setAttribute('x', '14');
+            mEl.setAttribute('y', node.mainStartY + idx * node.mainLineH);
+            mEl.setAttribute('fill', node.bodyText);
+            mEl.setAttribute('font-size', '12');
+            mEl.setAttribute('font-weight', '700');
+            mEl.textContent = lineStr;
+            g.appendChild(mEl);
           });
 
-          node.bodyLines.forEach((lineStr, idx) => {
-            const bEl = document.createElementNS(svgNS, 'text');
-            bEl.setAttribute('x', '16');
-            bEl.setAttribute('y', node.bodyStartY + idx * node.bodyLineH);
-            bEl.setAttribute('fill', '#e2e8f0');
-            bEl.setAttribute('font-size', '11');
-            bEl.setAttribute('font-weight', '500');
-            bEl.textContent = lineStr;
-            g.appendChild(bEl);
+          node.subLines.forEach((lineStr, idx) => {
+            const sEl = document.createElementNS(svgNS, 'text');
+            sEl.setAttribute('x', '14');
+            sEl.setAttribute('y', node.subStartY + idx * node.subLineH);
+            sEl.setAttribute('fill', '#cbd5e1');
+            sEl.setAttribute('font-size', '10.5');
+            sEl.setAttribute('font-weight', '400');
+            sEl.textContent = lineStr;
+            g.appendChild(sEl);
           });
 
           nodesLayer.appendChild(g);
@@ -1729,6 +2255,166 @@ ${sources}
         this.applyCamera();
       },
 
+      /* ---------------- NODE CLICK-TO-EDIT & QUICK ADD INSIDE TREE TAB ---------------- */
+      openNodeEditModal(node) {
+        this.editingNodeMeta = node;
+        const t = this.getCurrentTopic();
+        const titleEl = document.getElementById('node-edit-title');
+        const fieldsEl = document.getElementById('node-edit-fields');
+        const addChildBtn = document.getElementById('node-add-child-btn');
+
+        addChildBtn.classList.add('hidden');
+
+        if (node.kind === 'root') {
+          titleEl.textContent = 'ROOT · 탐구 주제 편집';
+          fieldsEl.innerHTML = `
+            <div>
+              <label class="block text-[11px] font-bold text-amber-300 mb-1">탐구 주제</label>
+              <textarea id="ne-single-text" rows="2" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-amber-500 select-text">${this.escapeHtml(t.topic || '')}</textarea>
+            </div>
+          `;
+          addChildBtn.textContent = '+ 불변 교집합(L1) 추가';
+          addChildBtn.classList.remove('hidden');
+        } else if (node.kind === 'invariant') {
+          const item = t.invariants.find(x => x.id === node.itemId);
+          titleEl.textContent = `${node.badge} 편집`;
+          fieldsEl.innerHTML = `
+            <div>
+              <label class="block text-[11px] font-bold text-emerald-300 mb-1">불변 교집합 내용</label>
+              <textarea id="ne-single-text" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-emerald-500 select-text">${this.escapeHtml(item?.text || '')}</textarea>
+            </div>
+          `;
+          addChildBtn.textContent = '+ 하위 파생 원리(L2) 추가';
+          addChildBtn.classList.remove('hidden');
+        } else {
+          let currentText = '';
+          if (node.kind === 'firstPrinciple') {
+            currentText = (t.firstPrinciples.find(x => x.id === node.itemId) || {}).text || '';
+          } else if (node.kind === 'mechanism') {
+            currentText = (t.mechanisms.find(x => x.id === node.itemId) || {}).text || '';
+          } else if (node.kind === 'falsification') {
+            currentText = (t.falsifications.find(x => x.id === node.itemId) || {}).text || '';
+          } else if (node.kind === 'finalPrinciple') {
+            currentText = (t.finalPrinciples.find(x => x.id === node.itemId) || {}).text || '';
+          }
+
+          titleEl.textContent = `${node.badge} 편집`;
+          fieldsEl.innerHTML = `
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">노드 텍스트</label>
+              <textarea id="ne-single-text" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-indigo-500 select-text">${this.escapeHtml(currentText)}</textarea>
+            </div>
+          `;
+        }
+
+        document.getElementById('node-edit-modal').classList.remove('hidden');
+      },
+
+      closeNodeEditModal() {
+        document.getElementById('node-edit-modal').classList.add('hidden');
+        this.editingNodeMeta = null;
+      },
+
+      saveNodeEdit() {
+        const meta = this.editingNodeMeta;
+        if (!meta) return;
+        const t = this.getCurrentTopic();
+        const val = document.getElementById('ne-single-text').value;
+
+        if (meta.kind === 'root') {
+          t.topic = val;
+        } else if (meta.kind === 'invariant') {
+          const item = t.invariants.find(x => x.id === meta.itemId);
+          if (item) item.text = val;
+        } else if (meta.kind === 'firstPrinciple') {
+          const item = t.firstPrinciples.find(x => x.id === meta.itemId);
+          if (item) item.text = val;
+        } else if (meta.kind === 'mechanism') {
+          const item = t.mechanisms.find(x => x.id === meta.itemId);
+          if (item) item.text = val;
+        } else if (meta.kind === 'falsification') {
+          const item = t.falsifications.find(x => x.id === meta.itemId);
+          if (item) item.text = val;
+        } else if (meta.kind === 'finalPrinciple') {
+          const item = t.finalPrinciples.find(x => x.id === meta.itemId);
+          if (item) item.text = val;
+        }
+
+        this.saveToStorage();
+        this.renderTopicPills();
+        this.renderForm();
+        this.renderTreeCanvas();
+        this.closeNodeEditModal();
+        this.showToast('노드가 수정되어 트리에 반영되었습니다.');
+      },
+
+      addChildFromNodeModal() {
+        const meta = this.editingNodeMeta;
+        if (!meta) return;
+        this.saveNodeEdit();
+        if (meta.kind === 'root') {
+          this.addInvariantItem('새 불변 교집합 가지');
+        } else if (meta.kind === 'invariant') {
+          this.addFirstPrincipleItem(meta.itemId, '새 하위 파생 근본 원리');
+        }
+        this.renderTreeCanvas();
+        this.fitDiagramToScreen(false);
+        this.showToast('새 하위 트리 가지가 추가되었습니다!');
+      },
+
+      openQuickAddNodeModal() {
+        const t = this.getCurrentTopic();
+        const parentSelect = document.getElementById('quick-add-parent');
+        parentSelect.innerHTML = t.invariants.map((inv, idx) =>
+          `<option value="${inv.id}">가지 ${idx + 1}: ${this.escapeHtml((inv.text || '미입력').slice(0, 26))}</option>`
+        ).join('');
+        document.getElementById('quick-add-text').value = '';
+        this.onQuickAddTypeChange();
+        document.getElementById('quick-add-modal').classList.remove('hidden');
+      },
+
+      closeQuickAddNodeModal() {
+        document.getElementById('quick-add-modal').classList.add('hidden');
+      },
+
+      onQuickAddTypeChange() {
+        const type = document.getElementById('quick-add-type').value;
+        const wrap = document.getElementById('quick-add-parent-wrap');
+        if (type === 'firstPrinciple' || type === 'mechanism') {
+          wrap.classList.remove('hidden');
+        } else {
+          wrap.classList.add('hidden');
+        }
+      },
+
+      confirmQuickAddNode() {
+        const type = document.getElementById('quick-add-type').value;
+        const parentId = document.getElementById('quick-add-parent').value;
+        const text = (document.getElementById('quick-add-text').value || '').trim();
+        if (!text) {
+          this.showToast('노드 내용을 입력해 주세요.');
+          return;
+        }
+
+        if (type === 'invariant') {
+          this.addInvariantItem(text);
+        } else if (type === 'firstPrinciple') {
+          this.addFirstPrincipleItem(parentId, text);
+        } else if (type === 'mechanism') {
+          this.addMechanismItem(text, parentId);
+        } else if (type === 'falsification') {
+          this.addFalsificationItem(text);
+        } else if (type === 'finalPrinciple') {
+          this.addFinalPrincipleItem(text);
+        }
+
+        this.closeQuickAddNodeModal();
+        this.renderTreeCanvas();
+        this.fitDiagramToScreen(false);
+        this.showToast('새 노드가 원리 트리 맵에 추가되었습니다.');
+      },
+
+      /* ---------------- CAMERA PAN / ZOOM & SVG / PNG EXPORT ---------------- */
       applyCamera() {
         const group = document.getElementById('svg-camera-group');
         if (group) {
@@ -1747,7 +2433,7 @@ ${sources}
         const centerY = cy !== null ? cy : rect.height / 2;
 
         const oldScale = this.cam.scale;
-        const newScale = Math.min(2.2, Math.max(0.35, +(oldScale + delta).toFixed(3)));
+        const newScale = Math.min(2.2, Math.max(0.28, +(oldScale + delta).toFixed(3)));
         const ratio = newScale / oldScale;
 
         this.cam.x = centerX - (centerX - this.cam.x) * ratio;
@@ -1758,27 +2444,32 @@ ${sources}
 
       fitDiagramToScreen(notify = false) {
         const svg = document.getElementById('tree-svg-canvas');
-        const nodes = this._renderedNodes || [];
-        if (!svg || nodes.length === 0) return;
+        const tree = this._renderedTree;
+        if (!svg || !tree || tree.nodes.length === 0) return;
 
         const rect = svg.getBoundingClientRect();
         const vw = rect.width || window.innerWidth;
         const vh = rect.height || (window.innerHeight - 130);
 
-        const lastNode = nodes[nodes.length - 1];
-        const totalH = lastNode.y + lastNode.h;
+        let maxY = 0;
+        tree.nodes.forEach(n => {
+          if (n.y + n.h > maxY) maxY = n.y + n.h;
+        });
+
+        const totalW = Math.max(NODE_W, tree.totalW);
+        const totalH = Math.max(MIN_NODE_H, maxY);
         const padTop = 58;
         const padBottom = 104;
-        const availW = Math.max(200, vw - 48);
+        const availW = Math.max(200, vw - 36);
         const availH = Math.max(200, vh - padTop - padBottom);
 
-        const scale = Math.min(1.05, Math.max(0.4, Math.min(availW / NODE_W, availH / totalH)));
+        const scale = Math.min(1.0, Math.max(0.32, Math.min(availW / totalW, availH / totalH)));
         this.cam.scale = scale;
-        this.cam.x = (vw - NODE_W * scale) / 2;
+        this.cam.x = (vw - totalW * scale) / 2;
         this.cam.y = padTop;
         this.applyCamera();
 
-        if (notify) this.showToast('전체 원리 트리가 화면에 맞춰 정렬되었습니다.');
+        if (notify) this.showToast('전체 다중 브랜치 트리가 화면에 맞춰 정렬되었습니다.');
       },
 
       setupCanvasInteractions() {
@@ -1830,7 +2521,7 @@ ${sources}
             const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
             const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
             const factor = dist / this.lastPinchDist;
-            const newScale = Math.min(2.2, Math.max(0.35, this.cam.scale * factor));
+            const newScale = Math.min(2.2, Math.max(0.28, this.cam.scale * factor));
             const ratio = newScale / this.cam.scale;
             this.cam.x = cx - (cx - this.cam.x) * ratio;
             this.cam.y = cy - (cy - this.cam.y) * ratio;
@@ -1857,13 +2548,65 @@ ${sources}
         }, { passive: false });
       },
 
+      exportDiagramSVG() {
+        const tree = this._renderedTree;
+        if (!tree || tree.nodes.length === 0) return;
+
+        let maxY = 0;
+        tree.nodes.forEach(n => { if (n.y + n.h > maxY) maxY = n.y + n.h; });
+        const pad = 32;
+        const w = tree.totalW + pad * 2;
+        const h = maxY + pad * 2;
+
+        const edgesMarkup = tree.edges.map(({ from, to }) => {
+          const sx = pad + from.x + NODE_W / 2;
+          const sy = pad + from.y + from.h;
+          const ex = pad + to.x + NODE_W / 2;
+          const ey = pad + to.y;
+          const midY = sy + (ey - sy) * 0.5;
+          return `<path d="M ${sx} ${sy} C ${sx} ${midY}, ${ex} ${midY}, ${ex} ${ey}" fill="none" stroke="${to.stroke}" stroke-width="2.5"/>`;
+        }).join('\n');
+
+        const nodesMarkup = tree.nodes.map(n => {
+          const x = pad + n.x;
+          const y = pad + n.y;
+          const mainT = n.mainLines.map((l, idx) => `<text x="${x + 14}" y="${y + n.mainStartY + idx * n.mainLineH}" fill="${n.bodyText}" font-size="12" font-weight="700" font-family="sans-serif">${this.escapeHtml(l)}</text>`).join('');
+          const subT = n.subLines.map((l, idx) => `<text x="${x + 14}" y="${y + n.subStartY + idx * n.subLineH}" fill="#cbd5e1" font-size="10.5" font-family="sans-serif">${this.escapeHtml(l)}</text>`).join('');
+          return `
+            <rect x="${x}" y="${y}" width="${NODE_W}" height="${n.h}" rx="15" fill="${n.fill}" stroke="${n.stroke}" stroke-width="2.2"/>
+            <rect x="${x + 14}" y="${y}" width="${NODE_W - 28}" height="4" rx="2" fill="${n.accent}"/>
+            <text x="${x + 14}" y="${y + 23}" fill="${n.badgeText}" font-size="10" font-weight="800" font-family="sans-serif">${this.escapeHtml(n.badge)}</text>
+            ${mainT}
+            ${subT}
+          `;
+        }).join('\n');
+
+        const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+          <rect width="100%" height="100%" fill="#080c14"/>
+          ${edgesMarkup}
+          ${nodesMarkup}
+        </svg>`;
+
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const t = this.getCurrentTopic();
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(t.topic || 'PrincipleOS').replace(/\s+/g, '_')}_원리트리.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.showToast('벡터 SVG 트리 파일이 저장되었습니다.');
+      },
+
       exportDiagramPNG() {
-        const nodes = this._renderedNodes || [];
-        if (nodes.length === 0) return;
-        const lastNode = nodes[nodes.length - 1];
-        const pad = 36;
-        const w = NODE_W + pad * 2;
-        const h = lastNode.y + lastNode.h + pad * 2;
+        const tree = this._renderedTree;
+        if (!tree || tree.nodes.length === 0) return;
+
+        let maxY = 0;
+        tree.nodes.forEach(n => { if (n.y + n.h > maxY) maxY = n.y + n.h; });
+        const pad = 32;
+        const w = tree.totalW + pad * 2;
+        const h = maxY + pad * 2;
 
         const canvas = document.createElement('canvas');
         const dpr = 2;
@@ -1875,47 +2618,51 @@ ${sources}
         ctx.fillStyle = '#080c14';
         ctx.fillRect(0, 0, w, h);
 
-        for (let i = 0; i < nodes.length - 1; i++) {
-          const p = nodes[i];
-          const c = nodes[i + 1];
-          ctx.strokeStyle = c.stroke;
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.moveTo(pad + NODE_W / 2, pad + p.y + p.h);
-          ctx.lineTo(pad + NODE_W / 2, pad + c.y);
-          ctx.stroke();
-        }
+        tree.edges.forEach(({ from, to }) => {
+          const sx = pad + from.x + NODE_W / 2;
+          const sy = pad + from.y + from.h;
+          const ex = pad + to.x + NODE_W / 2;
+          const ey = pad + to.y;
+          const midY = sy + (ey - sy) * 0.5;
 
-        nodes.forEach(n => {
+          ctx.strokeStyle = to.stroke;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.bezierCurveTo(sx, midY, ex, midY, ex, ey);
+          ctx.stroke();
+        });
+
+        tree.nodes.forEach(n => {
           const x = pad + n.x;
           const y = pad + n.y;
           ctx.fillStyle = n.fill;
           ctx.strokeStyle = n.stroke;
           ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.roundRect(x, y, NODE_W, n.h, 16);
+          ctx.roundRect(x, y, NODE_W, n.h, 15);
           ctx.fill();
           ctx.stroke();
 
           ctx.fillStyle = n.accent;
           ctx.beginPath();
-          ctx.roundRect(x + 16, y, NODE_W - 32, 4, 2);
+          ctx.roundRect(x + 14, y, NODE_W - 28, 4, 2);
           ctx.fill();
 
           ctx.fillStyle = n.badgeText;
-          ctx.font = 'bold 10.5px sans-serif';
-          ctx.fillText(n.badge, x + 16, y + 24);
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText(n.badge, x + 14, y + 23);
 
-          ctx.fillStyle = n.titleText;
-          ctx.font = 'bold 13px sans-serif';
-          n.titleLines.forEach((line, idx) => {
-            ctx.fillText(line, x + 16, y + n.titleStartY + idx * n.titleLineH);
+          ctx.fillStyle = n.bodyText;
+          ctx.font = 'bold 12px sans-serif';
+          n.mainLines.forEach((line, idx) => {
+            ctx.fillText(line, x + 14, y + n.mainStartY + idx * n.mainLineH);
           });
 
-          ctx.fillStyle = '#e2e8f0';
-          ctx.font = '11px sans-serif';
-          n.bodyLines.forEach((line, idx) => {
-            ctx.fillText(line, x + 16, y + n.bodyStartY + idx * n.bodyLineH);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '10.5px sans-serif';
+          n.subLines.forEach((line, idx) => {
+            ctx.fillText(line, x + 14, y + n.subStartY + idx * n.subLineH);
           });
         });
 
@@ -1924,7 +2671,7 @@ ${sources}
         a.download = `${(t.topic || 'PrincipleOS').replace(/\s+/g, '_')}_원리트리.png`;
         a.href = canvas.toDataURL('image/png');
         a.click();
-        this.showToast('고해상도 PNG 이미지가 저장되었습니다.');
+        this.showToast('고해상도 PNG 트리 이미지가 저장되었습니다.');
       },
 
       /* ---------------- API KEY UI, JSON BACKUP & SELF-HTML DOWNLOAD ---------------- */
@@ -1961,8 +2708,7 @@ ${sources}
         }
         localStorage.setItem(API_KEY_STORAGE, cleaned);
         this.loadApiKeyUI();
-        this.showToast(`API 키(${cleaned.length}자)가 저장되었습니다. 즉시 연결을 테스트합니다.`);
-        this.testApiConnection();
+        this.showToast(`API 키(${cleaned.length}자)가 저장되었습니다.`);
       },
 
       clearApiKey() {
@@ -1976,7 +2722,7 @@ ${sources}
       exportAllJSON() {
         const payload = JSON.stringify({
           app: 'Principle OS',
-          version: '2.4',
+          version: '2.5',
           exportedAt: new Date().toISOString(),
           topics: this.topics
         }, null, 2);
@@ -1985,7 +2731,7 @@ ${sources}
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `PrincipleOS_v2.4_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `PrincipleOS_v2.5_Backup_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
         this.showToast('전체 데이터 JSON 백업 파일이 다운로드되었습니다.');
@@ -1999,7 +2745,7 @@ ${sources}
           try {
             const parsed = JSON.parse(e.target.result);
             if (Array.isArray(parsed.topics) && parsed.topics.length > 0) {
-              this.topics = parsed.topics;
+              this.topics = parsed.topics.map(t => normalizeTopic(t));
               this.currentId = this.topics[0].id;
               this.saveToStorage();
               this.renderTopicPills();
@@ -2021,7 +2767,6 @@ ${sources}
 
       downloadSelfHTML() {
         const cloneDoc = document.documentElement.cloneNode(true);
-        // Strip runtime-injected manifest links or transient toast/modal visibility states for a clean deployable index.html
         cloneDoc.querySelectorAll('link[rel="manifest"]').forEach(el => el.remove());
         const htmlStr = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
         const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
@@ -2031,7 +2776,7 @@ ${sources}
         a.download = 'index.html';
         a.click();
         URL.revokeObjectURL(url);
-        this.showToast('index.html (v2.4) 소스코드가 다운로드되었습니다.');
+        this.showToast('index.html (v2.5) 소스코드가 다운로드되었습니다.');
       },
 
       /* ---------------- HELPERS ---------------- */
