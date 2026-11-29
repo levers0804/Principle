@@ -1,827 +1,13 @@
 <!DOCTYPE html>
-<html lang="ko" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNDkyMTM5NzE5NjEwNTg1MjIyNSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzAxNjQ1NWFhYTJmMjRmYzFfaW5kZXguaHRtbC0zNzUifSwiZXhwIjoxNzk1OTU0NjIzLCJpYXQiOjE3OTU5NTEwMjMsImFsZyI6IlJTMjU2In0.IkYz129ChAFwTS38i3waF8KoaM-sgHDkzzez912an8HBlSY6Wd-zSGuodiUioswVhJTBbrOOFpVg-f5MVwDyeZ64f17uIdrKmBTpiTy-UmUyYSM6yNr6RY0ApaOkxn6m1Gms4e2B-XlKQPxC1MGyNzPbh754s_onHeC7zCBTznRfaTKUAqhuzbhn_IoI8Z2Mm8B4uzAjYMqhf0leRsd9Vwt0hgSNVeYBARWP-jZPkVH85PKOM0exLXF-5du0BKlw_SBIBWUXqotveIb-hEhibVamr9W7SGIhQCf616_BasoFsd423CYDssWcdKTqKPrQSZRfrOiSo0RCiQuLg3ZC_w","c_016455aaa2f24fc1_index.html-375")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#090d16">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Principle OS">
-  <title>Principle OS v1.5 — 원리 추출 &amp; 트리 다이어그램 노트</title>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Principle OS" />
+  <title>Principle OS v1.6 — 원리 추출 & 트리 다이어그램 노트</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -845,7 +31,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   </script>
 
   <!-- Pretendard Font -->
-  <link rel="stylesheet" as="style" crossorigin="" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 
   <style>
     * {
@@ -877,7 +63,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       border-radius: 9999px;
     }
 
-    /* Unified SVG Diagram Canvas Background */
+    /* Unified SVG Diagram Blueprint Background */
     .svg-blueprint-bg {
       background-color: #080c14;
       background-image:
@@ -898,7 +84,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
     }
 
-    /* SVG Node Group Hover/Active Feedback */
     .svg-node-group {
       cursor: grab;
       transition: filter 0.15s ease;
@@ -908,7 +93,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
     .svg-node-group.dragging {
       cursor: grabbing;
-      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.75));
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.78));
     }
     .svg-quick-add {
       cursor: pointer;
@@ -917,7 +102,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       fill: #4f46e5;
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Pretendard, Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-20{bottom:5rem}.left-1\/2{left:50%}.left-3{left:0.75rem}.right-3{right:0.75rem}.top-14{top:3.5rem}.top-16{top:4rem}.top-3{top:0.75rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-full{height:100%}.w-10{width:2.5rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-\[180px\]{max-width:180px}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-text{-webkit-user-select:text;user-select:text}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500\/35{border-color:rgb(245 158 11 / 0.35)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-blue-500\/40{border-color:rgb(59 130 246 / 0.4)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-500\/30{border-color:rgb(99 102 241 / 0.3)}.border-indigo-500\/35{border-color:rgb(99 102 241 / 0.35)}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.border-purple-500\/40{border-color:rgb(168 85 247 / 0.4)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-purple-400{--tw-border-opacity:1;border-color:rgb(192 132 252 / var(--tw-border-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-amber-600\/25{background-color:rgb(217 119 6 / 0.25)}.bg-amber-950\/40{background-color:rgb(69 26 3 / 0.4)}.bg-blue-500\/20{background-color:rgb(59 130 246 / 0.2)}.bg-blue-600\/25{background-color:rgb(37 99 235 / 0.25)}.bg-blue-950\/40{background-color:rgb(23 37 84 / 0.4)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600\/20{background-color:rgb(5 150 105 / 0.2)}.bg-emerald-600\/25{background-color:rgb(5 150 105 / 0.25)}.bg-emerald-950\/40{background-color:rgb(2 44 34 / 0.4)}.bg-indigo-400{--tw-bg-opacity:1;background-color:rgb(129 140 248 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/20{background-color:rgb(99 102 241 / 0.2)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-600\/25{background-color:rgb(79 70 229 / 0.25)}.bg-indigo-600\/30{background-color:rgb(79 70 229 / 0.3)}.bg-purple-500\/20{background-color:rgb(168 85 247 / 0.2)}.bg-purple-600\/25{background-color:rgb(147 51 234 / 0.25)}.bg-purple-950\/40{background-color:rgb(59 7 100 / 0.4)}.bg-rose-500\/10{background-color:rgb(244 63 94 / 0.1)}.bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}.bg-rose-600\/20{background-color:rgb(225 29 72 / 0.2)}.bg-slate-700\/60{background-color:rgb(51 65 85 / 0.6)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-850{--tw-bg-opacity:1;background-color:rgb(22 32 50 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(9 13 22 / var(--tw-bg-opacity, 1))}.bg-slate-950\/80{background-color:rgb(9 13 22 / 0.8)}.bg-slate-950\/85{background-color:rgb(9 13 22 / 0.85)}.bg-slate-950\/90{background-color:rgb(9 13 22 / 0.9)}.bg-purple-600\/30{background-color:rgb(147 51 234 / 0.3)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-950\/40{--tw-gradient-from:rgb(69 26 3 / 0.4) var(--tw-gradient-from-position);--tw-gradient-to:rgb(69 26 3 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-950\/60{--tw-gradient-from:rgb(30 27 75 / 0.6) var(--tw-gradient-from-position);--tw-gradient-to:rgb(30 27 75 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-indigo-500{--tw-gradient-to:rgb(99 102 241 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #6366f1 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-indigo-950\/50{--tw-gradient-to:rgb(30 27 75 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(30 27 75 / 0.5) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-slate-900{--tw-gradient-to:rgb(15 23 42 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #0f172a var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-blue-600{--tw-gradient-to:#2563eb var(--tw-gradient-to-position)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.p-0{padding:0px}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-2{padding:0.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-2\.5{padding-bottom:0.625rem}.pb-28{padding-bottom:7rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wider{letter-spacing:0.05em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(9 13 22 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-purple-100{--tw-text-opacity:1;color:rgb(243 232 255 / var(--tw-text-opacity, 1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.placeholder-slate-600::placeholder{--tw-placeholder-opacity:1;color:rgb(71 85 105 / var(--tw-placeholder-opacity, 1))}.opacity-0{opacity:0}.opacity-80{opacity:0.8}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-500\/20{--tw-shadow-color:rgb(99 102 241 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-600\/30{--tw-shadow-color:rgb(79 70 229 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-purple-500\/15{--tw-shadow-color:rgb(168 85 247 / 0.15);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:border-amber-500\/50:hover{border-color:rgb(245 158 11 / 0.5)}.hover\:border-emerald-500\/50:hover{border-color:rgb(16 185 129 / 0.5)}.hover\:border-slate-700:hover{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-600\/30:hover{background-color:rgb(5 150 105 / 0.3)}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-600\/40:hover{background-color:rgb(79 70 229 / 0.4)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:from-indigo-500:hover{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-blue-500:hover{--tw-gradient-to:#3b82f6 var(--tw-gradient-to-position)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-rose-400:hover{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.focus\:border-amber-500\/60:focus{border-color:rgb(245 158 11 / 0.6)}.focus\:border-blue-500\/60:focus{border-color:rgb(59 130 246 / 0.6)}.focus\:border-emerald-500\/60:focus{border-color:rgb(16 185 129 / 0.6)}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:border-purple-500\/60:focus{border-color:rgb(168 85 247 / 0.6)}.focus\:border-indigo-500\/60:focus{border-color:rgb(99 102 241 / 0.6)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:max-w-\[260px\]{max-width:260px}.sm\:items-center{align-items:center}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:border{border-width:1px}.sm\:p-4{padding:1rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style><link rel="manifest" href="blob:https://24eikxtvon3w21aposmrg7jkecphhq1bdmtxbeaeo8tggjjqry-h1029127910.scf.usercontent.goog/deb31e0b-a1cc-4def-b683-abeece805c52"></head>
+</head>
 <body class="flex flex-col h-full w-full">
 
   <!-- ==================== TOP APP HEADER ==================== -->
@@ -925,30 +110,29 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <div class="flex items-center gap-2.5 min-w-0 flex-1">
       <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
         <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
-          <circle cx="12" cy="5" r="3"></circle>
-          <path d="M12 8v4m0 0-5 5m5-5 5 5"></path>
-          <circle cx="7" cy="19" r="2.5"></circle>
-          <circle cx="17" cy="19" r="2.5"></circle>
+          <circle cx="12" cy="5" r="3"/>
+          <path d="M12 8v4m0 0-5 5m5-5 5 5"/>
+          <circle cx="7" cy="19" r="2.5"/>
+          <circle cx="17" cy="19" r="2.5"/>
         </svg>
       </div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5">
-          <span class="text-[11px] font-extrabold tracking-wider text-amber-400 uppercase">Principle OS</span>
-          <span class="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 font-bold">v1.5</span>
-          <span id="save-badge" class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-400 font-medium">저장됨</span>
+          <span class="text-[11px] font-extrabold tracking-wider text-amber-400 uppercase">Principle OS v1.6</span>
+          <span id="save-badge" class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-400 font-medium">자동 저장</span>
         </div>
         <!-- Notebook Switcher Bar -->
         <div class="flex items-center gap-1.5 mt-0.5">
-          <select id="notebook-select" onchange="app.selectNotebook(this.value)" class="bg-slate-850 border border-slate-700/80 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-100 focus:outline-none focus:border-indigo-500 truncate max-w-[180px] sm:max-w-[260px] cursor-pointer"><option value="nb-1795951026350-x9ip" selected="">농구 원모션 슛 역학 원리</option><option value="nb-1795951026350-ybie">시장 수급 불균형과 추세 원리</option></select>
+          <select id="notebook-select" onchange="app.selectNotebook(this.value)" class="bg-slate-850 border border-slate-700/80 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-100 focus:outline-none focus:border-indigo-500 truncate max-w-[165px] sm:max-w-[250px] cursor-pointer"></select>
           <button onclick="app.openNewNotebookModal()" title="새 원리 노트 추가" class="px-2 py-0.5 rounded-lg bg-indigo-600/25 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold hover:bg-indigo-600/40 active:scale-95 transition shrink-0">+ 새 노트</button>
         </div>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="pwa-install-btn" onclick="app.triggerInstallOrGuide()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
-        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-        <span>설치</span>
+      <button onclick="app.syncWorkflowToTree()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-md shadow-indigo-600/30 active:scale-95 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4m0 0-5 5m5-5 5 5"/><circle cx="7" cy="18.5" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/></svg>
+        <span>트리 생성</span>
       </button>
     </div>
   </header>
@@ -957,17 +141,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <main class="flex-1 relative overflow-hidden w-full">
 
     <!-- TAB 1: 4-STEP PRINCIPLE EXTRACTION WORKFLOW -->
-    <section id="tab-extractor" class="scroll-area h-full w-full px-4 py-4 pb-28 space-y-4 hidden">
+    <section id="tab-extractor" class="scroll-area h-full w-full px-4 py-4 pb-28 space-y-4">
 
       <!-- Topic Header & Quick Generate Banner -->
       <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-900 border border-indigo-500/35 space-y-3 shadow-xl">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider">탐구 주제 &amp; 원리 엔진</span>
-          <span id="shuhari-badge-top" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold">현재 단계: 파(破)</span>
+          <span class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider">탐구 주제 & 원리 엔진</span>
+          <div class="flex items-center gap-1.5">
+            <span id="shuhari-badge-top" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold">현재 단계: 수(守)</span>
+            <button onclick="app.deleteCurrentNotebook()" title="현재 노트 삭제" class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-semibold active:scale-95">삭제</button>
+          </div>
         </div>
-        <input id="field-title" type="text" oninput="app.updateNotebookTitle(this.value)" placeholder="탐구할 분야나 기술 이름을 입력하세요" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 select-text">
+        <input id="field-title" type="text" oninput="app.updateNotebookTitle(this.value)" placeholder="탐구할 분야나 기술 이름을 입력하세요" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 select-text" />
         <button onclick="app.syncWorkflowToTree()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-600/30 active:scale-[0.99] transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4m0 0-5 5m5-5 5 5"></path><circle cx="7" cy="18.5" r="2.5"></circle><circle cx="17" cy="18.5" r="2.5"></circle></svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4m0 0-5 5m5-5 5 5"/><circle cx="7" cy="18.5" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/></svg>
           <span>트리 다이어그램 생성 및 보기 →</span>
         </button>
       </div>
@@ -977,10 +164,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
-            <h3 class="text-sm font-bold text-slate-100 truncate">우수 자료 &amp; 불변 교집합</h3>
+            <h3 class="text-sm font-bold text-slate-100 truncate">우수 자료 & 불변 교집합</h3>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(1)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
+            <button onclick="app.copyStepPrompt(1)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 프롬프트 복사</button>
             <button id="ai-btn-1" onclick="app.requestStepAdvice(1)" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
               <span>✨ AI 조언</span>
             </button>
@@ -990,9 +177,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         <div class="space-y-1.5">
           <label class="block text-[11px] font-semibold text-slate-300">수집한 우수 자료 / 검증 사례</label>
-          <textarea id="field-sources" rows="3" oninput="app.updateField('sources', this.value)" placeholder="예) 1. 스테판 커리 슈팅 역학 분석
-2. NBA 슈팅 코치 데이브 러브 이론
-3. 지면 반발력 생체역학 논문" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
+          <textarea id="field-sources" rows="3" oninput="app.updateField('sources', this.value)" placeholder="예) 1. 소크라테스 산파술·반박술&#10;2. 칼 포퍼 반증주의 인식론" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
         </div>
 
         <div class="space-y-2">
@@ -1000,23 +185,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <label class="text-[11px] font-semibold text-emerald-400">추출된 불변 교집합 (공통 핵심 원리)</label>
             <button onclick="app.addListItem('invariants')" class="text-[11px] text-emerald-400 font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 active:scale-95">+ 항목 추가</button>
           </div>
-          <div id="list-invariants" class="space-y-2">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold text-slate-500 w-5 text-center shrink-0">1.</span>
-            <input type="text" value="공이 올라가는 동안 몸의 중심도 동시에 상승하여 에너지가 끊기지 않는다" oninput="app.updateListItem('invariants', 0, this.value)" placeholder="공통된 핵심 원리를 한 줄로 입력" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 select-text">
-            <button onclick="app.removeListItem('invariants', 0)" aria-label="항목 삭제" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 active:scale-95 shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-          </div>
-        
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold text-slate-500 w-5 text-center shrink-0">2.</span>
-            <input type="text" value="팔 힘이 아니라 지면 반발력이 발목-무릎-고관절-손끝 순서로 전이된다" oninput="app.updateListItem('invariants', 1, this.value)" placeholder="공통된 핵심 원리를 한 줄로 입력" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 select-text">
-            <button onclick="app.removeListItem('invariants', 1)" aria-label="항목 삭제" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 active:scale-95 shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-          </div>
-        </div>
+          <div id="list-invariants" class="space-y-2"></div>
         </div>
 
         <!-- Step 1 AI Coach Output -->
@@ -1038,7 +207,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <h3 class="text-sm font-bold text-slate-100 truncate">제1원리 분해 (5 Whys)</h3>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(2)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
+            <button onclick="app.copyStepPrompt(2)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 프롬프트 복사</button>
             <button id="ai-btn-2" onclick="app.requestStepAdvice(2)" class="px-2.5 py-1 rounded-lg bg-amber-600/25 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
               <span>✨ AI 조언</span>
             </button>
@@ -1048,7 +217,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         <div class="space-y-1.5">
           <label class="block text-[11px] font-semibold text-slate-300">탐구할 표면 현상 / 핵심 질문</label>
-          <input id="field-phenomenon" type="text" oninput="app.updateField('phenomenon', this.value)" placeholder="예) 왜 어떤 슈터는 릴리즈가 빠르고 비거리가 길까?" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text">
+          <input id="field-phenomenon" type="text" oninput="app.updateField('phenomenon', this.value)" placeholder="예) 왜 어떤 슈터는 릴리즈가 빠르고 비거리가 길까?" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text" />
         </div>
 
         <div class="space-y-2">
@@ -1056,28 +225,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <label class="text-[11px] font-semibold text-amber-300">연속 '왜(Why)?' 분해 체인</label>
             <button onclick="app.addListItem('whys')" class="text-[11px] text-amber-400 font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 active:scale-95">+ Why 추가</button>
           </div>
-          <div id="list-whys" class="space-y-2">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold text-slate-500 w-5 text-center shrink-0">1.</span>
-            <input type="text" value="팔과 어깨의 국소 근력이 아니라 하체의 큰 근육 에너지를 쓰기 때문" oninput="app.updateListItem('whys', 0, this.value)" placeholder="왜 그렇게 작동하는가? 한 단계 더 파고들기" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 select-text">
-            <button onclick="app.removeListItem('whys', 0)" aria-label="항목 삭제" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 active:scale-95 shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-          </div>
-        
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold text-slate-500 w-5 text-center shrink-0">2.</span>
-            <input type="text" value="관절 간 정지(투모션) 없이 운동량 보존 법칙대로 한 번에 에너지를 전달하기 때문" oninput="app.updateListItem('whys', 1, this.value)" placeholder="왜 그렇게 작동하는가? 한 단계 더 파고들기" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 select-text">
-            <button onclick="app.removeListItem('whys', 1)" aria-label="항목 삭제" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 active:scale-95 shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-          </div>
-        </div>
+          <div id="list-whys" class="space-y-2"></div>
         </div>
 
         <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-1.5">
           <label class="block text-[11px] font-bold text-amber-400">★ 최종 제1원리 (근본 뼈대 한 문장)</label>
-          <input id="field-firstPrinciple" type="text" oninput="app.updateField('firstPrinciple', this.value)" placeholder="예) 지면 반발력이 관절의 순차적 운동 사슬을 통해 손끝까지 누수 없이 전달되어야 한다." class="w-full rounded-lg bg-slate-950/90 border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-100 placeholder-slate-600 focus:outline-none select-text">
+          <input id="field-firstPrinciple" type="text" oninput="app.updateField('firstPrinciple', this.value)" placeholder="예) 지면 반발력이 관절의 순차적 운동 사슬을 통해 손끝까지 누수 없이 전달되어야 한다." class="w-full rounded-lg bg-slate-950/90 border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-100 placeholder-slate-600 focus:outline-none select-text" />
         </div>
 
         <!-- Step 2 AI Coach Output -->
@@ -1091,15 +244,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
       </div>
 
-      <!-- STEP 3: 역설계 & 인과 조립 -->
+      <!-- STEP 3: 역설계 & 작동 메커니즘 -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-            <h3 class="text-sm font-bold text-slate-100 truncate">역설계 &amp; 인과 조립</h3>
+            <h3 class="text-sm font-bold text-slate-100 truncate">역설계 & 작동 메커니즘</h3>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(3)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
+            <button onclick="app.copyStepPrompt(3)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 프롬프트 복사</button>
             <button id="ai-btn-3" onclick="app.requestStepAdvice(3)" class="px-2.5 py-1 rounded-lg bg-blue-600/25 border border-blue-500/40 text-blue-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
               <span>✨ AI 조언</span>
             </button>
@@ -1110,7 +263,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="space-y-2.5">
           <div>
             <label class="block text-[11px] font-semibold text-blue-300 mb-1">① 입력 조건 (Input)</label>
-            <input id="field-mechInput" type="text" oninput="app.updateField('mechInput', this.value)" placeholder="예) 하체 힙 힌지 로딩 및 지면 수직 압력" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text">
+            <input id="field-mechInput" type="text" oninput="app.updateField('mechInput', this.value)" placeholder="예) 하체 힙 힌지 로딩 및 지면 수직 압력" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-blue-300 mb-1">② 변환 매개 과정 (Mechanism)</label>
@@ -1118,7 +271,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-blue-300 mb-1">③ 목표 출력 결과 (Output)</label>
-            <input id="field-mechOutput" type="text" oninput="app.updateField('mechOutput', this.value)" placeholder="예) 48~52도 입사각과 일관된 백스핀 포물선" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text">
+            <input id="field-mechOutput" type="text" oninput="app.updateField('mechOutput', this.value)" placeholder="예) 48~52도 입사각과 일관된 백스핀 포물선" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text" />
           </div>
         </div>
 
@@ -1138,10 +291,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
-            <h3 class="text-sm font-bold text-slate-100 truncate">반증 &amp; 수파리(守破離) 최적화</h3>
+            <h3 class="text-sm font-bold text-slate-100 truncate">반증 & 수파리(守破離) 최적화</h3>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(4)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
+            <button onclick="app.copyStepPrompt(4)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 프롬프트 복사</button>
             <button id="ai-btn-4" onclick="app.requestStepAdvice(4)" class="px-2.5 py-1 rounded-lg bg-purple-600/25 border border-purple-500/40 text-purple-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
               <span>✨ AI 조언</span>
             </button>
@@ -1150,40 +303,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold text-rose-400">반증 &amp; 실패 조건 (언제 원리가 깨지는가?)</label>
+            <label class="text-[11px] font-semibold text-rose-400">반증 & 실패 조건 (언제 원리가 깨지는가?)</label>
             <button onclick="app.addListItem('falsifications')" class="text-[11px] text-rose-400 font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 active:scale-95">+ 반증 추가</button>
           </div>
-          <div id="list-falsifications" class="space-y-2">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold text-slate-500 w-5 text-center shrink-0">1.</span>
-            <input type="text" value="셋 포인트에서 공을 0.2초 이상 멈추면 하체 에너지가 소멸됨" oninput="app.updateListItem('falsifications', 0, this.value)" placeholder="이 원리가 실패하거나 깨지는 예외 상황" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 select-text">
-            <button onclick="app.removeListItem('falsifications', 0)" aria-label="항목 삭제" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 active:scale-95 shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-          </div>
-        
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold text-slate-500 w-5 text-center shrink-0">2.</span>
-            <input type="text" value="수비 압박으로 상체가 뒤로 젖혀지면 에너지 벡터가 분산됨" oninput="app.updateListItem('falsifications', 1, this.value)" placeholder="이 원리가 실패하거나 깨지는 예외 상황" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 select-text">
-            <button onclick="app.removeListItem('falsifications', 1)" aria-label="항목 삭제" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 active:scale-95 shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-          </div>
-        </div>
+          <div id="list-falsifications" class="space-y-2"></div>
         </div>
 
         <div class="pt-1 space-y-2">
           <label class="block text-[11px] font-semibold text-purple-300">현재 나의 수파리(守破離) 숙달 단계</label>
           <div class="grid grid-cols-3 gap-2" id="shuhari-selector">
-            <button type="button" onclick="app.setShuhari('수(守)')" data-stage="수(守)" class="shuhari-btn py-2.5 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 text-center hover:border-slate-700 transition">
+            <button type="button" onclick="app.setShuhari('수(守)')" data-stage="수(守)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
               <div class="text-xs font-extrabold">수 (守)</div>
               <div class="text-[10px] opacity-80 mt-0.5">정석 모방·복제</div>
             </button>
-            <button type="button" onclick="app.setShuhari('파(破)')" data-stage="파(破)" class="shuhari-btn py-2.5 px-2 rounded-xl border border-purple-400 bg-purple-600/30 text-purple-100 text-center shadow-lg shadow-purple-500/15 transition">
+            <button type="button" onclick="app.setShuhari('파(破)')" data-stage="파(破)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
               <div class="text-xs font-extrabold">파 (破)</div>
               <div class="text-[10px] opacity-80 mt-0.5">현실 맞춤 조율</div>
             </button>
-            <button type="button" onclick="app.setShuhari('리(離)')" data-stage="리(離)" class="shuhari-btn py-2.5 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 text-center hover:border-slate-700 transition">
+            <button type="button" onclick="app.setShuhari('리(離)')" data-stage="리(離)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
               <div class="text-xs font-extrabold">리 (離)</div>
               <div class="text-[10px] opacity-80 mt-0.5">무의식 자동화</div>
             </button>
@@ -1198,7 +335,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <!-- Step 4 AI Coach Output -->
         <div id="ai-panel-4" class="hidden rounded-xl bg-purple-950/40 border border-purple-500/40 p-3 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-purple-300">✨ AI 반증 &amp; 수파리 코치 조언</span>
+            <span class="text-[11px] font-bold text-purple-300">✨ AI 반증 & 수파리 코치 조언</span>
             <button onclick="app.closeAiPanel(4)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
           </div>
           <div id="ai-content-4" class="text-xs text-slate-200 leading-relaxed whitespace-pre-line select-text"></div>
@@ -1215,7 +352,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
         <div class="flex items-center gap-1 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 p-1 rounded-xl shadow-xl pointer-events-auto">
           <button onclick="app.autoLayoutTree()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"></path></svg>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/></svg>
             <span>자동 정렬</span>
           </button>
           <button onclick="app.fitDiagramToScreen(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
@@ -1225,13 +362,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         <div class="flex items-center gap-1 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 p-1 rounded-xl shadow-xl pointer-events-auto">
           <button onclick="app.addRootChildNode()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold active:scale-95 transition">
-            + 가지
+            + 루트 추가
           </button>
           <button onclick="app.exportDiagramPNG()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
             PNG
-          </button>
-          <button onclick="app.exportAllJSON()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
-            JSON
           </button>
         </div>
       </div>
@@ -1242,14 +376,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">불변 교집합</span>
         <span class="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-300 text-[10px] font-bold">인과/역설계</span>
         <span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-bold">반증/수파리</span>
-        <span class="px-2 py-0.5 rounded-md bg-slate-700/60 border border-slate-600 text-slate-300 text-[10px] font-bold">실행/메모</span>
       </div>
 
       <!-- Unified Responsive SVG Viewport -->
       <svg id="tree-svg-canvas" class="w-full h-full svg-blueprint-bg block">
         <defs>
           <filter id="node-shadow" x="-15%" y="-15%" width="130%" height="140%">
-            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.55"></feDropShadow>
+            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.55" />
           </filter>
         </defs>
         <g id="svg-camera-group">
@@ -1268,108 +401,106 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <!-- Bottom-Left Gesture Guide Pill -->
       <div class="absolute bottom-20 left-3 z-10 pointer-events-none">
         <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/85 border border-slate-800 text-[10px] text-slate-300 leading-tight shadow-lg">
-          노드 탭: 편집 · 노드 드래그: 이동 · <span class="text-indigo-400 font-bold">+</span>: 하위추가
+          노드 탭: 편집 · 드래그: 이동 · <span class="text-indigo-400 font-bold">+</span>: 하위추가
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: PWA INSTALLATION & MAINTENANCE -->
-    <section id="tab-system" class="scroll-area h-full w-full px-4 py-4 pb-28 space-y-4">
+    <!-- TAB 3: PWA INSTALLATION, API CONFIG & MAINTENANCE -->
+    <section id="tab-system" class="hidden scroll-area h-full w-full px-4 py-4 pb-28 space-y-4">
 
       <!-- App Version & Offline Status -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">System &amp; Maintenance</span>
-            <h2 class="text-base font-extrabold text-white mt-0.5">Principle OS v1.5</h2>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">System & Maintenance</span>
+            <h2 class="text-base font-extrabold text-white mt-0.5">Principle OS v1.6</h2>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">통합 SVG 엔진 · 오프라인 지원</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">AQ.Ab8 & AIza 키 호환</span>
         </div>
         <p class="text-xs text-slate-400 leading-relaxed">
-          모든 원리 노트와 트리 좌표는 기기 내부(<code class="text-slate-200">localStorage</code>)에 자동 저장됩니다. 인터넷 연결 없이도 즉시 열리고 편집됩니다.
+          모든 원리 노트, 트리 좌표, API 키는 기기 내부(<code class="text-slate-200">localStorage</code>)에만 저장됩니다. 오프라인 상태에서도 즉시 열리고 편집됩니다.
         </p>
       </div>
 
-      <!-- Gemini API Key Settings -->
+      <!-- Gemini API Key Settings & Live Diagnostics -->
       <div class="rounded-2xl bg-gradient-to-br from-amber-950/40 via-slate-900 to-slate-900 border border-amber-500/35 p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="text-base">✨</span>
-            <h3 class="text-sm font-bold text-amber-300">단계별 AI 코치 (Gemini API)</h3>
+            <h3 class="text-sm font-bold text-amber-300">Gemini API 키 설정 & 연결 테스트</h3>
           </div>
-          <span id="api-key-status" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold">미설정 (내장 코칭 활성)</span>
+          <span id="api-key-status" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold">미설정</span>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">
-          API 키가 없어도 <strong>내장 구조화 AI 코칭</strong>과 <strong>프롬프트 복사</strong>가 작동합니다. 본인의 <strong>Gemini API 키</strong>를 등록하면 실시간 생성형 AI 분석이 활성화되며, 키는 기기 내부에만 저장됩니다.
+          Google AI Studio에서 발급한 신규 키(<code class="text-amber-300">AQ.Ab8...</code>)와 기존 키(<code class="text-amber-300">AIza...</code>)를 모두 지원합니다. 앞뒤 공백은 저장 시 자동 제거됩니다.
         </p>
         <div class="flex gap-2">
-          <input id="gemini-api-key-input" type="password" placeholder="AIzaSy... Gemini API 키 입력" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text">
+          <input id="gemini-api-key-input" type="password" placeholder="AQ.Ab8... 또는 AIza... 키 붙여넣기" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text" />
           <button onclick="app.saveApiKey()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold active:scale-95 transition shrink-0">저장</button>
           <button onclick="app.clearApiKey()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold active:scale-95 transition shrink-0">삭제</button>
         </div>
-      </div>
 
-      <!-- Mobile Home Screen Installation Guide -->
-      <div class="rounded-2xl bg-gradient-to-br from-indigo-950/60 to-slate-900 border border-indigo-500/30 p-4 space-y-3">
-        <div class="flex items-center gap-2">
-          <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-          <h3 class="text-sm font-bold text-white">스마트폰 홈 화면 설치 &amp; 유지보수 가이드</h3>
-        </div>
-        <div class="space-y-2 text-xs text-slate-300">
-          <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1">
-            <div class="font-bold text-amber-400">1. 안드로이드 (Chrome / 삼성 인터넷)</div>
-            <p class="text-slate-400 leading-relaxed">우측 상단 메뉴(<code class="text-slate-200">⋮</code>) → <strong>[홈 화면에 추가]</strong> 또는 <strong>[앱 설치]</strong>를 누르면 일반 앱처럼 아이콘이 생성됩니다.</p>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1">
-            <div class="font-bold text-emerald-400">2. 아이폰 (iOS Safari)</div>
-            <p class="text-slate-400 leading-relaxed">하단 공유 아이콘(<code class="text-slate-200">⍗</code>) → <strong>[홈 화면에 추가]</strong>를 선택하면 전체 화면 모드로 실행됩니다.</p>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1">
-            <div class="font-bold text-indigo-400">3. 데이터 백업 &amp; 코드 유지보수</div>
-            <p class="text-slate-400 leading-relaxed">아래 <strong>[전체 백업 JSON]</strong>으로 모든 노트를 파일로 보관할 수 있으며, <strong>[앱 소스코드(.html) 다운로드]</strong>로 현재 버전의 단일 앱 파일을 언제든 내려받아 수정·배포할 수 있습니다.</p>
-          </div>
-        </div>
+        <!-- Immediate API Connection Test Button & Result Box -->
+        <button id="btn-test-api" onclick="app.testApiConnection()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600/25 border border-indigo-500/45 hover:bg-indigo-600/35 text-indigo-200 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <span>⚡ API 연결 즉시 테스트</span>
+        </button>
+
+        <div id="api-test-result" class="hidden rounded-xl bg-slate-950/90 border border-slate-700 p-3 text-xs leading-relaxed whitespace-pre-line select-text"></div>
       </div>
 
       <!-- Backup, Restore & Self-Maintenance Actions -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-        <h3 class="text-sm font-bold text-slate-100">데이터 백업 · 복원 · 샘플 템플릿</h3>
+        <h3 class="text-sm font-bold text-slate-100">데이터 백업 · 복원 · 코드 내보내기</h3>
 
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="app.exportAllJSON()" class="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             <span>전체 백업 (JSON)</span>
           </button>
 
           <label class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95 transition">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
             <span>백업 복원 (불러오기)</span>
-            <input type="file" accept=".json" onchange="app.importAllJSON(event)" class="hidden">
+            <input type="file" accept=".json" onchange="app.importAllJSON(event)" class="hidden" />
           </label>
         </div>
 
         <button onclick="app.downloadSelfHTML()" class="w-full p-3 rounded-xl bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-95 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
-          <span>앱 소스코드(.html) 다운로드</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          <span>앱 소스코드(.html) 다운로드 (index.html)</span>
         </button>
 
         <div class="pt-2 border-t border-slate-800 space-y-2">
           <div class="text-[11px] font-semibold text-slate-400">실전 원리 샘플 노트 추가</div>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="app.loadPresetTemplate('basketball')" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition active:scale-95">
-              <div class="text-xs font-bold text-amber-400">🏀 농구 원모션 슛</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">운동 사슬 &amp; 수파리 예시</div>
+            <button onclick="app.loadPresetTemplate('philosophy')" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition active:scale-95">
+              <div class="text-xs font-bold text-amber-400">🏛️ 소크라테스 & 칼 포퍼</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">무지의 지 & 반증주의</div>
             </button>
-            <button onclick="app.loadPresetTemplate('market')" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left transition active:scale-95">
-              <div class="text-xs font-bold text-emerald-400">📈 시장 수급과 추세</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">불균형 &amp; 손익비 원리</div>
+            <button onclick="app.loadPresetTemplate('basketball')" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left transition active:scale-95">
+              <div class="text-xs font-bold text-emerald-400">🏀 농구 원모션 슛</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">운동 사슬 & 수파리 예시</div>
             </button>
           </div>
         </div>
+      </div>
 
-        <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-          <button onclick="app.deleteCurrentNotebook()" class="text-xs text-rose-400 font-semibold px-3 py-2 rounded-xl bg-rose-500/10 active:scale-95">현재 노트 삭제</button>
-          <button onclick="app.resetCurrentTreeFromForm()" class="text-xs text-slate-300 font-semibold px-3 py-2 rounded-xl bg-slate-800 active:scale-95">트리 초기화 (재생성)</button>
+      <!-- Android PWA Installation & GitHub Pages Update Guide -->
+      <div class="rounded-2xl bg-gradient-to-br from-indigo-950/60 to-slate-900 border border-indigo-500/30 p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <h3 class="text-sm font-bold text-white">안드로이드 설치 & GitHub Pages 업데이트 절차</h3>
+        </div>
+        <div class="space-y-2 text-xs text-slate-300">
+          <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1">
+            <div class="font-bold text-amber-400">1. 코드 업데이트 (GitHub Pages 덮어쓰기)</div>
+            <p class="text-slate-400 leading-relaxed">위 <strong>[앱 소스코드(.html) 다운로드]</strong>로 저장한 <code class="text-slate-200">index.html</code> 파일을 본인 GitHub 저장소의 <strong>Add file → Upload files</strong>로 업로드하고 <strong>Commit changes</strong>를 누르면 기존 주소에 즉시 반영됩니다.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1">
+            <div class="font-bold text-emerald-400">2. 안드로이드 Chrome 앱 설치</div>
+            <p class="text-slate-400 leading-relaxed">배포된 <code class="text-slate-200">https://아이디.github.io/저장소명/</code> 주소로 Chrome에서 접속 후 우측 상단 <code class="text-slate-200">⋮</code> → <strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong>를 선택하세요.</p>
+          </div>
         </div>
       </div>
 
@@ -1378,18 +509,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
   <!-- ==================== BOTTOM MOBILE NAVIGATION BAR ==================== -->
   <nav class="pb-safe bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-3 z-30 shrink-0">
-    <button onclick="app.switchTab('extractor')" id="nav-extractor" class="py-2.5 flex flex-col items-center justify-center gap-1 transition text-slate-400">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+    <button onclick="app.switchTab('extractor')" id="nav-extractor" class="py-2.5 flex flex-col items-center justify-center gap-1 text-indigo-400 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
       <span class="text-[11px] font-bold">1. 원리 추출기</span>
     </button>
 
     <button onclick="app.switchTab('diagram')" id="nav-diagram" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 transition">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4m0 0-5.5 5m5.5-5 5.5 5"></path><circle cx="6.5" cy="18.5" r="2.5"></circle><circle cx="17.5" cy="18.5" r="2.5"></circle></svg>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4m0 0-5.5 5m5.5-5 5.5 5"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/></svg>
       <span class="text-[11px] font-bold">2. 트리 다이어그램</span>
     </button>
 
-    <button onclick="app.switchTab('system')" id="nav-system" class="py-2.5 flex flex-col items-center justify-center gap-1 transition text-indigo-400">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+    <button onclick="app.switchTab('system')" id="nav-system" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
       <span class="text-[11px] font-bold">3. 설치·유지보수</span>
     </button>
   </nav>
@@ -1403,7 +534,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <h3 class="text-base font-extrabold text-white">트리 노드 편집</h3>
         </div>
         <button onclick="app.closeNodeModal()" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
@@ -1421,11 +552,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         <div>
           <label class="block text-[11px] font-semibold text-slate-400 mb-1">노드 핵심 제목</label>
-          <input id="modal-node-title" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-indigo-500 select-text">
+          <input id="modal-node-title" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-indigo-500 select-text" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">세부 원리 및 설명 (자동 줄바꿈 표시)</label>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1">세부 원리 및 설명</label>
           <textarea id="modal-node-desc" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 select-text"></textarea>
         </div>
       </div>
@@ -1446,7 +577,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <h3 class="text-base font-extrabold text-white">새 원리 탐구 노트 만들기</h3>
       <div>
         <label class="block text-xs text-slate-400 mb-1.5">탐구할 분야 또는 기술 이름</label>
-        <input id="new-notebook-title" type="text" placeholder="예) 글쓰기 설득 구조, 스쿼트 역학, 협상 원리..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 select-text">
+        <input id="new-notebook-title" type="text" placeholder="예) 글쓰기 설득 구조, 스쿼트 역학, 협상 원리..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 select-text" />
       </div>
       <div class="flex justify-end gap-2">
         <button onclick="app.closeNewNotebookModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">취소</button>
@@ -1456,11 +587,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-opacity duration-200 opacity-0">
-    <div id="toast-msg" class="px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-white shadow-2xl whitespace-nowrap">홈 화면 설치 가이드를 확인하세요.</div>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-msg" class="px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-white shadow-2xl whitespace-nowrap"></div>
   </div>
 
-  <!-- ==================== UNIFIED JAVASCRIPT ENGINE ==================== -->
+  <!-- ==================== UNIFIED JAVASCRIPT ENGINE (v1.6) ==================== -->
   <script>
     /**
      * 1. PWA Dynamic Manifest & Service Worker Setup
@@ -1471,7 +602,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
 
         const manifest = {
-          name: 'Principle OS v1.5 - 원리 추출 & 트리 노트',
+          name: 'Principle OS v1.6 - 원리 추출 & 트리 노트',
           short_name: 'Principle OS',
           description: '제1원리 추출 및 수파리(守破離) 통합 SVG 트리 다이어그램 노트 앱',
           start_url: '.',
@@ -1492,7 +623,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
           const swCode = `
-            const CACHE_NAME = 'principle-os-v1-5';
+            const CACHE_NAME = 'principle-os-v1-6';
             self.addEventListener('install', (e) => {
               self.skipWaiting();
               e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
@@ -1501,6 +632,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               e.waitUntil(clients.claim());
             });
             self.addEventListener('fetch', (e) => {
+              if (e.request.url.includes('generativelanguage.googleapis.com')) return;
               e.respondWith(
                 fetch(e.request).then(res => {
                   const clone = res.clone();
@@ -1583,34 +715,34 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     };
 
     /**
-     * 3. Preset Sample Templates (Ensures immediate rich experience)
+     * 3. Preset Sample Templates
      */
-    function createSampleNotebook(type = 'basketball') {
+    function createSampleNotebook(type = 'philosophy') {
       const uid = 'nb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-      if (type === 'market') {
+      if (type === 'basketball') {
         const nb = {
           id: uid,
-          title: '시장 수급 불균형과 추세 원리',
-          sources: '1. 제시 리버모어 피라미딩 매매 원칙\n2. 마크 미너비니 VCP(변동성 수축 패턴)\n3. 와이코프 매집·분산 수급 법칙',
+          title: '농구 원모션 슛 역학 원리',
+          sources: '1. 스테판 커리 슈팅 생체역학 분석\n2. NBA 슈팅 코치 데이브 러브(Dave Love) 원리\n3. 하체 지면 반발력 운동 사슬 논문',
           invariants: [
-            '가격은 호재가 아니라 매수 잔량 대비 매도 물량 고갈(수급 불균형)로 움직인다',
-            '큰 추세 직전에는 반드시 변동성과 거래량이 극단적으로 수축하는 응축 구간이 나타난다'
+            '공이 올라가는 동안 몸의 중심도 동시에 상승하여 에너지가 끊기지 않는다',
+            '팔 힘이 아니라 지면 반발력이 발목-무릎-고관절-손끝 순서로 전이된다'
           ],
-          phenomenon: '왜 어떤 돌파는 크게 날아가고 어떤 돌파는 즉시 실패할까?',
+          phenomenon: '왜 어떤 슈터는 힘들이지 않고 3점 라인 밖에서 빠르게 쏠 수 있을까?',
           whys: [
-            '악성 매물(손절 대기 물량)이 충분히 소화되지 않았기 때문',
-            '대형 자금이 물량을 흡수하는 시간과 변동성 축소 과정이 생략되었기 때문'
+            '팔과 어깨의 국소 근력이 아니라 하체의 큰 근육 에너지를 쓰기 때문',
+            '관절 간 정지(투모션) 없이 운동량 보존 법칙대로 한 번에 에너지를 전달하기 때문'
           ],
-          firstPrinciple: '공급이 고갈된 지점에서 신규 수요가 유입될 때 최소 저항선 방향으로 추세가 폭발한다.',
-          mechInput: '장기 하락 후 바닥권 매집 및 변동성 축소(VCP)',
-          mechProcess: '고점 낮아짐 축소 → 거래량 바닥 확인 → 저항선 돌파 시 거래량 급증 동반',
-          mechOutput: '손절폭은 짧고 기대 수익비는 1:3 이상인 비대칭 추세 구간 진입',
+          firstPrinciple: '지면 반발력이 관절의 순차적 운동 사슬(Kinetic Chain)을 통해 손끝까지 누수 없이 전달되어야 한다.',
+          mechInput: '발볼 앞쪽 접지 및 힙 힌지(고관절 접힘) 로딩',
+          mechProcess: '지면 밀기 → 고관절 신전과 동시에 셋 포인트 통과 → 팔꿈치 펴짐과 손목 스냅 릴리즈',
+          mechOutput: '48~52도 최적 입사각과 일관된 백스핀 포물선',
           falsifications: [
-            '거래량 증가 없이 호가 공백만으로 급등한 경우 (가짜 돌파)',
-            '시장 전체 유동성이 급격히 위축되는 시스템 리스크 구간'
+            '셋 포인트에서 공을 0.2초 이상 멈추면 하체 에너지가 소멸됨',
+            '수비 압박으로 상체가 뒤로 젖혀지면 에너지 벡터가 분산됨'
           ],
           shuhari: '파(破)',
-          optimization: '직장인 근무 시간에 맞춰 일봉·4시간봉 마감 기준으로만 판단, 1회 손실 한도 총자산 1% 고정',
+          optimization: '오른쪽 어깨 정렬을 위해 오른발을 반 보 앞서는 오픈 스탠스 적용 + 캐치 전 미리 힙 로딩 준비',
           tree: null
         };
         nb.tree = buildTreeFromNotebook(nb);
@@ -1620,27 +752,27 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
       const nb = {
         id: uid,
-        title: '농구 원모션 슛 역학 원리',
-        sources: '1. 스테판 커리 슈팅 생체역학 분석\n2. NBA 슈팅 코치 데이브 러브(Dave Love) 원리\n3. 하체 지면 반발력 운동 사슬 논문',
+        title: '소크라테스 & 칼 포퍼 인식론 원리',
+        sources: '1. 소크라테스의 문답법(산파술과 논박술)\n2. 칼 포퍼 <추측과 논박> 반증주의',
         invariants: [
-          '공이 올라가는 동안 몸의 중심도 동시에 상승하여 에너지가 끊기지 않는다',
-          '팔 힘이 아니라 지면 반발력이 발목-무릎-고관절-손끝 순서로 전이된다'
+          '절대 진리의 증명이 아닌 모순과 오류의 제거를 통해서만 앎이 전진한다',
+          '모든 결론은 권위가 아니라 치열한 반박 테스트를 대기하는 잠정적 가설이다'
         ],
-        phenomenon: '왜 어떤 슈터는 힘들이지 않고 3점 라인 밖에서 빠르게 쏠 수 있을까?',
+        phenomenon: '왜 확신에 찬 전문가와 사상가들도 치명적인 오판에 빠질까?',
         whys: [
-          '팔과 어깨의 국소 근력이 아니라 하체의 큰 근육 에너지를 쓰기 때문',
-          '관절 간 정지(투모션) 없이 운동량 보존 법칙대로 한 번에 에너지를 전달하기 때문'
+          '자신의 가설을 지지하는 증거만 수집하는 확증 편향에 갇히기 때문',
+          '가설이 틀렸음을 입증할 반증 조건을 사전에 설정하지 않았기 때문'
         ],
-        firstPrinciple: '지면 반발력이 관절의 순차적 운동 사슬(Kinetic Chain)을 통해 손끝까지 누수 없이 전달되어야 한다.',
-        mechInput: '발볼 앞쪽 접지 및 힙 힌지(고관절 접힘) 로딩',
-        mechProcess: '지면 밀기 → 고관절 신전과 동시에 셋 포인트 통과 → 팔꿈치 펴짐과 손목 스냅 릴리즈',
-        mechOutput: '48~52도 최적 입사각과 일관된 백스핀 포물선',
+        firstPrinciple: '지식은 정당화가 아니라 끊임없는 추측과 반증(오류 소거)의 진화 과정을 통해서만 성장한다.',
+        mechInput: '명확하고 반증 가능한 잠정적 가설(추측) 수립',
+        mechProcess: '핵심 전제에 대한 연속 반박 질문 → 반례 및 실패 조건 충돌 테스트 → 오류 폐기 후 가설 수정',
+        mechOutput: '더 높은 설명력과 생존력을 갖춘 정제된 원리 도출',
         falsifications: [
-          '셋 포인트에서 공을 0.2초 이상 멈추면 하체 에너지가 소멸됨',
-          '수비 압박으로 상체가 뒤로 젖혀지면 에너지 벡터가 분산됨'
+          '어떠한 반례로도 반박할 수 없도록 모호하게 만든 순환 논리(사이비 과학)',
+          '질문과 비판을 권위로 차단하는 폐쇄적 환경'
         ],
-        shuhari: '파(破)',
-        optimization: '오른쪽 어깨 정렬을 위해 오른발을 반 보 앞서는 오픈 스탠스 적용 + 캐치 전 미리 힙 로딩 준비',
+        shuhari: '수(守)',
+        optimization: '새로운 아이디어나 투자·학습 원칙을 세울 때마다 반드시 깨지는 조건 2가지를 먼저 기록한다',
         tree: null
       };
       nb.tree = buildTreeFromNotebook(nb);
@@ -1662,7 +794,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         children: []
       };
 
-      // Branch 1: 불변 교집합
       const invList = (nb.invariants || []).filter(s => s && s.trim());
       if (invList.length > 0) {
         root.children.push({
@@ -1684,7 +815,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         });
       }
 
-      // Branch 2: 인과 / 역설계 메커니즘
       const hasMech = (nb.mechInput || '').trim() || (nb.mechProcess || '').trim() || (nb.mechOutput || '').trim();
       if (hasMech) {
         const mechChildren = [];
@@ -1732,7 +862,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         });
       }
 
-      // Branch 3: 반증 & 수파리 최적화
       const falList = (nb.falsifications || []).filter(s => s && s.trim());
       const hasOpt = (nb.optimization || '').trim();
       if (falList.length > 0 || hasOpt) {
@@ -1774,7 +903,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     /**
-     * 5. Recursive Subtree Width Auto-Layout Algorithm (Zero Overlap)
+     * 5. Recursive Subtree Width Auto-Layout Algorithm
      */
     function autoAssignTreeCoordinates(root) {
       if (!root) return;
@@ -1831,7 +960,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       for (let i = 0; i < clean.length; i++) {
         current += clean[i];
         if (current.length >= maxCharsPerLine) {
-          // Try breaking at last space if reasonable
           const lastSpace = current.lastIndexOf(' ');
           if (lastSpace > maxCharsPerLine * 0.55 && i < clean.length - 1) {
             lines.push(current.slice(0, lastSpace));
@@ -1855,19 +983,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     /**
-     * 7. Main Application Controller
+     * 7. Main Application Controller (v1.6)
      */
     const app = {
       notebooks: [],
       currentId: null,
       activeTab: 'extractor',
       editingNodeId: null,
-      deferredInstallPrompt: null,
       aiCache: {},
 
-      // Unified SVG Camera & Pointer Interaction State
       cam: { x: 40, y: 110, scale: 0.85 },
-      pointerMode: null, // 'pan' | 'drag-node' | 'pinch'
+      pointerMode: null,
       dragNodeRef: null,
       dragStartPointer: { x: 0, y: 0 },
       dragStartOrigin: { x: 0, y: 0 },
@@ -1878,8 +1004,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       init() {
         this.loadFromStorage();
         if (this.notebooks.length === 0) {
-          const sample1 = createSampleNotebook('basketball');
-          const sample2 = createSampleNotebook('market');
+          const sample1 = createSampleNotebook('philosophy');
+          const sample2 = createSampleNotebook('basketball');
           this.notebooks = [sample1, sample2];
           this.currentId = sample1.id;
           this.saveToStorage();
@@ -1892,13 +1018,126 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         this.renderExtractorForm();
         this.loadApiKeyUI();
         this.setupSvgInteractions();
-        this.setupInstallListener();
 
         window.addEventListener('resize', () => {
           if (this.activeTab === 'diagram') {
             this.renderSvgDiagram();
           }
         });
+      },
+
+      /* ---------------- GEMINI API DUAL-FORMAT ENGINE (AQ.Ab8 & AIza) ---------------- */
+      getCleanApiKey() {
+        const raw = localStorage.getItem(API_KEY_STORAGE) || '';
+        return raw.replace(/[\s\r\n\t]+/g, '').trim();
+      },
+
+      async callGeminiGenerate(promptText, maxTokens = 800) {
+        const apiKey = this.getCleanApiKey();
+        if (!apiKey) {
+          return { ok: false, errorType: 'NO_KEY', message: '저장된 API 키가 없습니다.' };
+        }
+
+        const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        const payload = {
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.65,
+            maxOutputTokens: maxTokens
+          }
+        };
+
+        let lastErrorDetail = '';
+
+        for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
+          const modelName = modelsToTry[mIdx];
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+          try {
+            const response = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (text) {
+                return { ok: true, model: modelName, text };
+              }
+              lastErrorDetail = `[HTTP 200 / ${modelName}] 응답 본문이 비어 있습니다.`;
+              continue;
+            }
+
+            let errJson = null;
+            let rawErrText = '';
+            try {
+              rawErrText = await response.text();
+              errJson = JSON.parse(rawErrText);
+            } catch (_) {}
+
+            const apiMsg = errJson?.error?.message || rawErrText.slice(0, 220) || '상세 오류 메시지 없음';
+            const apiStatus = errJson?.error?.status || '';
+            lastErrorDetail = `[HTTP ${response.status} ${apiStatus} / 모델: ${modelName}]\n사유: ${apiMsg}`;
+
+            if (response.status === 404 && mIdx < modelsToTry.length - 1) {
+              continue;
+            }
+            return {
+              ok: false,
+              errorType: `HTTP_${response.status}`,
+              status: response.status,
+              message: lastErrorDetail
+            };
+          } catch (netErr) {
+            lastErrorDetail = `[네트워크/CORS 예외 / 모델: ${modelName}]\n사유: ${netErr?.message || String(netErr)}\n※ 스마트폰의 광고 차단 DNS(Private DNS), VPN, 또는 오프라인 상태를 확인해 주세요.`;
+          }
+        }
+
+        return {
+          ok: false,
+          errorType: 'NETWORK_OR_FALLBACK_FAILED',
+          message: lastErrorDetail
+        };
+      },
+
+      async testApiConnection() {
+        const btn = document.getElementById('btn-test-api');
+        const resultBox = document.getElementById('api-test-result');
+        const apiKey = this.getCleanApiKey();
+
+        resultBox.classList.remove('hidden');
+        if (!apiKey) {
+          resultBox.className = 'rounded-xl bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200 leading-relaxed whitespace-pre-line select-text';
+          resultBox.textContent = '⚠️ 먼저 위 입력란에 API 키를 붙여넣고 [저장] 버튼을 눌러주세요.';
+          return;
+        }
+
+        const keyPrefix = apiKey.slice(0, 6) + '...';
+        const keyFormat = apiKey.startsWith('AQ.') ? '신규 Google AI Studio 키(AQ.*)' : apiKey.startsWith('AIza') ? '표준 Gemini 키(AIza*)' : '사용자 지정 키';
+
+        btn.disabled = true;
+        btn.innerHTML = `<span class="animate-pulse">연결 테스트 중...</span>`;
+        resultBox.className = 'rounded-xl bg-slate-950/90 border border-indigo-500/40 p-3 text-xs text-indigo-200 leading-relaxed whitespace-pre-line select-text';
+        resultBox.textContent = `키 형식 감지: ${keyFormat} (${keyPrefix}, 길이 ${apiKey.length}자)\nGoogle Gemini 서버와 통신을 확인하고 있습니다...`;
+
+        const res = await this.callGeminiGenerate('한 줄로 "Principle OS API 연결 성공!"이라고만 답해주세요.', 40);
+
+        btn.disabled = false;
+        btn.innerHTML = `<span>⚡ API 연결 즉시 테스트</span>`;
+
+        if (res.ok) {
+          resultBox.className = 'rounded-xl bg-emerald-950/50 border border-emerald-500/40 p-3 text-xs text-emerald-200 leading-relaxed whitespace-pre-line select-text';
+          resultBox.textContent = `✅ 연결 성공! (사용 모델: ${res.model})\n• 감지된 키: ${keyFormat} (${keyPrefix})\n• AI 응답: ${res.text.trim()}`;
+          this.showToast('Gemini API가 정상적으로 연결되었습니다!');
+        } else {
+          resultBox.className = 'rounded-xl bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200 leading-relaxed whitespace-pre-line select-text';
+          resultBox.textContent = `❌ 연결 실패 (${keyFormat}, 길이 ${apiKey.length}자)\n${res.message}`;
+        }
       },
 
       /* ---------------- STORAGE & NOTEBOOK MANAGEMENT ---------------- */
@@ -1924,10 +1163,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             notebooks: this.notebooks
           }));
           const badge = document.getElementById('save-badge');
-          if (badge) {
-            badge.textContent = '저장됨';
-            badge.classList.remove('opacity-60');
-          }
+          if (badge) badge.textContent = '저장됨';
         } catch (e) {
           console.error('Failed to save storage:', e);
         }
@@ -2062,7 +1298,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         if (tabName === 'diagram') {
           this.renderSvgDiagram();
-          // Ensure layout frame has actual non-zero dimensions before fitting
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               this.fitDiagramToScreen(false);
@@ -2173,19 +1408,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         this.showToast('트리 다이어그램이 생성되었습니다!');
       },
 
-      resetCurrentTreeFromForm() {
-        this.syncWorkflowToTree();
-      },
-
       /* ---------------- STEP-BY-STEP AI ADVISOR ---------------- */
       loadApiKeyUI() {
-        const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
+        const savedKey = this.getCleanApiKey();
         const input = document.getElementById('gemini-api-key-input');
         const badge = document.getElementById('api-key-status');
         if (input) input.value = savedKey;
         if (badge) {
           if (savedKey) {
-            badge.textContent = 'Gemini AI 연결됨';
+            const label = savedKey.startsWith('AQ.') ? '연결됨 (AQ.Ab8 키)' : '연결됨 (AIza 키)';
+            badge.textContent = label;
             badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold';
           } else {
             badge.textContent = '미설정 (내장 코칭 활성)';
@@ -2195,19 +1427,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       },
 
       saveApiKey() {
-        const val = (document.getElementById('gemini-api-key-input').value || '').trim();
-        if (!val) {
+        const raw = document.getElementById('gemini-api-key-input').value || '';
+        const cleaned = raw.replace(/[\s\r\n\t]+/g, '').trim();
+        if (!cleaned) {
           this.showToast('API 키를 입력해 주세요.');
           return;
         }
-        localStorage.setItem(API_KEY_STORAGE, val);
+        localStorage.setItem(API_KEY_STORAGE, cleaned);
         this.loadApiKeyUI();
-        this.showToast('Gemini API 키가 안전하게 저장되었습니다.');
+        this.showToast('API 키가 저장되었습니다. 즉시 테스트를 실행합니다.');
+        this.testApiConnection();
       },
 
       clearApiKey() {
         localStorage.removeItem(API_KEY_STORAGE);
         this.loadApiKeyUI();
+        const resultBox = document.getElementById('api-test-result');
+        if (resultBox) resultBox.classList.add('hidden');
         this.showToast('API 키가 삭제되었습니다.');
       },
 
@@ -2341,7 +1577,7 @@ ${sources}
         const panel = document.getElementById(`ai-panel-${step}`);
         const contentEl = document.getElementById(`ai-content-${step}`);
         const actionEl = document.getElementById(`ai-action-${step}`);
-        const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        const apiKey = this.getCleanApiKey();
 
         panel.classList.remove('hidden');
         actionEl.innerHTML = '';
@@ -2363,42 +1599,20 @@ ${sources}
         contentEl.textContent = 'Gemini AI 코치가 현재 원리 구조를 정밀 분석하고 있습니다...';
 
         const prompt = this.buildStepPrompt(step);
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const payload = {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.65, maxOutputTokens: 700 }
-        };
-
-        let responseText = '';
-        const delays = [1000, 2000, 4000];
-        for (let attempt = 0; attempt <= delays.length; attempt++) {
-          try {
-            const res = await fetch(apiUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-            if (!res.ok) {
-              if (res.status === 400 || res.status === 403) throw new Error('INVALID_KEY');
-              throw new Error(`HTTP_${res.status}`);
-            }
-            const data = await res.json();
-            responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            break;
-          } catch (err) {
-            if (err.message === 'INVALID_KEY' || attempt === delays.length) {
-              responseText = err.message === 'INVALID_KEY'
-                ? '⚠️ 등록된 Gemini API 키가 유효하지 않습니다. [3. 설치·유지보수] 탭에서 키를 확인해 주세요.'
-                : '⚠️ 네트워크 연결 지연이 발생했습니다. 잠시 후 다시 시도하거나 [📋 복사] 버튼을 이용해 주세요.';
-              break;
-            }
-            await new Promise(r => setTimeout(r, delays[attempt]));
-          }
-        }
+        const result = await this.callGeminiGenerate(prompt, 850);
 
         btn.disabled = false;
         btn.innerHTML = origHtml;
 
+        if (!result.ok) {
+          contentEl.textContent = `⚠️ Gemini API 호출 오류 상세 진단:\n${result.message}\n\n• API 키 설정 확인: [3. 설치·유지보수] 탭에서 '⚡ API 연결 즉시 테스트'를 실행해 보세요.`;
+          actionEl.innerHTML = `
+            <button onclick="app.switchTab('system')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-extrabold active:scale-95 transition">API 설정/진단으로 이동 →</button>
+          `;
+          return;
+        }
+
+        const responseText = result.text;
         const tagPatterns = {
           1: /\[추천추가\]\s*:\s*(.+)/,
           2: /\[제1원리제안\]\s*:\s*(.+)/,
@@ -2424,7 +1638,7 @@ ${sources}
         this.aiCache[step] = extracted;
         contentEl.textContent = responseText;
 
-        if (extracted && !responseText.startsWith('⚠️')) {
+        if (extracted) {
           actionEl.innerHTML = `
             <button onclick="app.applyAiSuggestion(${step})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow active:scale-95 transition">${applyLabels[step]}</button>
           `;
@@ -2491,7 +1705,6 @@ ${sources}
         const items = this.getAllTreeNodes(nb.tree);
         const svgNS = 'http://www.w3.org/2000/svg';
 
-        // Clear existing SVG elements cleanly
         edgesLayer.innerHTML = '';
         nodesLayer.innerHTML = '';
 
@@ -2515,7 +1728,6 @@ ${sources}
           path.setAttribute('stroke-linecap', 'round');
           edgesLayer.appendChild(path);
 
-          // Terminal connection dot on child top
           const dot = document.createElementNS(svgNS, 'circle');
           dot.setAttribute('cx', endX);
           dot.setAttribute('cy', endY);
@@ -2533,7 +1745,6 @@ ${sources}
           g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
           g.setAttribute('filter', 'url(#node-shadow)');
 
-          // Card Background Rect
           const rect = document.createElementNS(svgNS, 'rect');
           rect.setAttribute('x', '0');
           rect.setAttribute('y', '0');
@@ -2545,7 +1756,6 @@ ${sources}
           rect.setAttribute('stroke-width', node.id === nb.tree.id ? '2.5' : '1.8');
           g.appendChild(rect);
 
-          // Top Accent Bar
           const accentBar = document.createElementNS(svgNS, 'rect');
           accentBar.setAttribute('x', '14');
           accentBar.setAttribute('y', '0');
@@ -2555,7 +1765,6 @@ ${sources}
           accentBar.setAttribute('fill', cat.accent);
           g.appendChild(accentBar);
 
-          // Category Badge Pill
           const badgeRect = document.createElementNS(svgNS, 'rect');
           badgeRect.setAttribute('x', '12');
           badgeRect.setAttribute('y', '11');
@@ -2574,7 +1783,7 @@ ${sources}
           badgeText.textContent = cat.label;
           g.appendChild(badgeText);
 
-          // Quick-Add Child '+' Button directly on Top-Right of Node
+          // Quick-Add '+' Button on Top-Right of Node
           const quickAdd = document.createElementNS(svgNS, 'g');
           quickAdd.setAttribute('class', 'svg-quick-add');
           quickAdd.setAttribute('data-quick-add-id', node.id);
@@ -2601,7 +1810,6 @@ ${sources}
 
           g.appendChild(quickAdd);
 
-          // Multi-line Wrapped Korean Title (1 line, clean ellipsis)
           const titleLines = wrapTextLines(node.title || '제목 없음', 17, 1);
           const titleEl = document.createElementNS(svgNS, 'text');
           titleEl.setAttribute('x', '13');
@@ -2612,7 +1820,6 @@ ${sources}
           titleEl.textContent = titleLines[0] || '';
           g.appendChild(titleEl);
 
-          // Multi-line Wrapped Korean Description (up to 3 lines)
           const descLines = wrapTextLines(node.desc || '탭하여 원리 편집', 22, 3);
           descLines.forEach((line, lIdx) => {
             const tspanText = document.createElementNS(svgNS, 'text');
@@ -2699,7 +1906,6 @@ ${sources}
         const svg = document.getElementById('tree-svg-canvas');
         if (!svg) return;
 
-        // Helper to get client coordinates from mouse or single touch
         const getPoint = (e) => {
           if (e.touches && e.touches.length > 0) {
             return { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -2708,7 +1914,6 @@ ${sources}
         };
 
         const onPointerDown = (e) => {
-          // Handle 2-finger pinch start on touch devices
           if (e.touches && e.touches.length === 2) {
             this.pointerMode = 'pinch';
             this.dragNodeRef = null;
@@ -2729,7 +1934,6 @@ ${sources}
           this.hasMovedDuringPointer = false;
           this.dragStartPointer = { x: pt.x, y: pt.y };
 
-          // Check if Quick-Add '+' button on a node was pressed
           const quickAddEl = e.target.closest('[data-quick-add-id]');
           if (quickAddEl) {
             e.stopPropagation();
@@ -2738,7 +1942,6 @@ ${sources}
             return;
           }
 
-          // Check if a Node Card was pressed
           const nodeGroup = e.target.closest('[data-node-id]');
           if (nodeGroup) {
             const nodeId = nodeGroup.getAttribute('data-node-id');
@@ -2753,7 +1956,6 @@ ${sources}
             }
           }
 
-          // Otherwise pan the canvas background
           this.pointerMode = 'pan';
           this.dragStartOrigin = { x: this.cam.x, y: this.cam.y };
         };
@@ -2761,7 +1963,6 @@ ${sources}
         const onPointerMove = (e) => {
           if (!this.pointerMode) return;
 
-          // Pinch Zoom
           if (this.pointerMode === 'pinch' && e.touches && e.touches.length === 2) {
             e.preventDefault();
             const dist = Math.hypot(
@@ -2824,7 +2025,6 @@ ${sources}
               this.saveToStorage();
               this.renderSvgDiagram();
             } else {
-              // Clean tap/click without drag -> open Node Editor Modal
               this.renderSvgDiagram();
               this.openNodeModal(clickedNode.id);
             }
@@ -2836,18 +2036,15 @@ ${sources}
           this.lastPinchDist = null;
         };
 
-        // Mouse Events
         svg.addEventListener('mousedown', onPointerDown);
         window.addEventListener('mousemove', onPointerMove);
         window.addEventListener('mouseup', onPointerUp);
 
-        // Touch Events
         svg.addEventListener('touchstart', onPointerDown, { passive: false });
         svg.addEventListener('touchmove', onPointerMove, { passive: false });
         svg.addEventListener('touchend', onPointerUp);
         svg.addEventListener('touchcancel', onPointerUp);
 
-        // Desktop Mouse Wheel Zoom
         svg.addEventListener('wheel', (e) => {
           e.preventDefault();
           const rect = svg.getBoundingClientRect();
@@ -2966,7 +2163,7 @@ ${sources}
         }
       },
 
-      /* ---------------- HIGH-RES PNG & JSON EXPORT ---------------- */
+      /* ---------------- HIGH-RES PNG, JSON & HTML EXPORT ---------------- */
       exportDiagramPNG() {
         const nb = this.getCurrentNotebook();
         if (!nb.tree) return;
@@ -2992,11 +2189,9 @@ ${sources}
         const ctx = canvas.getContext('2d');
         ctx.scale(dpr, dpr);
 
-        // Background
         ctx.fillStyle = '#080c14';
         ctx.fillRect(0, 0, width, height);
 
-        // Draw Bezier Connectors
         items.forEach(({ node, parent }) => {
           if (!parent) return;
           const cat = NODE_CATEGORIES[node.type] || NODE_CATEGORIES.mechanism;
@@ -3014,7 +2209,6 @@ ${sources}
           ctx.stroke();
         });
 
-        // Draw Node Cards
         items.forEach(({ node }) => {
           const x = node.x - minX + pad;
           const y = node.y - minY + pad;
@@ -3028,24 +2222,20 @@ ${sources}
           ctx.fill();
           ctx.stroke();
 
-          // Accent top bar
           ctx.fillStyle = cat.accent;
           ctx.beginPath();
           ctx.roundRect(x + 14, y, SVG_NODE_W - 28, 3.5, 2);
           ctx.fill();
 
-          // Category badge
           ctx.fillStyle = cat.badgeText;
           ctx.font = 'bold 10px sans-serif';
           ctx.fillText(cat.label, x + 14, y + 23);
 
-          // Title
           const titleLine = wrapTextLines(node.title, 17, 1)[0] || '';
           ctx.fillStyle = cat.titleText;
           ctx.font = 'bold 12.5px sans-serif';
           ctx.fillText(titleLine, x + 14, y + 46);
 
-          // Description lines
           const descLines = wrapTextLines(node.desc, 22, 3);
           ctx.fillStyle = cat.descText;
           ctx.font = '10.5px sans-serif';
@@ -3064,7 +2254,7 @@ ${sources}
       exportAllJSON() {
         const dataStr = JSON.stringify({
           app: 'Principle OS',
-          version: '1.5',
+          version: '1.6',
           exportedAt: new Date().toISOString(),
           notebooks: this.notebooks
         }, null, 2);
@@ -3108,43 +2298,23 @@ ${sources}
       },
 
       downloadSelfHTML() {
-        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const cloneDoc = document.documentElement.cloneNode(true);
+        const dynamicManifest = cloneDoc.querySelector('link[rel="manifest"]');
+        if (dynamicManifest && dynamicManifest.href.startsWith('blob:')) {
+          dynamicManifest.remove();
+        }
+        const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
         const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'PrincipleOS_v1.5.html';
+        a.download = 'index.html';
         a.click();
         URL.revokeObjectURL(url);
-        this.showToast('앱 소스코드(.html) 파일이 저장되었습니다.');
+        this.showToast('index.html 소스코드 파일이 다운로드되었습니다.');
       },
 
-      /* ---------------- PWA INSTALL & TOAST ---------------- */
-      setupInstallListener() {
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          this.deferredInstallPrompt = e;
-          const btn = document.getElementById('pwa-install-btn');
-          if (btn) btn.classList.add('border-emerald-500/60');
-        });
-
-        window.addEventListener('appinstalled', () => {
-          this.deferredInstallPrompt = null;
-          this.showToast('Principle OS가 홈 화면에 설치되었습니다!');
-        });
-      },
-
-      async triggerInstallOrGuide() {
-        if (this.deferredInstallPrompt) {
-          this.deferredInstallPrompt.prompt();
-          const { outcome } = await this.deferredInstallPrompt.userChoice;
-          if (outcome === 'accepted') this.deferredInstallPrompt = null;
-        } else {
-          this.switchTab('system');
-          this.showToast('홈 화면 설치 가이드를 확인하세요.');
-        }
-      },
-
+      /* ---------------- TOAST & ESCAPE HELPERS ---------------- */
       showToast(msg) {
         const toast = document.getElementById('toast');
         const msgEl = document.getElementById('toast-msg');
@@ -3154,7 +2324,7 @@ ${sources}
         clearTimeout(this._toastTimer);
         this._toastTimer = setTimeout(() => {
           toast.classList.add('opacity-0');
-        }, 2400);
+        }, 2500);
       },
 
       escapeHtml(str) {
@@ -3171,5 +2341,5 @@ ${sources}
       app.init();
     });
   </script>
-
-</body></html>
+</body>
+</html>
