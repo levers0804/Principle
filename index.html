@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Principle OS" />
-  <title>Principle OS v2.1 — 원리 추출 & 트리 다이어그램 노트</title>
+  <title>Principle OS v2.4 — 제1원리 사고 및 본질 추출 워크스페이스</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -71,17 +71,17 @@
       scrollbar-width: none;
     }
 
-    /* Auto-expanding textareas: zero internal scrollbar, zero cutoff */
+    /* Auto-expanding textareas: zero internal scrollbars, zero text cutoff */
     textarea.auto-expand {
       resize: none;
       overflow: hidden;
-      min-height: 2.65rem;
-      line-height: 1.55;
+      min-height: 2.75rem;
+      line-height: 1.65;
       word-break: keep-all;
       overflow-wrap: break-word;
     }
 
-    /* Unified SVG Diagram Blueprint Background */
+    /* Blueprint Grid Canvas */
     .svg-blueprint-bg {
       background-color: #080c14;
       background-image:
@@ -103,29 +103,18 @@
     }
 
     .svg-node-group {
-      cursor: grab;
+      cursor: pointer;
       transition: filter 0.15s ease;
     }
     .svg-node-group:hover {
       filter: brightness(1.08);
     }
-    .svg-node-group.dragging {
-      cursor: grabbing;
-      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.8));
-    }
-    .svg-quick-add {
-      cursor: pointer;
-    }
-    .svg-quick-add:hover circle {
-      fill: #4f46e5;
-    }
   </style>
 </head>
 <body class="flex flex-col h-full w-full">
 
-  <!-- ==================== TOP APP HEADER & HORIZONTAL NOTEBOOK SWITCHER ==================== -->
+  <!-- ==================== TOP HEADER & TOPIC SWITCHER ==================== -->
   <header class="pt-safe bg-slate-900/95 backdrop-blur-md border-b border-slate-800 z-30 shrink-0">
-    <!-- Top Row: Brand, Version Badge & Quick Actions -->
     <div class="px-3.5 pb-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
@@ -139,27 +128,24 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="text-sm font-extrabold tracking-tight text-white">Principle OS</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-extrabold">v2.1</span>
-            <span id="save-badge" class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold">로컬 저장됨</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold">v2.4</span>
+            <span id="save-badge" class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 font-semibold">로컬 저장됨</span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="app.openFullDocModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
-          <span>📑 전체 한눈에</span>
-        </button>
-        <button onclick="app.syncWorkflowToTree()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-md shadow-indigo-600/30 active:scale-95 transition">
-          <span>🌳 트리 생성</span>
+        <button onclick="app.openFullDocModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-[11px] font-extrabold flex items-center gap-1 active:scale-95 transition">
+          <span>📑 내 기록 전체 한눈에 보기</span>
         </button>
       </div>
     </div>
 
-    <!-- Second Row: Horizontal Scrollable Notebook Switcher -->
+    <!-- Horizontal Topic Manager Strip -->
     <div class="px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-      <div id="notebook-pills" class="flex items-center gap-1.5 shrink-0"></div>
-      <button onclick="app.openNewNotebookModal()" class="px-2.5 py-1 rounded-full bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold hover:bg-indigo-600/35 active:scale-95 transition shrink-0">
-        + 새 노트
+      <div id="topic-pills" class="flex items-center gap-1.5 shrink-0"></div>
+      <button onclick="app.openNewTopicModal()" class="px-2.5 py-1 rounded-full bg-indigo-600/25 border border-indigo-500/45 text-indigo-300 text-[11px] font-bold hover:bg-indigo-600/35 active:scale-95 transition shrink-0">
+        + 새 탐구 주제
       </button>
     </div>
   </header>
@@ -167,253 +153,198 @@
   <!-- ==================== MAIN VIEWPORT ==================== -->
   <main class="flex-1 relative overflow-hidden w-full">
 
-    <!-- TAB 1: 4-STEP PRINCIPLE EXTRACTION WORKFLOW (AUTO-EXPANDING & ZERO TRUNCATION) -->
+    <!-- TAB 1: 1. 원리 추출기 (4-STEP WORKFLOW) -->
     <section id="tab-extractor" class="scroll-area h-full w-full px-4 py-4 pb-28 space-y-4">
 
-      <!-- Topic Title, Full Document Overview CTA & Shu-Ha-Ri Header Card -->
-      <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/45 to-slate-900 border border-indigo-500/35 space-y-3 shadow-xl">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider">탐구 주제 & 수파리(守破離) 파이프라인</span>
+      <!-- Active Topic Control Banner -->
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/45 to-slate-900 border border-indigo-500/35 space-y-2.5 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider">제1원리 사고 및 본질 추출 워크스페이스</span>
           <div class="flex items-center gap-1.5">
-            <span id="shuhari-badge-top" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold">현재 단계: 守 (수)</span>
-            <button onclick="app.deleteCurrentNotebook()" title="현재 노트 삭제" class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-semibold active:scale-95">삭제</button>
+            <button onclick="app.renameCurrentTopic()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 font-semibold active:scale-95">이름 변경</button>
+            <button onclick="app.deleteCurrentTopic()" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 font-semibold active:scale-95">삭제</button>
           </div>
         </div>
-
-        <textarea id="field-title" rows="1" oninput="app.updateNotebookTitle(this.value); app.autoResizeTextarea(this);" placeholder="탐구할 분야나 원리 주제를 입력하세요" class="auto-expand w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 select-text"></textarea>
-
-        <div class="flex items-center justify-between gap-2 pt-0.5">
-          <span class="text-[11px] text-slate-400">모든 입력창이 내용 길이에 맞춰 자동 확장됩니다.</span>
-          <button onclick="app.openFullDocModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 hover:bg-amber-500/30 text-amber-200 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition shrink-0">
-            <span>📑 내 기록 전체 한눈에 보기</span>
-          </button>
-        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          신규 무료 등급 전용 <code class="text-emerald-300 font-bold">gemini-3.8-flash</code> 3단계 지수 백오프(즉시 → 2초 → 4초) 엔진을 탑재했으며, 모든 기록은 기기(<code class="text-slate-200">localStorage</code>)에만 저장됩니다.
+        </p>
       </div>
 
-      <!-- STEP 1: ① 우수 자료 & 불변 교집합 -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+      <!-- STEP 1: 원재료 및 불변 교집합 -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-extrabold flex items-center justify-center shrink-0">①</span>
-            <h3 class="text-sm font-bold text-slate-100">우수 자료 & 불변 교집합</h3>
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+            <h3 class="text-sm font-extrabold text-slate-100">원재료 및 불변 교집합</h3>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(1)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
-            <button id="ai-btn-1" onclick="app.requestStepAdvice(1)" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
-              <span>✨ AI 조언</span>
-            </button>
-          </div>
+          <button id="ai-btn-1" onclick="app.requestStepAdvice(1)" class="px-3 py-1.5 rounded-xl bg-emerald-600/25 border border-emerald-500/45 hover:bg-emerald-600/35 text-emerald-300 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition shrink-0">
+            <span>✨ AI 코치 조언</span>
+          </button>
         </div>
-        <p class="text-xs text-slate-400 leading-relaxed">상위 1% 자료·대가 3~5개를 비교하고, 개인 스타일을 걷어낸 공통분모(불변 원리)를 적으세요.</p>
 
         <div class="space-y-1.5">
-          <label class="block text-[11px] font-semibold text-slate-300">수집한 우수 자료 / 검증 사례</label>
-          <textarea id="field-sources" rows="2" oninput="app.updateField('sources', this.value); app.autoResizeTextarea(this);" placeholder="예) 1. 소크라테스 산파술·논박술&#10;2. 칼 포퍼 반증주의 인식론" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
+          <label class="block text-[11px] font-bold text-slate-300">탐구 주제</label>
+          <textarea id="field-topic" rows="1" oninput="app.updateField('topic', this.value); app.autoResizeTextarea(this);" placeholder="예) 소크라테스 / 칼 포퍼" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs font-bold text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
         </div>
 
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold text-emerald-400">추출된 불변 교집합 (공통 핵심 원리)</label>
-            <button onclick="app.addListItem('invariants')" class="text-[11px] text-emerald-400 font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 active:scale-95">+ 항목 추가</button>
-          </div>
-          <div id="list-invariants" class="space-y-2"></div>
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-slate-300">수집한 1급 자료</label>
+          <textarea id="field-sources" rows="2" oninput="app.updateField('sources', this.value); app.autoResizeTextarea(this);" placeholder="비교할 사상가, 원전, 대가, 실험 데이터를 기록하세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
         </div>
 
-        <!-- Step 1 AI Coach Output (Unbounded Full Height + Full-Screen Reader) -->
-        <div id="ai-panel-1" class="hidden rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3.5 space-y-2.5">
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-emerald-400">현재 작성된 불변 교집합</label>
+          <textarea id="field-invariants" rows="2" oninput="app.updateField('invariants', this.value); app.autoResizeTextarea(this);" placeholder="지엽적 스타일을 걷어내고 남는 공통 원리를 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-emerald-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
+        </div>
+
+        <!-- Step 1 AI Coach Advice Box (No max-height truncation) -->
+        <div id="ai-panel-1" class="hidden rounded-2xl bg-emerald-950/35 border border-emerald-500/40 p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[11px] font-bold text-emerald-300">✨ AI 교집합 코치 조언 (전체 내용)</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="app.openFullAdviceModal(1)" class="px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-[10px] font-bold active:scale-95">📖 전체 화면 읽기</button>
-              <button onclick="app.closeAiPanel(1)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+            <span class="text-[11px] font-extrabold text-emerald-300">✨ 1단계 제1원리 코치 조언</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="app.openFullAdviceModal(1)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold active:scale-95">📖 전체 화면 크게 읽기</button>
+              <button onclick="app.copyAiAdvice(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95">📋 조언 복사</button>
+              <button id="ai-apply-1" onclick="app.applyAiRecommendation(1)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 항목 반영</button>
             </div>
           </div>
           <div id="ai-content-1" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
-          <div id="ai-action-1" class="pt-1 flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <!-- STEP 2: ② 제1원리 분해 (5 Whys) -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+      <!-- STEP 2: 제1원리 심층 파고들기 -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-extrabold flex items-center justify-center shrink-0">②</span>
-            <h3 class="text-sm font-bold text-slate-100">제1원리 분해 (5 Whys)</h3>
+            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+            <h3 class="text-sm font-extrabold text-slate-100">제1원리 심층 파고들기</h3>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(2)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
-            <button id="ai-btn-2" onclick="app.requestStepAdvice(2)" class="px-2.5 py-1 rounded-lg bg-amber-600/25 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
-              <span>✨ AI 조언</span>
-            </button>
-          </div>
+          <button id="ai-btn-2" onclick="app.requestStepAdvice(2)" class="px-3 py-1.5 rounded-xl bg-amber-600/25 border border-amber-500/45 hover:bg-amber-600/35 text-amber-300 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition shrink-0">
+            <span>✨ AI 코치 조언</span>
+          </button>
         </div>
-        <p class="text-xs text-slate-400 leading-relaxed">표면 현상에서 시작해 '왜?'를 거듭하여 더 이상 쪼갤 수 없는 물리적·구조적 바닥 원리를 도출합니다.</p>
 
         <div class="space-y-1.5">
-          <label class="block text-[11px] font-semibold text-slate-300">탐구할 표면 현상 / 핵심 질문</label>
-          <textarea id="field-phenomenon" rows="1" oninput="app.updateField('phenomenon', this.value); app.autoResizeTextarea(this);" placeholder="예) 왜 확신에 찬 전문가들도 치명적인 오판에 빠질까?" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text"></textarea>
+          <label class="block text-[11px] font-bold text-slate-300">당연시되는 통념 / 가정</label>
+          <textarea id="field-assumptions" rows="2" oninput="app.updateField('assumptions', this.value); app.autoResizeTextarea(this);" placeholder="사람들이 의심 없이 받아들이는 기존 관습이나 착각을 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text"></textarea>
         </div>
 
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold text-amber-300">연속 '왜(Why)?' 분해 체인</label>
-            <button onclick="app.addListItem('whys')" class="text-[11px] text-amber-400 font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 active:scale-95">+ Why 추가</button>
-          </div>
-          <div id="list-whys" class="space-y-2"></div>
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-amber-400">더 이상 쪼갤 수 없는 근본 전제 / 물리·논리적 제약</label>
+          <textarea id="field-firstPrinciple" rows="2" oninput="app.updateField('firstPrinciple', this.value); app.autoResizeTextarea(this);" placeholder="통념을 해체하고 남은 바닥 원리(물리적·논리적 필연)를 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-amber-500/35 px-3.5 py-2.5 text-xs font-bold text-amber-100 placeholder-slate-600 focus:outline-none focus:border-amber-400 select-text"></textarea>
         </div>
 
-        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-1.5">
-          <label class="block text-[11px] font-bold text-amber-400">★ 최종 제1원리 (근본 뼈대 한 문장)</label>
-          <textarea id="field-firstPrinciple" rows="2" oninput="app.updateField('firstPrinciple', this.value); app.autoResizeTextarea(this);" placeholder="더 이상 쪼갤 수 없는 핵심 원리 문장을 입력하세요." class="auto-expand w-full rounded-lg bg-slate-950/90 border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-100 placeholder-slate-600 focus:outline-none select-text"></textarea>
-        </div>
-
-        <!-- Step 2 AI Coach Output -->
-        <div id="ai-panel-2" class="hidden rounded-xl bg-amber-950/40 border border-amber-500/40 p-3.5 space-y-2.5">
+        <!-- Step 2 AI Coach Advice Box -->
+        <div id="ai-panel-2" class="hidden rounded-2xl bg-amber-950/35 border border-amber-500/40 p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[11px] font-bold text-amber-300">✨ AI 제1원리 분해 코치 조언 (전체 내용)</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="app.openFullAdviceModal(2)" class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[10px] font-bold active:scale-95">📖 전체 화면 읽기</button>
-              <button onclick="app.closeAiPanel(2)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+            <span class="text-[11px] font-extrabold text-amber-300">✨ 2단계 제1원리 코치 조언</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="app.openFullAdviceModal(2)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[11px] font-bold active:scale-95">📖 전체 화면 크게 읽기</button>
+              <button onclick="app.copyAiAdvice(2)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95">📋 조언 복사</button>
+              <button id="ai-apply-2" onclick="app.applyAiRecommendation(2)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 항목 반영</button>
             </div>
           </div>
           <div id="ai-content-2" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
-          <div id="ai-action-2" class="pt-1 flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <!-- STEP 3: ③ 역설계 & 인과 메커니즘 -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+      <!-- STEP 3: 역설계 메커니즘 -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 text-xs font-extrabold flex items-center justify-center shrink-0">③</span>
-            <h3 class="text-sm font-bold text-slate-100">역설계 & 인과 메커니즘</h3>
+            <span class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+            <h3 class="text-sm font-extrabold text-slate-100">역설계 메커니즘</h3>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(3)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
-            <button id="ai-btn-3" onclick="app.requestStepAdvice(3)" class="px-2.5 py-1 rounded-lg bg-blue-600/25 border border-blue-500/40 text-blue-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
-              <span>✨ AI 조언</span>
-            </button>
-          </div>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">제1원리에서 출발해 어떤 입력과 매개 과정을 거쳐 목표 출력이 만들어지는지 인과 구조를 조립합니다.</p>
-
-        <div class="space-y-2.5">
-          <div>
-            <label class="block text-[11px] font-semibold text-blue-300 mb-1">① 입력 조건 (Input)</label>
-            <textarea id="field-mechInput" rows="1" oninput="app.updateField('mechInput', this.value); app.autoResizeTextarea(this);" placeholder="예) 반증 가능한 명확한 잠정적 가설 수립" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-blue-300 mb-1">② 변환 매개 과정 (Mechanism)</label>
-            <textarea id="field-mechProcess" rows="2" oninput="app.updateField('mechProcess', this.value); app.autoResizeTextarea(this);" placeholder="예) 반박 질문 → 반례 충돌 테스트 → 오류 폐기 및 가설 수정" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-blue-300 mb-1">③ 목표 출력 결과 (Output)</label>
-            <textarea id="field-mechOutput" rows="1" oninput="app.updateField('mechOutput', this.value); app.autoResizeTextarea(this);" placeholder="예) 더 높은 설명력과 생존력을 갖춘 정제된 원리 도출" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
-          </div>
-        </div>
-
-        <!-- Step 3 AI Coach Output -->
-        <div id="ai-panel-3" class="hidden rounded-xl bg-blue-950/40 border border-blue-500/40 p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[11px] font-bold text-blue-300">✨ AI 인과 역설계 코치 조언 (전체 내용)</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="app.openFullAdviceModal(3)" class="px-2 py-1 rounded-lg bg-blue-500/20 border border-blue-500/40 text-blue-200 text-[10px] font-bold active:scale-95">📖 전체 화면 읽기</button>
-              <button onclick="app.closeAiPanel(3)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
-            </div>
-          </div>
-          <div id="ai-content-3" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
-          <div id="ai-action-3" class="pt-1 flex flex-wrap gap-2"></div>
-        </div>
-      </div>
-
-      <!-- STEP 4: ④ 반증 & 수파리(守破離) 최적화 -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 text-xs font-extrabold flex items-center justify-center shrink-0">④</span>
-            <h3 class="text-sm font-bold text-slate-100">반증 & 수파리(守破離) 최적화</h3>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(4)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
-            <button id="ai-btn-4" onclick="app.requestStepAdvice(4)" class="px-2.5 py-1 rounded-lg bg-purple-600/25 border border-purple-500/40 text-purple-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
-              <span>✨ AI 조언</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold text-rose-400">반증 & 한계 조건 (언제 원리가 깨지는가?)</label>
-            <button onclick="app.addListItem('falsifications')" class="text-[11px] text-rose-400 font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 active:scale-95">+ 반증 추가</button>
-          </div>
-          <div id="list-falsifications" class="space-y-2"></div>
-        </div>
-
-        <div class="pt-1 space-y-2">
-          <label class="block text-[11px] font-semibold text-purple-300">현재 나의 수파리(守破離) 숙달 단계</label>
-          <div class="grid grid-cols-3 gap-2" id="shuhari-selector">
-            <button type="button" onclick="app.setShuhari('守 (수)')" data-stage="守 (수)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
-              <div class="text-xs font-extrabold">守 (수)</div>
-              <div class="text-[10px] opacity-80 mt-0.5">표준 원리 복제</div>
-            </button>
-            <button type="button" onclick="app.setShuhari('破 (파)')" data-stage="破 (파)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
-              <div class="text-xs font-extrabold">破 (파)</div>
-              <div class="text-[10px] opacity-80 mt-0.5">현실 맞춤 변형</div>
-            </button>
-            <button type="button" onclick="app.setShuhari('離 (리)')" data-stage="離 (리)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
-              <div class="text-xs font-extrabold">離 (리)</div>
-              <div class="text-[10px] opacity-80 mt-0.5">직관적 체화</div>
-            </button>
-          </div>
+          <button id="ai-btn-3" onclick="app.requestStepAdvice(3)" class="px-3 py-1.5 rounded-xl bg-blue-600/25 border border-blue-500/45 hover:bg-blue-600/35 text-blue-300 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition shrink-0">
+            <span>✨ AI 코치 조언</span>
+          </button>
         </div>
 
         <div class="space-y-1.5">
-          <label class="block text-[11px] font-semibold text-purple-300">내 신체·환경·현실에 맞춘 최적화 규칙</label>
-          <textarea id="field-optimization" rows="2" oninput="app.updateField('optimization', this.value); app.autoResizeTextarea(this);" placeholder="내 현재 현실과 제약 조건에 맞춰 조율한 실전 규칙을 기록하세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-purple-500/60 select-text"></textarea>
+          <label class="block text-[11px] font-bold text-blue-300">근본 원리로부터 다시 쌓아 올린 실행 구조 / 작동 원리</label>
+          <textarea id="field-mechanism" rows="2" oninput="app.updateField('mechanism', this.value); app.autoResizeTextarea(this);" placeholder="근본 전제가 어떤 입력 → 변환 → 출력 순서로 결과를 만들어내는지 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
         </div>
 
-        <!-- Step 4 AI Coach Output -->
-        <div id="ai-panel-4" class="hidden rounded-xl bg-purple-950/40 border border-purple-500/40 p-3.5 space-y-2.5">
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-blue-300">실전 적용 규칙 (재현 가능한 실행 기준)</label>
+          <textarea id="field-applicationRules" rows="2" oninput="app.updateField('applicationRules', this.value); app.autoResizeTextarea(this);" placeholder="현실 문제 해결과 훈련에 즉시 적용할 구체적 행동 규칙을 적으세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-blue-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
+        </div>
+
+        <!-- Step 3 AI Coach Advice Box -->
+        <div id="ai-panel-3" class="hidden rounded-2xl bg-blue-950/35 border border-blue-500/40 p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[11px] font-bold text-purple-300">✨ AI 반증 & 수파리 코치 조언 (전체 내용)</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="app.openFullAdviceModal(4)" class="px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-200 text-[10px] font-bold active:scale-95">📖 전체 화면 읽기</button>
-              <button onclick="app.closeAiPanel(4)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+            <span class="text-[11px] font-extrabold text-blue-300">✨ 3단계 제1원리 코치 조언</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="app.openFullAdviceModal(3)" class="px-2.5 py-1 rounded-lg bg-blue-500/20 border border-blue-500/40 text-blue-200 text-[11px] font-bold active:scale-95">📖 전체 화면 크게 읽기</button>
+              <button onclick="app.copyAiAdvice(3)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95">📋 조언 복사</button>
+              <button id="ai-apply-3" onclick="app.applyAiRecommendation(3)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 항목 반영</button>
+            </div>
+          </div>
+          <div id="ai-content-3" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
+        </div>
+      </div>
+
+      <!-- STEP 4: 반증 및 스트레스 테스트 -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
+            <h3 class="text-sm font-extrabold text-slate-100">반증 및 스트레스 테스트</h3>
+          </div>
+          <button id="ai-btn-4" onclick="app.requestStepAdvice(4)" class="px-3 py-1.5 rounded-xl bg-purple-600/25 border border-purple-500/45 hover:bg-purple-600/35 text-purple-300 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition shrink-0">
+            <span>✨ AI 코치 조언</span>
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-rose-400">이 원리가 무너지는 반례 조건 / 포퍼식 반증 시나리오</label>
+          <textarea id="field-falsification" rows="2" oninput="app.updateField('falsification', this.value); app.autoResizeTextarea(this);" placeholder="어떤 극단적 조건이나 반례에서 이 원리가 무너지는지 기록하세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-xs text-rose-100 placeholder-slate-600 focus:outline-none focus:border-rose-500/60 select-text"></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-purple-300">수정·보완된 최종 원리</label>
+          <textarea id="field-finalPrinciple" rows="2" oninput="app.updateField('finalPrinciple', this.value); app.autoResizeTextarea(this);" placeholder="반증 테스트를 통과하여 한계 조건까지 통합한 최종 원리를 완성하세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-purple-500/35 px-3.5 py-2.5 text-xs font-bold text-purple-100 placeholder-slate-600 focus:outline-none focus:border-purple-400 select-text"></textarea>
+        </div>
+
+        <!-- Step 4 AI Coach Advice Box -->
+        <div id="ai-panel-4" class="hidden rounded-2xl bg-purple-950/35 border border-purple-500/40 p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-extrabold text-purple-300">✨ 4단계 제1원리 코치 조언</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="app.openFullAdviceModal(4)" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-200 text-[11px] font-bold active:scale-95">📖 전체 화면 크게 읽기</button>
+              <button onclick="app.copyAiAdvice(4)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95">📋 조언 복사</button>
+              <button id="ai-apply-4" onclick="app.applyAiRecommendation(4)" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95">✨ 추천 항목 반영</button>
             </div>
           </div>
           <div id="ai-content-4" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
-          <div id="ai-action-4" class="pt-1 flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <!-- Bottom Prominent CTAs -->
+      <!-- Bottom Quick Action Buttons -->
       <div class="pt-1 space-y-2.5">
         <button onclick="app.openFullDocModal()" class="w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-750 border border-slate-700 text-amber-300 text-xs font-extrabold active:scale-[0.99] transition flex items-center justify-center gap-2">
-          <span>📑 내 기록 & 코치 조언 전체 한눈에 보기</span>
+          <span>📑 내 기록 전체 한눈에 보기 (4단계 + AI 조언 통합)</span>
         </button>
-        <button onclick="app.syncWorkflowToTree()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-extrabold shadow-xl shadow-indigo-600/30 active:scale-[0.99] transition flex items-center justify-center gap-2">
-          <span>🌳 트리 다이어그램 생성 및 보기 →</span>
+        <button onclick="app.switchTab('diagram')" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-extrabold shadow-xl shadow-indigo-600/30 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>🌳 원리 트리 캔버스에서 계층 구조 보기 →</span>
         </button>
       </div>
-
     </section>
 
-    <!-- TAB 2: UNIFIED SINGLE-SVG INTERACTIVE TREE DIAGRAM CANVAS -->
+    <!-- TAB 2: 2. 원리 트리 캔버스 (DYNAMIC MULTI-LINE SVG TREE + NODE EDITING) -->
     <section id="tab-diagram" class="hidden h-full w-full relative overflow-hidden">
-
-      <!-- Category Legend Pill Strip -->
+      <!-- Legend & Zoom Readout -->
       <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
         <div class="flex flex-wrap gap-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">제1원리</span>
-          <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">교집합</span>
-          <span class="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-300 text-[10px] font-bold">메커니즘</span>
-          <span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-bold">반증·적용</span>
-          <span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">하위가지</span>
+          <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">탐구 주제</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">1. 불변 교집합</span>
+          <span class="px-2 py-0.5 rounded-md bg-yellow-500/20 border border-yellow-500/40 text-yellow-200 text-[10px] font-bold">2. 제1원리</span>
+          <span class="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-300 text-[10px] font-bold">3. 메커니즘</span>
+          <span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-bold">4. 최종 원리</span>
         </div>
-        <span id="zoom-readout" class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-slate-300 text-[10px] font-bold">100%</span>
+        <span id="zoom-readout" class="px-2.5 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-slate-200 text-[10px] font-extrabold">100%</span>
       </div>
 
-      <!-- Unified Responsive SVG Viewport -->
+      <!-- Interactive SVG Viewport -->
       <svg id="tree-svg-canvas" class="w-full h-full svg-blueprint-bg block">
         <defs>
           <filter id="node-shadow" x="-15%" y="-15%" width="130%" height="140%">
@@ -426,56 +357,52 @@
         </g>
       </svg>
 
-      <!-- Floating Bottom Canvas Toolbar -->
+      <!-- Floating Bottom Controls -->
       <div class="absolute bottom-4 left-3 right-3 z-20 flex flex-col items-center gap-2 pointer-events-none">
-        <div class="px-2.5 py-1 rounded-full bg-slate-950/85 border border-slate-800 text-[10px] text-slate-300 shadow">
-          노드 탭: 전체 내용 편집 · 드래그: 이동 · 배경 드래그/핀치: 이동·확대
+        <div class="px-3 py-1 rounded-full bg-slate-950/90 border border-slate-800 text-[10px] text-slate-300 shadow">
+          노드 탭 시 즉시 편집 · 줄바꿈 자동 높이 박스 · 드래그/핀치 줌 지원
         </div>
         <div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/90 p-1.5 rounded-2xl shadow-2xl pointer-events-auto max-w-full">
-          <button onclick="app.addRootChildNode()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold active:scale-95 transition">
-            + 루트 추가
-          </button>
-          <button onclick="app.autoLayoutTree()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95 transition">
-            자동 정렬
-          </button>
-          <button onclick="app.fitDiagramToScreen(true)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
-            중앙 정렬
-          </button>
-          <button onclick="app.resetZoom100()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
-            줌 초기화 (100%)
-          </button>
-          <button onclick="app.exportDiagramPNG()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold active:scale-95 transition">
-            PNG 저장
-          </button>
+          <button onclick="app.zoomBy(0.15)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold active:scale-95 transition">＋ 확대</button>
+          <button onclick="app.zoomBy(-0.15)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold active:scale-95 transition">－ 축소</button>
+          <button onclick="app.fitDiagramToScreen(true)" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95 transition">화면 맞춤</button>
+          <button onclick="app.exportDiagramPNG()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold active:scale-95 transition">PNG 저장</button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: INSTALLATION, MAINTENANCE & BULLETPROOF GEMINI API ENGINE -->
+    <!-- TAB 3: 3. 설치·유지보수 (GEMINI-3.8-FLASH 3-STAGE BACKOFF ENGINE, BACKUP & HTML EXPORT) -->
     <section id="tab-system" class="hidden scroll-area h-full w-full px-4 py-4 pb-28 space-y-4">
 
-      <!-- Gemini API Key Setup & 8s Strict Timeout Diagnostics -->
-      <div class="rounded-2xl bg-gradient-to-br from-amber-950/40 via-slate-900 to-slate-900 border border-amber-500/35 p-4 space-y-3">
+      <!-- Version Banner -->
+      <div class="rounded-2xl bg-indigo-950/50 border border-indigo-500/40 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="text-xs font-extrabold text-indigo-200">Principle OS v2.4 — gemini-3.8-flash 3단계 지수 백오프 엔진</div>
+        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold shrink-0">Free-Tier 확정</span>
+      </div>
+
+      <!-- Gemini API Configuration & Immediate Diagnosis -->
+      <div class="rounded-2xl bg-gradient-to-br from-emerald-950/35 via-slate-900 to-slate-900 border border-emerald-500/35 p-4 space-y-3 shadow-lg">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-base">✨</span>
-            <h3 class="text-sm font-extrabold text-amber-300">Gemini API 키 설정 & 연결 진단 (v2.1)</h3>
+            <h3 class="text-sm font-extrabold text-emerald-300">Gemini API 연결 설정 & 진단</h3>
           </div>
           <span id="api-key-status" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold">미설정</span>
         </div>
+
         <p class="text-xs text-slate-300 leading-relaxed">
-          복사 시 한글이나 공백이 섞여도 순수 영문·숫자 키(<code class="text-amber-300">AQ.Ab8...</code> 또는 <code class="text-amber-300">AIza...</code>)만 자동 추출합니다. 모델당 <strong>8초 강제 타임아웃</strong>과 <strong>8,192 토큰 전체 출력</strong>이 적용됩니다.
+          지원 종료 모델(<code class="text-rose-300">2.0/2.5</code>) 및 무료 한도 0 모델(<code class="text-rose-300">3.1-pro</code>)을 모두 제거하고, 신규 Google AI Studio 키(<code class="text-amber-300">AQ.Ab8...</code> / <code class="text-amber-300">AIza...</code>)에서 작동하는 <strong class="text-emerald-300">gemini-3.8-flash 단독 3단계 지수 백오프 재시도</strong>를 적용했습니다:<br/>
+          <span class="text-emerald-300 font-semibold">① 즉시 호출 (10초) → ② 혼잡 시 2초 대기 재시도 → ③ 4초 대기 마지막 재시도</span>
         </p>
 
         <div class="flex gap-2">
-          <input id="gemini-api-key-input" type="password" placeholder="AQ.Ab8... 또는 AIza... 키 붙여넣기" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text" />
-          <button onclick="app.saveApiKey()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold active:scale-95 transition shrink-0">저장</button>
+          <input id="gemini-api-key-input" type="password" placeholder="AQ.Ab8... 또는 AIza... 키 붙여넣기" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text" />
+          <button onclick="app.saveApiKey()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold active:scale-95 transition shrink-0">저장</button>
           <button onclick="app.clearApiKey()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold active:scale-95 transition shrink-0">삭제</button>
         </div>
 
         <div id="api-key-meta" class="hidden text-[11px] text-emerald-300 bg-emerald-950/40 border border-emerald-500/30 rounded-xl px-3 py-2"></div>
 
-        <!-- Live Diagnostic Test Button & Step-by-Step Progress Output -->
         <button id="btn-test-api" onclick="app.testApiConnection()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600/30 border border-indigo-500/50 hover:bg-indigo-600/40 text-indigo-100 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
           <span>⚡ API 연결 즉시 테스트</span>
         </button>
@@ -483,67 +410,47 @@
         <div id="api-test-result" class="hidden rounded-xl bg-slate-950/95 border border-slate-700 p-3 text-xs leading-relaxed whitespace-pre-wrap select-text"></div>
       </div>
 
-      <!-- Data Persistence, JSON Backup & Self-Contained HTML Download -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+      <!-- JSON Backup / Restore & Complete HTML Download -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3 shadow-lg">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-100">데이터 영구 저장 · 백업 · 소스코드 추출</h3>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold">localStorage 자동동기화</span>
+          <h3 class="text-sm font-extrabold text-slate-100">데이터 백업 · 복원 · GitHub 배포 파일 추출</h3>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold">100% 로컬 저장</span>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="app.exportAllJSON()" class="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition">
-            <span>📤 전체 백업 (JSON)</span>
+          <button onclick="app.exportAllJSON()" class="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>📤 전체 데이터 JSON 백업</span>
           </button>
 
-          <label class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95 transition">
-            <span>📥 백업 복원 (JSON)</span>
+          <label class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+            <span>📥 JSON 파일 복원</span>
             <input type="file" accept=".json" onchange="app.importAllJSON(event)" class="hidden" />
           </label>
         </div>
 
-        <button onclick="app.downloadSelfHTML()" class="w-full p-3 rounded-xl bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-95 transition">
+        <button onclick="app.downloadSelfHTML()" class="w-full p-3.5 rounded-xl bg-emerald-600/20 border border-emerald-500/45 hover:bg-emerald-600/30 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-95 transition">
           <span>📥 앱 소스코드(.html) 다운로드 (index.html)</span>
         </button>
-
-        <div class="pt-2 border-t border-slate-800 space-y-2">
-          <div class="text-[11px] font-semibold text-slate-400">실전 원리 샘플 노트 불러오기</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="app.loadPresetTemplate('philosophy')" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition active:scale-95">
-              <div class="text-xs font-bold text-amber-400">🏛️ 비판적 합리주의</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">소크라테스 & 칼 포퍼</div>
-            </button>
-            <button onclick="app.loadPresetTemplate('basketball')" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left transition active:scale-95">
-              <div class="text-xs font-bold text-emerald-400">🏀 농구 원모션 슛</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">운동 사슬 & 수파리 예시</div>
-            </button>
-          </div>
-        </div>
       </div>
 
-      <!-- PWA Manifest & Android / iOS Home Screen Install Guide -->
-      <div class="rounded-2xl bg-gradient-to-br from-indigo-950/60 to-slate-900 border border-indigo-500/30 p-4 space-y-3">
+      <!-- PWA Install & GitHub Pages Guide -->
+      <div class="rounded-2xl bg-gradient-to-br from-indigo-950/60 to-slate-900 border border-indigo-500/30 p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-white">📱 스마트폰 앱 설치 & 유지보수 가이드</h3>
+          <h3 class="text-sm font-extrabold text-white">📱 GitHub Pages 업데이트 & 홈 화면 설치</h3>
           <button id="btn-pwa-install" onclick="app.promptPWAInstall()" class="hidden px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow active:scale-95 transition">
-            📲 지금 설치
+            📲 앱 설치
           </button>
         </div>
-        <div class="space-y-2 text-xs text-slate-300">
-          <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1">
-            <div class="font-bold text-amber-400">1단계: GitHub Pages / Netlify에 최신 index.html 반영</div>
-            <p class="text-slate-400 leading-relaxed">위 <strong>[📥 앱 소스코드(.html) 다운로드 (index.html)]</strong> 버튼으로 저장한 파일을 GitHub 저장소(<code class="text-slate-200">Add file → Upload files</code>)에 덮어쓰고 <strong>Commit changes</strong>를 누릅니다.</p>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1">
-            <div class="font-bold text-emerald-400">2단계: Android / iOS 홈 화면에 독립 앱 설치</div>
-            <p class="text-slate-400 leading-relaxed"><strong>Android Chrome:</strong> HTTPS 주소 접속 → 우측 상단 <code class="text-slate-200">⋮</code> → <strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong><br><strong>iPhone Safari:</strong> 하단 공유 버튼(<code class="text-slate-200">□↑</code>) → <strong>[홈 화면에 추가]</strong><br>※ 기존에 작성한 노트와 API 키는 기기 내부에 유지됩니다.</p>
-          </div>
+        <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 text-xs text-slate-300 leading-relaxed space-y-1.5">
+          <div><strong class="text-amber-300">1. 배포 업데이트:</strong> 위 <strong>[📥 앱 소스코드(.html) 다운로드 (index.html)]</strong> 버튼으로 내려받은 파일을 GitHub 저장소(<code class="text-slate-200">Add file → Upload files</code>)에 덮어쓴 뒤 <strong>Commit changes</strong>를 누릅니다.</div>
+          <div><strong class="text-emerald-300">2. 홈 화면 앱 실행:</strong> 약 1분 뒤 GitHub Pages 주소를 새로고침하면 기존 기록과 API 키는 유지된 채 <strong>v2.4</strong>로 자동 업데이트됩니다. 처음 설치할 때는 Chrome 메뉴(⋮) → <strong>홈 화면에 추가 / 앱 설치</strong>를 선택하세요.</div>
         </div>
       </div>
 
     </section>
   </main>
 
-  <!-- ==================== BOTTOM MOBILE NAVIGATION BAR ==================== -->
+  <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
   <nav class="pb-safe bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-3 z-30 shrink-0">
     <button onclick="app.switchTab('extractor')" id="nav-extractor" class="py-2.5 flex flex-col items-center justify-center gap-1 text-indigo-400 transition">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
@@ -552,7 +459,7 @@
 
     <button onclick="app.switchTab('diagram')" id="nav-diagram" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 transition">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4m0 0-5.5 5m5.5-5 5.5 5"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/></svg>
-      <span class="text-[11px] font-bold">2. 트리 다이어그램</span>
+      <span class="text-[11px] font-bold">2. 원리 트리 캔버스</span>
     </button>
 
     <button onclick="app.switchTab('system')" id="nav-system" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 transition">
@@ -561,31 +468,31 @@
     </button>
   </nav>
 
-  <!-- ==================== FULL-SCREEN MODAL 1: FULL DOCUMENT OVERVIEW (내 기록 전체 한눈에 보기) ==================== -->
+  <!-- ==================== FULL-SCREEN MODAL 1: 내 기록 전체 한눈에 보기 ==================== -->
   <div id="full-doc-modal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
     <header class="pt-safe px-4 pb-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
       <div class="min-w-0">
-        <div class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">전체 원리 노트 통합 열람 뷰</div>
-        <h2 id="full-doc-title" class="text-sm font-extrabold text-white truncate">주제 제목</h2>
+        <div class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">내 기록 전체 한눈에 보기 (4단계 + 코치 조언)</div>
+        <h2 id="full-doc-title" class="text-sm font-extrabold text-white truncate">탐구 주제</h2>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="app.copyFullDocText()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold active:scale-95 transition">📋 문서 전체 복사</button>
+        <button onclick="app.copyFullDocText()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold active:scale-95 transition">📋 전체 문서 복사</button>
         <button onclick="app.closeFullDocModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition">닫기</button>
       </div>
     </header>
     <div id="full-doc-body" class="scroll-area flex-1 p-4 pb-16 space-y-4 select-text"></div>
   </div>
 
-  <!-- ==================== FULL-SCREEN MODAL 2: FULL AI ADVICE READER (코치 조언 전체 화면 읽기) ==================== -->
+  <!-- ==================== FULL-SCREEN MODAL 2: 전체 화면 크게 읽기 (AI 조언) ==================== -->
   <div id="full-advice-modal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
     <header class="pt-safe px-4 pb-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
       <div class="min-w-0">
-        <div class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider">AI 코치 조언 전체 읽기</div>
-        <h2 id="full-advice-title" class="text-sm font-extrabold text-white truncate">단계별 AI 코치 조언</h2>
+        <div class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider">제1원리 코치 조언 전체 보기</div>
+        <h2 id="full-advice-title" class="text-sm font-extrabold text-white truncate">단계별 AI 조언</h2>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="full-advice-apply-btn" onclick="app.applyFromFullAdviceModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold active:scale-95 transition">+ 핵심 제안 반영</button>
-        <button onclick="app.copyFullAdviceModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition">📋 복사</button>
+        <button id="full-advice-apply-btn" onclick="app.applyFromFullAdviceModal()" class="hidden px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold active:scale-95 transition">✨ 추천 항목 반영</button>
+        <button onclick="app.copyFullAdviceModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition">📋 조언 복사</button>
         <button onclick="app.closeFullAdviceModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition">닫기</button>
       </div>
     </header>
@@ -594,63 +501,32 @@
     </div>
   </div>
 
-  <!-- ==================== BOTTOM-SHEET MODAL 3: NODE EDITOR ==================== -->
-  <div id="node-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-md bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl pb-safe max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
-          <h3 class="text-base font-extrabold text-white">트리 노드 편집</h3>
-        </div>
-        <button onclick="app.closeNodeModal()" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+  <!-- ==================== MODAL 3: 새 탐구 주제 생성 ==================== -->
+  <div id="new-topic-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-4 shadow-2xl">
+      <h3 class="text-base font-extrabold text-white">새 탐구 주제 만들기</h3>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1.5">탐구할 주제 또는 대상</label>
+        <input id="new-topic-input" type="text" placeholder="예) 파인만 학습법, 일론 머스크 제1원리..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 select-text" />
       </div>
-
-      <div class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">카테고리 (역할 및 색상)</label>
-          <select id="modal-node-type" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs font-bold text-slate-100 focus:outline-none focus:border-indigo-500">
-            <option value="principle">제1원리 (근본 원리 / Gold)</option>
-            <option value="invariant">교집합 (불변 공통분모 / Emerald)</option>
-            <option value="mechanism">메커니즘 (역설계 인과 / Blue)</option>
-            <option value="shuhari">반증·적용 (수파리 최적화 / Purple)</option>
-            <option value="branch">하위가지 (세부 파생 / Rose)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">노드 핵심 제목</label>
-          <textarea id="modal-node-title" rows="1" oninput="app.autoResizeTextarea(this)" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-indigo-500 select-text"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">세부 원리 및 설명 (전체 텍스트)</label>
-          <textarea id="modal-node-desc" rows="3" oninput="app.autoResizeTextarea(this)" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 select-text"></textarea>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between gap-2 pt-2">
-        <div class="flex items-center gap-2">
-          <button onclick="app.addChildToEditingNode()" class="px-3 py-2.5 rounded-xl bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold active:scale-95 transition">+ 하위 가지</button>
-          <button id="btn-delete-node" onclick="app.deleteEditingNode()" class="px-3 py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-300 text-xs font-bold active:scale-95 transition">삭제</button>
-        </div>
-        <button onclick="app.saveNodeModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-lg active:scale-95 transition">저장 완료</button>
+      <div class="flex justify-end gap-2">
+        <button onclick="app.closeNewTopicModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">취소</button>
+        <button onclick="app.createTopic()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">생성하기</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: NEW NOTEBOOK ==================== -->
-  <div id="new-notebook-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-4 shadow-2xl">
-      <h3 class="text-base font-extrabold text-white">새 원리 탐구 노트 만들기</h3>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1.5">탐구할 분야 또는 기술 이름</label>
-        <input id="new-notebook-title" type="text" placeholder="예) 글쓰기 설득 구조, 스쿼트 역학, 협상 원리..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 select-text" />
+  <!-- ==================== MODAL 4: 트리 노드 즉시 편집 ==================== -->
+  <div id="node-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="node-edit-title" class="text-sm font-extrabold text-white">노드 내용 편집</h3>
+        <button onclick="app.closeNodeEditModal()" class="text-xs text-slate-400 hover:text-white">✕</button>
       </div>
-      <div class="flex justify-end gap-2">
-        <button onclick="app.closeNewNotebookModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">취소</button>
-        <button onclick="app.createNotebook()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">생성하기</button>
+      <div id="node-edit-fields" class="space-y-3"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="app.closeNodeEditModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">취소</button>
+        <button onclick="app.saveNodeEdit()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">저장 및 캔버스 반영</button>
       </div>
     </div>
   </div>
@@ -660,10 +536,10 @@
     <div id="toast-msg" class="px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-white shadow-2xl whitespace-nowrap"></div>
   </div>
 
-  <!-- ==================== UNIFIED JAVASCRIPT ENGINE (v2.1) ==================== -->
+  <!-- ==================== APPLICATION LOGIC (v2.4) ==================== -->
   <script>
     /**
-     * 1. PWA Manifest & Service Worker Setup
+     * 1. PWA Manifest & Service Worker Setup (Inline Data URI / Blob)
      */
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -679,9 +555,9 @@
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
 
         const manifest = {
-          name: 'Principle OS v2.1 - 원리 추출 & 트리 노트',
+          name: 'Principle OS v2.4 - 제1원리 사고 워크스페이스',
           short_name: 'Principle OS',
-          description: '제1원리 추출 및 수파리(守破離) 통합 SVG 트리 다이어그램 노트 앱',
+          description: '제1원리 사고 및 본질 추출 4단계 워크플로우 & 원리 트리 캔버스 (gemini-3.8-flash)',
           start_url: '.',
           display: 'standalone',
           background_color: '#090d16',
@@ -692,15 +568,15 @@
           ]
         };
 
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestDataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
         const link = document.createElement('link');
         link.rel = 'manifest';
-        link.href = URL.createObjectURL(manifestBlob);
+        link.href = manifestDataUri;
         document.head.appendChild(link);
 
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
           const swCode = `
-            const CACHE_NAME = 'principle-os-v2-1';
+            const CACHE_NAME = 'principle-os-v2-4';
             self.addEventListener('install', (e) => {
               self.skipWaiting();
               e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
@@ -728,12 +604,12 @@
     })();
 
     /**
-     * 2. Bulletproof API Key Sanitizer & Detector
+     * 2. API Key Auto-Sanitizer (Extracts pure AQ.* or AIza* ASCII token)
      */
     function sanitizeApiKey(raw) {
       if (!raw) return '';
       const str = String(raw);
-      const tokenMatch = str.match(/(?:AQ\.[A-Za-z0-9._-]{20,}|AIza[A-Za-z0-9._-]{20,})/);
+      const tokenMatch = str.match(/(?:AQ\.[A-Za-z0-9._-]+|AIza[A-Za-z0-9._-]+)/);
       if (tokenMatch && tokenMatch[0]) {
         return tokenMatch[0].replace(/[^\x21-\x7E]/g, '');
       }
@@ -741,451 +617,140 @@
     }
 
     function describeApiKey(key) {
-      if (!key) return { label: '미설정', typeText: '미설정', isAQ: false, isAIza: false };
+      if (!key) return { label: '미설정', typeText: '미설정', isAQ: false };
       if (key.startsWith('AQ.')) {
         return {
           label: `신규 Google AI Studio 키 (AQ.*) · ${key.length}자`,
           typeText: '신규 Google AI Studio 키 (AQ.*)',
-          isAQ: true,
-          isAIza: false
+          isAQ: true
         };
       }
       if (key.startsWith('AIza')) {
         return {
           label: `표준 키 (AIza.*) · ${key.length}자`,
           typeText: '표준 키 (AIza.*)',
-          isAQ: false,
-          isAIza: true
+          isAQ: false
         };
       }
       return {
-        label: `사용자 지정 ASCII 키 · ${key.length}자`,
+        label: `사용자 지정 키 · ${key.length}자`,
         typeText: '사용자 지정 키',
-        isAQ: false,
-        isAIza: false
+        isAQ: false
       };
     }
 
     /**
-     * 3. Constants & Dynamic SVG Node Dimensions (Zero Truncation)
+     * 3. Default Sample Topic ('소크라테스 / 칼 포퍼') & Storage Keys
      */
-    const STORAGE_KEY = 'principle_os_notebooks_v1_5';
+    const STORAGE_KEY = 'principle_os_v2_4_topics';
+    const LEGACY_STORAGE_KEYS = [
+      'principle_os_v2_3_topics',
+      'principle_os_v2_2_topics',
+      'principle_os_v2_1_topics',
+      'principle_os_v2_0_topics'
+    ];
     const API_KEY_STORAGE = 'principle_os_gemini_api_key_v1';
 
-    const SVG_NODE_W = 248;
-    const SVG_MIN_NODE_H = 108;
-    const SVG_GAP_X = 36;
-    const SVG_GAP_Y = 72;
-
-    const NODE_CATEGORIES = {
-      principle: {
-        label: '제1원리',
-        fill: '#1c1917',
-        stroke: '#f59e0b',
-        accent: '#fbbf24',
-        badgeBg: 'rgba(245, 158, 11, 0.22)',
-        badgeText: '#fcd34d',
-        titleText: '#fef3c7',
-        descText: '#d6d3d1'
-      },
-      invariant: {
-        label: '교집합',
-        fill: '#06201a',
-        stroke: '#10b981',
-        accent: '#34d399',
-        badgeBg: 'rgba(16, 185, 129, 0.22)',
-        badgeText: '#6ee7b7',
-        titleText: '#ecfdf5',
-        descText: '#cbd5e1'
-      },
-      mechanism: {
-        label: '메커니즘',
-        fill: '#0c192e',
-        stroke: '#3b82f6',
-        accent: '#60a5fa',
-        badgeBg: 'rgba(59, 130, 246, 0.22)',
-        badgeText: '#93c5fd',
-        titleText: '#eff6ff',
-        descText: '#cbd5e1'
-      },
-      shuhari: {
-        label: '반증·적용',
-        fill: '#1e1035',
-        stroke: '#a855f7',
-        accent: '#c084fc',
-        badgeBg: 'rgba(168, 85, 247, 0.22)',
-        badgeText: '#d8b4fe',
-        titleText: '#faf5ff',
-        descText: '#cbd5e1'
-      },
-      branch: {
-        label: '하위가지',
-        fill: '#230d16',
-        stroke: '#f43f5e',
-        accent: '#fb7185',
-        badgeBg: 'rgba(244, 63, 94, 0.22)',
-        badgeText: '#fda4af',
-        titleText: '#fff1f2',
-        descText: '#cbd5e1'
-      }
-    };
+    function createDefaultTopic() {
+      return {
+        id: 'topic-socrates-popper-' + Date.now(),
+        topic: '소크라테스 / 칼 포퍼',
+        sources: '소크라테스 (산파술·반박술 문답법 — 아테네 광장의 변증법적 질문)\n칼 포퍼 (<추측과 논박>, <과학적 발견의 논리> — 반증주의 인식론)',
+        invariants: '무지의 지 / 나는 내가 알지 못하는 것만 안다 / 모든 것은 잠정적 가설이다\n절대 진리의 증명이 아닌 모순과 오류의 제거를 통해서만 앎이 전진한다.',
+        assumptions: '확실한 근거로 최종 증명된 지식만이 참된 앎이며, 권위·전통·다수의 합의가 진리를 보장한다는 통념',
+        firstPrinciple: '인간은 절대 진리를 한 번에 소유할 수 없으며, 오직 치열한 비판과 반박(오류 소거)을 견뎌낸 잠정적 가설만이 살아남는다.',
+        mechanism: '① 반증 가능한 명확한 가설(추측) 수립 → ② 의도적 반례 및 모순 충돌 테스트 → ③ 오류 폐기 후 더 설명력 높은 가설로 재구성',
+        applicationRules: '새로운 결론이나 전략을 세울 때마다 "이 주장이 틀렸음을 증명할 반증 조건 2가지"를 먼저 기록하고 검증한다.',
+        falsification: '어떠한 반례로도 검증 불가능하게 만든 순환 논리(독단론)이거나, 질문 자체를 권위로 봉쇄하는 폐쇄적 집단에서는 작동하지 않는다.',
+        finalPrinciple: '모든 결론은 반박 테스트를 대기하는 잠정적 가설이며, 지식의 성장은 정당화가 아닌 체계적 오류 제거의 연속이다.',
+        aiAdvices: {}
+      };
+    }
 
     /**
-     * 4. Full Multi-Line Word Wrapping & Dynamic Node Height Calculator (No Ellipsis Cutoff)
+     * 4. Dynamic SVG Tree Layout Helpers (Multi-line Korean Wrapping, Zero '...' Ellipsis)
      */
-    function wrapTextLinesFull(str, maxCharsPerLine) {
-      const clean = String(str || '').replace(/\r/g, '').trim();
-      if (!clean) return [];
-      const paragraphs = clean.split('\n');
-      const allLines = [];
+    const NODE_W = 284;
+    const MIN_NODE_H = 112;
+    const NODE_GAP_Y = 58;
 
-      paragraphs.forEach(para => {
-        const trimmed = para.trim();
-        if (!trimmed) return;
-        let current = '';
-        for (let i = 0; i < trimmed.length; i++) {
-          current += trimmed[i];
-          if (current.length >= maxCharsPerLine) {
-            const lastSpace = current.lastIndexOf(' ');
-            if (lastSpace > maxCharsPerLine * 0.5 && i < trimmed.length - 1) {
-              allLines.push(current.slice(0, lastSpace));
-              current = current.slice(lastSpace + 1);
+    function wrapKoreanLines(text, maxChars = 22) {
+      const clean = String(text || '').replace(/\r/g, '').trim();
+      if (!clean) return ['(미입력)'];
+      const paragraphs = clean.split('\n');
+      const lines = [];
+      paragraphs.forEach(p => {
+        const t = p.trim();
+        if (!t) return;
+        let cur = '';
+        for (let i = 0; i < t.length; i++) {
+          cur += t[i];
+          if (cur.length >= maxChars) {
+            const spaceIdx = cur.lastIndexOf(' ');
+            if (spaceIdx > maxChars * 0.5 && i < t.length - 1) {
+              lines.push(cur.slice(0, spaceIdx));
+              cur = cur.slice(spaceIdx + 1);
             } else {
-              allLines.push(current);
-              current = '';
+              lines.push(cur);
+              cur = '';
             }
           }
         }
-        if (current) allLines.push(current);
+        if (cur) lines.push(cur);
       });
-
-      return allLines;
+      return lines.length > 0 ? lines : ['(미입력)'];
     }
 
-    function computeNodeLayoutMetrics(node) {
-      const titleLines = wrapTextLinesFull(node.title || '제목 없음', 18);
-      const safeTitleLines = titleLines.length > 0 ? titleLines : ['제목 없음'];
-      const descLines = wrapTextLinesFull(node.desc || '탭하여 원리 편집', 23);
-
-      const titleStartY = 47;
-      const titleLineH = 16;
-      const descStartY = titleStartY + safeTitleLines.length * titleLineH + 4;
-      const descLineH = 14.5;
-      const computedH = Math.max(
-        SVG_MIN_NODE_H,
-        descStartY + Math.max(1, descLines.length) * descLineH + 14
-      );
-
-      return {
-        titleLines: safeTitleLines,
-        descLines,
-        titleStartY,
-        titleLineH,
-        descStartY,
-        descLineH,
-        height: computedH
-      };
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
     }
 
     /**
-     * 5. Rich Preloaded Sample Notebooks
-     */
-    function createSampleNotebook(type = 'philosophy') {
-      const uid = 'nb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-      if (type === 'basketball') {
-        const nb = {
-          id: uid,
-          title: '농구 원모션 슛 역학 원리',
-          sources: '1. 스테판 커리 슈팅 생체역학 분석\n2. NBA 슈팅 코치 데이브 러브(Dave Love) 원리\n3. 하체 지면 반발력 운동 사슬 논문',
-          invariants: [
-            '공이 올라가는 동안 몸의 중심도 동시에 상승하여 에너지가 끊기지 않는다',
-            '팔 힘이 아니라 지면 반발력이 발목-무릎-고관절-손끝 순서로 전이된다'
-          ],
-          phenomenon: '왜 어떤 슈터는 힘들이지 않고 3점 라인 밖에서 빠르게 쏠 수 있을까?',
-          whys: [
-            '팔과 어깨의 국소 근력이 아니라 하체의 큰 근육 에너지를 쓰기 때문',
-            '관절 간 정지(투모션) 없이 운동량 보존 법칙대로 한 번에 에너지를 전달하기 때문'
-          ],
-          firstPrinciple: '지면 반발력이 관절의 순차적 운동 사슬(Kinetic Chain)을 통해 손끝까지 누수 없이 전달되어야 한다.',
-          mechInput: '발볼 앞쪽 접지 및 힙 힌지(고관절 접힘) 로딩',
-          mechProcess: '지면 밀기 → 고관절 신전과 동시에 셋 포인트 통과 → 팔꿈치 펴짐과 손목 스냅 릴리즈',
-          mechOutput: '48~52도 입사각과 일관된 백스핀 포물선',
-          falsifications: [
-            '셋 포인트에서 공을 0.2초 이상 멈추면 하체 에너지가 소멸됨',
-            '수비 압박으로 상체가 뒤로 젖혀지면 에너지 벡터가 분산됨'
-          ],
-          shuhari: '破 (파)',
-          optimization: '오른쪽 어깨 정렬을 위해 오른발을 반 보 앞서는 오픈 스탠스 적용 + 캐치 전 미리 힙 로딩 준비',
-          aiAdvices: {},
-          tree: null
-        };
-        nb.tree = buildTreeFromNotebook(nb);
-        autoAssignTreeCoordinates(nb.tree);
-        return nb;
-      }
-
-      const nb = {
-        id: uid,
-        title: '소크라테스 & 칼 포퍼의 비판적 합리주의',
-        sources: '1. 소크라테스의 문답법(산파술과 논박술)\n2. 칼 포퍼 <추측과 논박> 반증주의 인식론\n3. 데이비드 도이치 <무한의 시작> 오류 정정 원리',
-        invariants: [
-          '절대 진리의 증명이 아닌 모순과 오류의 제거를 통해서만 앎이 전진한다',
-          '모든 결론은 권위가 아니라 치열한 반박 테스트를 대기하는 잠정적 가설이다'
-        ],
-        phenomenon: '왜 확신에 찬 전문가와 사상가들도 치명적인 오판에 빠질까?',
-        whys: [
-          '자신의 가설을 지지하는 증거만 수집하는 확증 편향에 갇히기 때문',
-          '가설이 틀렸음을 입증할 반증 조건을 사전에 설정하지 않았기 때문'
-        ],
-        firstPrinciple: '지식은 정당화가 아니라 끊임없는 추측과 반증(오류 소거)의 진화 과정을 통해서만 성장한다.',
-        mechInput: '명확하고 반증 가능한 잠정적 가설(추측) 수립',
-        mechProcess: '핵심 전제에 대한 연속 반박 질문 → 반례 및 실패 조건 충돌 테스트 → 오류 폐기 후 가설 수정',
-        mechOutput: '더 높은 설명력과 생존력을 갖춘 정제된 원리 도출',
-        falsifications: [
-          '어떠한 반례로도 반박할 수 없도록 모호하게 만든 순환 논리(사이비 과학)',
-          '질문과 비판을 권위로 차단하는 폐쇄적 환경'
-        ],
-        shuhari: '守 (수)',
-        optimization: '새로운 아이디어나 투자·학습 원칙을 세울 때마다 반드시 깨지는 조건 2가지를 먼저 기록한다',
-        aiAdvices: {},
-        tree: null
-      };
-      nb.tree = buildTreeFromNotebook(nb);
-      autoAssignTreeCoordinates(nb.tree);
-      return nb;
-    }
-
-    /**
-     * 6. Build Hierarchical Tree Data from 4-Step Workflow
-     */
-    function buildTreeFromNotebook(nb) {
-      const root = {
-        id: 'node-root',
-        type: 'principle',
-        title: nb.title || '핵심 원리 탐구',
-        desc: nb.firstPrinciple || '원리 추출기 ②단계에서 제1원리를 정의하세요.',
-        x: 0,
-        y: 0,
-        children: []
-      };
-
-      const invList = (nb.invariants || []).filter(s => s && s.trim());
-      if (invList.length > 0) {
-        root.children.push({
-          id: 'node-inv-group',
-          type: 'invariant',
-          title: '① 불변 교집합 (공통분모)',
-          desc: `검증된 ${invList.length}개의 핵심 불변 원리`,
-          x: 0,
-          y: 0,
-          children: invList.map((text, idx) => ({
-            id: `node-inv-${idx}`,
-            type: 'invariant',
-            title: `교집합 #${idx + 1}`,
-            desc: text.trim(),
-            x: 0,
-            y: 0,
-            children: []
-          }))
-        });
-      }
-
-      const hasMech = (nb.mechInput || '').trim() || (nb.mechProcess || '').trim() || (nb.mechOutput || '').trim();
-      if (hasMech) {
-        const mechChildren = [];
-        if ((nb.mechInput || '').trim()) {
-          mechChildren.push({
-            id: 'node-mech-in',
-            type: 'mechanism',
-            title: '입력 조건 (Input)',
-            desc: nb.mechInput.trim(),
-            x: 0,
-            y: 0,
-            children: []
-          });
-        }
-        if ((nb.mechProcess || '').trim()) {
-          mechChildren.push({
-            id: 'node-mech-proc',
-            type: 'mechanism',
-            title: '변환 메커니즘',
-            desc: nb.mechProcess.trim(),
-            x: 0,
-            y: 0,
-            children: []
-          });
-        }
-        if ((nb.mechOutput || '').trim()) {
-          mechChildren.push({
-            id: 'node-mech-out',
-            type: 'mechanism',
-            title: '목표 출력 (Output)',
-            desc: nb.mechOutput.trim(),
-            x: 0,
-            y: 0,
-            children: []
-          });
-        }
-        root.children.push({
-          id: 'node-mech-group',
-          type: 'mechanism',
-          title: '③ 역설계 인과 구조',
-          desc: '입력 → 변환 → 출력 작동 메커니즘',
-          x: 0,
-          y: 0,
-          children: mechChildren
-        });
-      }
-
-      const falList = (nb.falsifications || []).filter(s => s && s.trim());
-      const hasOpt = (nb.optimization || '').trim();
-      if (falList.length > 0 || hasOpt) {
-        const shuhariChildren = [];
-        falList.forEach((f, idx) => {
-          shuhariChildren.push({
-            id: `node-fal-${idx}`,
-            type: 'branch',
-            title: `반증 한계 #${idx + 1}`,
-            desc: f.trim(),
-            x: 0,
-            y: 0,
-            children: []
-          });
-        });
-        if (hasOpt) {
-          shuhariChildren.push({
-            id: 'node-opt-rule',
-            type: 'shuhari',
-            title: `현실 최적화 [${nb.shuhari || '守 (수)'}]`,
-            desc: nb.optimization.trim(),
-            x: 0,
-            y: 0,
-            children: []
-          });
-        }
-        root.children.push({
-          id: 'node-shuhari-group',
-          type: 'shuhari',
-          title: `④ 반증 & 수파리 (${nb.shuhari || '守 (수)'})`,
-          desc: '원리의 한계 조건 및 개인 맞춤 조율',
-          x: 0,
-          y: 0,
-          children: shuhariChildren
-        });
-      }
-
-      return root;
-    }
-
-    /**
-     * 7. Dynamic-Height Recursive Tree Auto-Layout Algorithm
-     */
-    function autoAssignTreeCoordinates(root) {
-      if (!root) return;
-
-      const depthMaxHeight = {};
-
-      function measureSubtree(node, depth) {
-        const metrics = computeNodeLayoutMetrics(node);
-        node._h = metrics.height;
-        depthMaxHeight[depth] = Math.max(depthMaxHeight[depth] || SVG_MIN_NODE_H, node._h);
-
-        const kids = node.children || [];
-        if (kids.length === 0) {
-          node._subW = SVG_NODE_W;
-          return SVG_NODE_W;
-        }
-        let total = 0;
-        kids.forEach((child, i) => {
-          total += measureSubtree(child, depth + 1);
-          if (i < kids.length - 1) total += SVG_GAP_X;
-        });
-        node._subW = Math.max(SVG_NODE_W, total);
-        return node._subW;
-      }
-
-      measureSubtree(root, 0);
-
-      const depthY = { 0: 0 };
-      const maxDepth = Math.max(...Object.keys(depthMaxHeight).map(Number));
-      for (let d = 1; d <= maxDepth; d++) {
-        depthY[d] = depthY[d - 1] + (depthMaxHeight[d - 1] || SVG_MIN_NODE_H) + SVG_GAP_Y;
-      }
-
-      function assignPositions(node, leftX, depth) {
-        const kids = node.children || [];
-        node.y = depthY[depth] || 0;
-
-        if (kids.length === 0) {
-          node.x = leftX + (node._subW - SVG_NODE_W) / 2;
-          return;
-        }
-
-        let currentX = leftX;
-        kids.forEach((child) => {
-          assignPositions(child, currentX, depth + 1);
-          currentX += child._subW + SVG_GAP_X;
-        });
-
-        const firstChild = kids[0];
-        const lastChild = kids[kids.length - 1];
-        const childrenCenter = (firstChild.x + lastChild.x + SVG_NODE_W) / 2;
-        node.x = childrenCenter - SVG_NODE_W / 2;
-      }
-
-      assignPositions(root, 0, 0);
-    }
-
-    /**
-     * 8. Main Application Controller (v2.1)
+     * 5. Main Application Controller (v2.4 — gemini-3.8-flash 3-Stage Exponential Backoff)
      */
     const app = {
-      notebooks: [],
+      topics: [],
       currentId: null,
       activeTab: 'extractor',
-      editingNodeId: null,
-      aiCache: {},
       fullAdviceStep: null,
+      editingNodeId: null,
 
-      cam: { x: 40, y: 80, scale: 0.9 },
-      pointerMode: null,
-      dragNodeRef: null,
-      dragStartPointer: { x: 0, y: 0 },
-      dragStartOrigin: { x: 0, y: 0 },
-      hasMovedDuringPointer: false,
+      // SVG Camera State
+      cam: { x: 40, y: 56, scale: 0.9 },
+      isPanning: false,
+      panStart: { x: 0, y: 0 },
+      camStart: { x: 0, y: 0 },
       lastPinchDist: null,
-      lastPinchCenter: null,
+      pointerDownPos: { x: 0, y: 0 },
 
       init() {
-        const existingRaw = localStorage.getItem(API_KEY_STORAGE);
-        if (existingRaw) {
-          const cleaned = sanitizeApiKey(existingRaw);
-          if (cleaned !== existingRaw) {
-            localStorage.setItem(API_KEY_STORAGE, cleaned);
-          }
+        // Auto-sanitize existing key on startup
+        const rawKey = localStorage.getItem(API_KEY_STORAGE);
+        if (rawKey) {
+          const clean = sanitizeApiKey(rawKey);
+          if (clean !== rawKey) localStorage.setItem(API_KEY_STORAGE, clean);
         }
 
         this.loadFromStorage();
-        if (this.notebooks.length === 0) {
-          const sample1 = createSampleNotebook('philosophy');
-          const sample2 = createSampleNotebook('basketball');
-          this.notebooks = [sample1, sample2];
-          this.currentId = sample1.id;
+        if (this.topics.length === 0) {
+          const def = createDefaultTopic();
+          this.topics = [def];
+          this.currentId = def.id;
           this.saveToStorage();
         }
-        if (!this.currentId || !this.notebooks.find(n => n.id === this.currentId)) {
-          this.currentId = this.notebooks[0].id;
+        if (!this.currentId || !this.topics.find(t => t.id === this.currentId)) {
+          this.currentId = this.topics[0].id;
         }
 
-        this.renderNotebookPills();
-        this.renderExtractorForm();
+        this.renderTopicPills();
+        this.renderForm();
         this.loadApiKeyUI();
-        this.setupSvgInteractions();
+        this.setupCanvasInteractions();
 
         window.addEventListener('resize', () => {
           this.resizeAllTextareas();
           if (this.activeTab === 'diagram') {
-            this.renderSvgDiagram();
+            this.renderTreeCanvas();
           }
         });
       },
@@ -1193,14 +758,12 @@
       autoResizeTextarea(el) {
         if (!el) return;
         el.style.height = 'auto';
-        el.style.height = Math.max(40, el.scrollHeight) + 'px';
+        el.style.height = Math.max(44, el.scrollHeight) + 'px';
       },
 
       resizeAllTextareas() {
         requestAnimationFrame(() => {
-          document.querySelectorAll('textarea.auto-expand').forEach(ta => {
-            this.autoResizeTextarea(ta);
-          });
+          document.querySelectorAll('textarea.auto-expand').forEach(ta => this.autoResizeTextarea(ta));
         });
       },
 
@@ -1215,7 +778,7 @@
         }
       },
 
-      /* ---------------- BULLETPROOF GEMINI API ENGINE (8s TIMEOUT & 8192 TOKENS) ---------------- */
+      /* ---------------- GEMINI API ENGINE (v2.4: gemini-3.8-flash Exclusive 3-Attempt Backoff) ---------------- */
       getCleanApiKey() {
         const raw = localStorage.getItem(API_KEY_STORAGE) || '';
         const cleaned = sanitizeApiKey(raw);
@@ -1228,16 +791,44 @@
       async callGeminiGenerate(promptText, maxTokens = 8192, onStatus = null) {
         const apiKey = this.getCleanApiKey();
         if (!apiKey) {
-          return { ok: false, errorType: 'NO_KEY', message: '저장된 API 키가 없습니다.' };
+          return { ok: false, message: '저장된 API 키가 없습니다. [3. 설치·유지보수] 탭에서 키를 저장해 주세요.' };
         }
 
         const safeAsciiKey = apiKey.replace(/[^\x21-\x7E]/g, '');
         if (!safeAsciiKey) {
-          return { ok: false, errorType: 'INVALID_KEY', message: '유효한 영문·숫자 API 키가 없습니다.' };
+          return { ok: false, message: '유효한 ASCII API 키가 아닙니다.' };
         }
 
-        const keyInfo = describeApiKey(safeAsciiKey);
-        const modelsToTry = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-pro'];
+        /**
+         * Exclusive Model: gemini-3.8-flash (3-attempt exponential backoff)
+         * Attempt 1: immediate call with 10s AbortController timeout
+         * Attempt 2: wait 2000ms on HTTP 503/429/timeout, then retry with 10s timeout
+         * Attempt 3: wait 4000ms on HTTP 503/429/timeout, then final retry with 10s timeout
+         */
+        const MODEL_NAME = 'gemini-3.8-flash';
+        const attempts = [
+          {
+            attemptNum: 1,
+            delayBeforeMs: 0,
+            timeoutMs: 10000,
+            activeMsg: 'gemini-3.8-flash 즉시 연결 시도 중 (1/3 · 제한시간 10초)...'
+          },
+          {
+            attemptNum: 2,
+            delayBeforeMs: 2000,
+            timeoutMs: 10000,
+            waitMsg: '1차 트래픽 혼잡(503) — 2초 후 자동 재시도 중 (2/3)...',
+            activeMsg: 'gemini-3.8-flash 2차 재시도 연결 중 (2/3 · 제한시간 10초)...'
+          },
+          {
+            attemptNum: 3,
+            delayBeforeMs: 4000,
+            timeoutMs: 10000,
+            waitMsg: '2차 트래픽 혼잡(503) — 4초 후 마지막 재시도 중 (3/3)...',
+            activeMsg: 'gemini-3.8-flash 마지막 재시도 연결 중 (3/3 · 제한시간 10초)...'
+          }
+        ];
+
         const payload = {
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: {
@@ -1249,21 +840,23 @@
         let lastErrorDetail = '';
         const overallStart = performance.now();
 
-        for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
-          const modelName = modelsToTry[mIdx];
-          const stepLabel = `${mIdx + 1}/${modelsToTry.length}`;
+        for (let i = 0; i < attempts.length; i++) {
+          const step = attempts[i];
 
-          if (onStatus) {
-            onStatus(`${stepLabel} ${modelName} 연결 시도 중... (제한시간 8초)`);
+          if (step.delayBeforeMs > 0) {
+            if (onStatus && step.waitMsg) {
+              onStatus(step.waitMsg);
+            }
+            await sleep(step.delayBeforeMs);
           }
 
-          const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-          const url = keyInfo.isAQ
-            ? baseUrl
-            : `${baseUrl}?key=${encodeURIComponent(safeAsciiKey)}`;
+          if (onStatus) {
+            onStatus(step.activeMsg);
+          }
 
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(safeAsciiKey)}`;
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 8000);
+          const timeoutId = setTimeout(() => controller.abort(), step.timeoutMs);
           const attemptStart = performance.now();
 
           try {
@@ -1285,10 +878,17 @@
               const text = parts.map(p => p.text || '').join('');
               if (text) {
                 const elapsedSec = ((performance.now() - overallStart) / 1000).toFixed(2);
-                return { ok: true, model: modelName, elapsedSec, text };
+                return {
+                  ok: true,
+                  model: MODEL_NAME,
+                  attemptNum: step.attemptNum,
+                  elapsedSec,
+                  text
+                };
               }
-              lastErrorDetail = `[HTTP 200 / ${modelName}] 응답 텍스트가 비어 있습니다.`;
-              continue;
+              lastErrorDetail = `[HTTP 200 / 모델: ${MODEL_NAME} / 시도 ${step.attemptNum}/3] 응답 본문이 비어 있습니다.`;
+              if (i < attempts.length - 1) continue;
+              return { ok: false, message: lastErrorDetail };
             }
 
             let errJson = null;
@@ -1298,47 +898,46 @@
               errJson = JSON.parse(rawErrText);
             } catch (_) {}
 
-            const apiMsg = errJson?.error?.message || rawErrText.slice(0, 260) || '상세 오류 메시지 없음';
+            const apiMsg = errJson?.error?.message || rawErrText.slice(0, 340) || '상세 오류 메시지 없음';
             const apiStatus = errJson?.error?.status || '';
-            lastErrorDetail = `[HTTP ${response.status} ${apiStatus} / 모델: ${modelName}]\n사유: ${apiMsg}`;
+            lastErrorDetail = `[HTTP ${response.status} ${apiStatus} / 모델: ${MODEL_NAME} / 시도 ${step.attemptNum}/3]\n사유: ${apiMsg}`;
 
-            if ((response.status === 503 || response.status === 429 || response.status === 404) && mIdx < modelsToTry.length - 1) {
+            // Retry only on transient overload / rate-limit statuses (503 or 429)
+            const isTransient = (response.status === 503 || response.status === 429);
+            if (isTransient && i < attempts.length - 1) {
               if (onStatus) {
-                onStatus(`${modelName} 응답 불가(HTTP ${response.status}) → 다음 모델(${modelsToTry[mIdx + 1]})로 전환 중...`);
+                const nextStep = attempts[i + 1];
+                onStatus(
+                  response.status === 503
+                    ? nextStep.waitMsg
+                    : `${step.attemptNum}차 요청 제한(429) — ${nextStep.delayBeforeMs / 1000}초 후 자동 재시도 중 (${nextStep.attemptNum}/3)...`
+                );
               }
               continue;
             }
 
-            return {
-              ok: false,
-              errorType: `HTTP_${response.status}`,
-              status: response.status,
-              message: lastErrorDetail
-            };
+            return { ok: false, message: lastErrorDetail };
           } catch (err) {
             clearTimeout(timeoutId);
             const waitedSec = ((performance.now() - attemptStart) / 1000).toFixed(1);
 
             if (err && err.name === 'AbortError') {
-              lastErrorDetail = `[요청 시간 초과 (8.0초) / 모델: ${modelName}]\n사유: ${modelName} 서버가 ${waitedSec}초 동안 응답하지 않아 중단되었습니다.`;
-              if (mIdx < modelsToTry.length - 1) {
+              lastErrorDetail = `[요청 시간 초과 (${(step.timeoutMs / 1000).toFixed(0)}초) / 모델: ${MODEL_NAME} / 시도 ${step.attemptNum}/3]\n사유: ${MODEL_NAME} 서버가 ${waitedSec}초 동안 응답하지 않아 중단되었습니다.`;
+              if (i < attempts.length - 1) {
                 if (onStatus) {
-                  onStatus(`${modelName} 8초 시간 초과 → 예비 모델(${modelsToTry[mIdx + 1]})로 즉시 전환 중...`);
+                  const nextStep = attempts[i + 1];
+                  onStatus(`${step.attemptNum}차 응답 지연(타임아웃) — ${nextStep.delayBeforeMs / 1000}초 후 자동 재시도 중 (${nextStep.attemptNum}/3)...`);
                 }
                 continue;
               }
             } else {
-              lastErrorDetail = `[네트워크/CORS 예외 / 모델: ${modelName}]\n사유: ${err?.message || String(err)}\n※ 스마트폰의 광고 차단 DNS(Private DNS), VPN, 또는 오프라인 상태를 확인해 주세요.`;
-              if (mIdx < modelsToTry.length - 1) continue;
+              lastErrorDetail = `[네트워크/CORS 예외 / 모델: ${MODEL_NAME}]\n사유: ${err?.message || String(err)}\n※ 스마트폰의 광고 차단 DNS(Private DNS), VPN, 또는 오프라인 상태를 확인해 주세요.`;
+              return { ok: false, message: lastErrorDetail };
             }
           }
         }
 
-        return {
-          ok: false,
-          errorType: 'FALLBACK_EXHAUSTED',
-          message: lastErrorDetail
-        };
+        return { ok: false, message: lastErrorDetail };
       },
 
       async testApiConnection() {
@@ -1354,26 +953,26 @@
         }
 
         const keyInfo = describeApiKey(apiKey);
-        const keyPrefix = apiKey.slice(0, 8) + '...';
+        const keyPreview = apiKey.slice(0, 8) + '...';
 
         btn.disabled = true;
-        btn.innerHTML = `<span class="animate-pulse">진단 실행 중 (최대 8초/모델)...</span>`;
+        btn.innerHTML = `<span class="animate-pulse">gemini-3.8-flash 연결 진단 중...</span>`;
         resultBox.className = 'rounded-xl bg-slate-950/95 border border-indigo-500/40 p-3 text-xs text-indigo-200 leading-relaxed whitespace-pre-wrap select-text';
-        resultBox.textContent = `감지된 키: ${keyInfo.typeText} (${keyPrefix}, 길이 ${apiKey.length}자)\n1/3 gemini-3.8-flash 연결 시도 중...`;
+        resultBox.textContent = `감지된 키: ${keyInfo.typeText} (${keyPreview}, 길이 ${apiKey.length}자)\ngemini-3.8-flash 즉시 연결 시도 중 (1/3 · 제한시간 10초)...`;
 
         try {
           const res = await this.callGeminiGenerate(
-            '한 줄로 "Principle OS v2.1 API 연결 성공!"이라고만 답해주세요.',
+            '한 줄로 "Principle OS v2.4 (gemini-3.8-flash) 연결 성공!"이라고만 답해주세요.',
             64,
             (statusMsg) => {
-              resultBox.textContent = `감지된 키: ${keyInfo.typeText} (${keyPrefix}, 길이 ${apiKey.length}자)\n진행 상태: ${statusMsg}`;
+              resultBox.textContent = `감지된 키: ${keyInfo.typeText} (${keyPreview}, 길이 ${apiKey.length}자)\n진행 상태: ${statusMsg}`;
             }
           );
 
           if (res.ok) {
             resultBox.className = 'rounded-xl bg-emerald-950/50 border border-emerald-500/40 p-3 text-xs text-emerald-200 leading-relaxed whitespace-pre-wrap select-text';
-            resultBox.textContent = `✅ 연결 성공! (활성 모델: ${res.model} · 응답 시간: ${res.elapsedSec}초)\n• 키 유형: ${keyInfo.typeText} (${keyPrefix}, ${apiKey.length}자)\n• AI 응답: ${res.text.trim()}`;
-            this.showToast('Gemini API가 정상 연결되었습니다!');
+            resultBox.textContent = `✅ 연결 성공! (모델: ${res.model} · ${res.attemptNum}차 시도 성공 · 총 ${res.elapsedSec}초)\n• 키 유형: ${keyInfo.typeText} (${keyPreview}, ${apiKey.length}자)\n• AI 응답: ${res.text.trim()}`;
+            this.showToast(`연결 성공! (${res.model})`);
           } else {
             resultBox.className = 'rounded-xl bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200 leading-relaxed whitespace-pre-wrap select-text';
             resultBox.textContent = `❌ 연결 실패 (${keyInfo.typeText}, 길이 ${apiKey.length}자)\n${res.message}`;
@@ -1384,19 +983,29 @@
         }
       },
 
-      /* ---------------- STORAGE & HORIZONTAL NOTEBOOK SWITCHER ---------------- */
+      /* ---------------- TOPIC MANAGEMENT & STORAGE ---------------- */
       loadFromStorage() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (const oldKey of LEGACY_STORAGE_KEYS) {
+              const legacy = localStorage.getItem(oldKey);
+              if (legacy) {
+                raw = legacy;
+                break;
+              }
+            }
+          }
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.notebooks)) {
-              this.notebooks = parsed.notebooks;
-              this.currentId = parsed.currentId || (this.notebooks[0] && this.notebooks[0].id);
+            if (Array.isArray(parsed.topics)) {
+              this.topics = parsed.topics;
+              this.currentId = parsed.currentId || (this.topics[0] && this.topics[0].id);
+              this.saveToStorage();
             }
           }
         } catch (e) {
-          console.error('Failed to load storage:', e);
+          console.error('Storage load failed:', e);
         }
       },
 
@@ -1404,138 +1013,159 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             currentId: this.currentId,
-            notebooks: this.notebooks
+            topics: this.topics
           }));
           const badge = document.getElementById('save-badge');
           if (badge) badge.textContent = '로컬 저장됨';
         } catch (e) {
-          console.error('Failed to save storage:', e);
+          console.error('Storage save failed:', e);
         }
       },
 
-      getCurrentNotebook() {
-        let nb = this.notebooks.find(n => n.id === this.currentId);
-        if (!nb) {
-          nb = this.notebooks[0];
-          this.currentId = nb.id;
+      getCurrentTopic() {
+        let item = this.topics.find(t => t.id === this.currentId);
+        if (!item) {
+          item = this.topics[0];
+          this.currentId = item.id;
         }
-        if (!nb.aiAdvices) nb.aiAdvices = {};
-        if (!nb.tree) {
-          nb.tree = buildTreeFromNotebook(nb);
-          autoAssignTreeCoordinates(nb.tree);
-        }
-        return nb;
+        if (!item.aiAdvices) item.aiAdvices = {};
+        return item;
       },
 
-      renderNotebookPills() {
-        const container = document.getElementById('notebook-pills');
+      renderTopicPills() {
+        const container = document.getElementById('topic-pills');
         if (!container) return;
-        container.innerHTML = this.notebooks.map(nb => {
-          const active = nb.id === this.currentId;
+        container.innerHTML = this.topics.map(t => {
+          const active = t.id === this.currentId;
           const cls = active
             ? 'px-3 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold shadow-sm shrink-0 transition'
             : 'px-3 py-1 rounded-full bg-slate-850 border border-slate-700/80 text-slate-300 hover:text-white text-[11px] font-semibold shrink-0 transition';
-          return `<button onclick="app.selectNotebook('${nb.id}')" class="${cls}">${this.escapeHtml(nb.title || '제목 없음')}</button>`;
+          return `<button onclick="app.selectTopic('${t.id}')" class="${cls}">${this.escapeHtml(t.topic || '제목 없음')}</button>`;
         }).join('');
       },
 
-      selectNotebook(id) {
+      selectTopic(id) {
         this.currentId = id;
         this.saveToStorage();
-        this.renderNotebookPills();
-        this.renderExtractorForm();
+        this.renderTopicPills();
+        this.renderForm();
         if (this.activeTab === 'diagram') {
-          this.renderSvgDiagram();
+          this.renderTreeCanvas();
           requestAnimationFrame(() => this.fitDiagramToScreen(false));
         }
       },
 
-      updateNotebookTitle(newTitle) {
-        const nb = this.getCurrentNotebook();
-        nb.title = newTitle;
-        if (nb.tree) {
-          nb.tree.title = newTitle || '핵심 원리 탐구';
-        }
-        this.saveToStorage();
-        this.renderNotebookPills();
+      openNewTopicModal() {
+        document.getElementById('new-topic-input').value = '';
+        document.getElementById('new-topic-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('new-topic-input').focus(), 60);
       },
 
-      openNewNotebookModal() {
-        document.getElementById('new-notebook-title').value = '';
-        document.getElementById('new-notebook-modal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('new-notebook-title').focus(), 60);
+      closeNewTopicModal() {
+        document.getElementById('new-topic-modal').classList.add('hidden');
       },
 
-      closeNewNotebookModal() {
-        document.getElementById('new-notebook-modal').classList.add('hidden');
-      },
-
-      createNotebook() {
-        const titleInput = document.getElementById('new-notebook-title');
-        const title = (titleInput.value || '').trim() || '새로운 원리 노트';
-        const nb = {
-          id: 'nb-' + Date.now(),
-          title,
+      createTopic() {
+        const val = (document.getElementById('new-topic-input').value || '').trim() || '새 제1원리 탐구';
+        const newItem = {
+          id: 'topic-' + Date.now(),
+          topic: val,
           sources: '',
-          invariants: [''],
-          phenomenon: '',
-          whys: [''],
+          invariants: '',
+          assumptions: '',
           firstPrinciple: '',
-          mechInput: '',
-          mechProcess: '',
-          mechOutput: '',
-          falsifications: [''],
-          shuhari: '守 (수)',
-          optimization: '',
-          aiAdvices: {},
-          tree: null
+          mechanism: '',
+          applicationRules: '',
+          falsification: '',
+          finalPrinciple: '',
+          aiAdvices: {}
         };
-        nb.tree = buildTreeFromNotebook(nb);
-        autoAssignTreeCoordinates(nb.tree);
-
-        this.notebooks.unshift(nb);
-        this.currentId = nb.id;
+        this.topics.unshift(newItem);
+        this.currentId = newItem.id;
         this.saveToStorage();
-        this.renderNotebookPills();
-        this.renderExtractorForm();
-        this.closeNewNotebookModal();
-        this.showToast(`'${title}' 노트가 생성되었습니다.`);
+        this.renderTopicPills();
+        this.renderForm();
+        this.closeNewTopicModal();
+        this.showToast(`'${val}' 탐구 주제가 생성되었습니다.`);
       },
 
-      deleteCurrentNotebook() {
-        if (this.notebooks.length <= 1) {
-          this.showToast('최소 1개의 노트는 유지되어야 합니다.');
+      renameCurrentTopic() {
+        const topicTextarea = document.getElementById('field-topic');
+        if (topicTextarea) {
+          topicTextarea.focus();
+          topicTextarea.select();
+          this.showToast(`1단계 '탐구 주제' 칸에서 이름을 바로 수정할 수 있습니다.`);
+        }
+      },
+
+      deleteCurrentTopic() {
+        if (this.topics.length <= 1) {
+          this.showToast('최소 1개의 탐구 주제는 유지되어야 합니다.');
           return;
         }
-        const idx = this.notebooks.findIndex(n => n.id === this.currentId);
+        const idx = this.topics.findIndex(t => t.id === this.currentId);
         if (idx !== -1) {
-          const removed = this.notebooks.splice(idx, 1)[0];
-          this.currentId = this.notebooks[0].id;
+          const removed = this.topics.splice(idx, 1)[0];
+          this.currentId = this.topics[0].id;
           this.saveToStorage();
-          this.renderNotebookPills();
-          this.renderExtractorForm();
-          this.showToast(`'${removed.title}' 노트가 삭제되었습니다.`);
+          this.renderTopicPills();
+          this.renderForm();
+          this.showToast(`'${removed.topic}' 주제가 삭제되었습니다.`);
         }
       },
 
-      loadPresetTemplate(type) {
-        const sample = createSampleNotebook(type);
-        this.notebooks.unshift(sample);
-        this.currentId = sample.id;
-        this.saveToStorage();
-        this.renderNotebookPills();
-        this.renderExtractorForm();
-        this.showToast(`'${sample.title}' 샘플이 추가되었습니다.`);
+      /* ---------------- FORM RENDERING & AUTO-RESIZE ---------------- */
+      renderForm() {
+        const t = this.getCurrentTopic();
+        document.getElementById('field-topic').value = t.topic || '';
+        document.getElementById('field-sources').value = t.sources || '';
+        document.getElementById('field-invariants').value = t.invariants || '';
+        document.getElementById('field-assumptions').value = t.assumptions || '';
+        document.getElementById('field-firstPrinciple').value = t.firstPrinciple || '';
+        document.getElementById('field-mechanism').value = t.mechanism || '';
+        document.getElementById('field-applicationRules').value = t.applicationRules || '';
+        document.getElementById('field-falsification').value = t.falsification || '';
+        document.getElementById('field-finalPrinciple').value = t.finalPrinciple || '';
+
+        [1, 2, 3, 4].forEach(step => {
+          const saved = (t.aiAdvices || {})[step];
+          const panel = document.getElementById(`ai-panel-${step}`);
+          const contentEl = document.getElementById(`ai-content-${step}`);
+          const applyBtn = document.getElementById(`ai-apply-${step}`);
+
+          if (saved && saved.text) {
+            panel.classList.remove('hidden');
+            contentEl.textContent = saved.text;
+            if (saved.recommendation) {
+              applyBtn.classList.remove('hidden');
+            } else {
+              applyBtn.classList.add('hidden');
+            }
+          } else {
+            panel.classList.add('hidden');
+            contentEl.textContent = '';
+            applyBtn.classList.add('hidden');
+          }
+        });
+
+        this.resizeAllTextareas();
       },
 
-      /* ---------------- TAB NAVIGATION ---------------- */
+      updateField(field, value) {
+        const t = this.getCurrentTopic();
+        t[field] = value;
+        this.saveToStorage();
+        if (field === 'topic') {
+          this.renderTopicPills();
+        }
+      },
+
       switchTab(tabName) {
         this.activeTab = tabName;
-        const tabs = ['extractor', 'diagram', 'system'];
-        tabs.forEach(t => {
-          const sec = document.getElementById(`tab-${t}`);
-          const nav = document.getElementById(`nav-${t}`);
-          if (t === tabName) {
+        ['extractor', 'diagram', 'system'].forEach(name => {
+          const sec = document.getElementById(`tab-${name}`);
+          const nav = document.getElementById(`nav-${name}`);
+          if (name === tabName) {
             sec.classList.remove('hidden');
             nav.classList.remove('text-slate-400');
             nav.classList.add('text-indigo-400');
@@ -1549,330 +1179,177 @@
         if (tabName === 'extractor') {
           this.resizeAllTextareas();
         } else if (tabName === 'diagram') {
-          this.renderSvgDiagram();
+          this.renderTreeCanvas();
           requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              this.fitDiagramToScreen(false);
-            });
+            requestAnimationFrame(() => this.fitDiagramToScreen(false));
           });
         }
       },
 
-      /* ---------------- 4-STEP EXTRACTOR FORM RENDERING (AUTO-EXPANDING) ---------------- */
-      renderExtractorForm() {
-        const nb = this.getCurrentNotebook();
-        document.getElementById('field-title').value = nb.title || '';
-        document.getElementById('field-sources').value = nb.sources || '';
-        document.getElementById('field-phenomenon').value = nb.phenomenon || '';
-        document.getElementById('field-firstPrinciple').value = nb.firstPrinciple || '';
-        document.getElementById('field-mechInput').value = nb.mechInput || '';
-        document.getElementById('field-mechProcess').value = nb.mechProcess || '';
-        document.getElementById('field-mechOutput').value = nb.mechOutput || '';
-        document.getElementById('field-optimization').value = nb.optimization || '';
+      /* ---------------- SPECIALIZED AI COACHING PROMPTS & HANDLERS ---------------- */
+      buildCoachPrompt(step) {
+        const t = this.getCurrentTopic();
+        const topic = t.topic || '(미입력)';
+        const sources = t.sources || '(미입력)';
+        const invariants = t.invariants || '(미입력)';
+        const assumptions = t.assumptions || '(미입력)';
+        const firstPrinciple = t.firstPrinciple || '(미입력)';
+        const mechanism = t.mechanism || '(미입력)';
+        const applicationRules = t.applicationRules || '(미입력)';
+        const falsification = t.falsification || '(미입력)';
+        const finalPrinciple = t.finalPrinciple || '(미입력)';
 
-        this.renderDynamicList('invariants', nb.invariants || [''], '공통된 핵심 원리를 입력하세요 (자동 확장)');
-        this.renderDynamicList('whys', nb.whys || [''], '왜 그렇게 작동하는가? 한 단계 더 파고들기');
-        this.renderDynamicList('falsifications', nb.falsifications || [''], '이 원리가 실패하거나 깨지는 예외 상황');
-        this.updateShuhariUI(nb.shuhari || '守 (수)');
-        this.restoreSavedAiPanels(nb);
-        this.resizeAllTextareas();
-      },
+        if (step === 1) {
+          return `당신은 '제1원리 사고 및 본질 추출 전문 코치'입니다.
+[탐구 주제]: ${topic}
+[수집한 1급 자료]:
+${sources}
+[현재 작성된 불변 교집합]: ${invariants}
 
-      renderDynamicList(key, items, placeholder) {
-        const container = document.getElementById(`list-${key}`);
-        if (!container) return;
-        const list = items.length > 0 ? items : [''];
-        container.innerHTML = list.map((val, idx) => `
-          <div class="flex items-start gap-1.5">
-            <span class="text-[11px] font-bold text-slate-500 w-5 text-center pt-2.5 shrink-0">${idx + 1}.</span>
-            <textarea rows="1"
-              oninput="app.updateListItem('${key}', ${idx}, this.value); app.autoResizeTextarea(this);"
-              placeholder="${placeholder}"
-              class="auto-expand flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 select-text">${this.escapeHtml(val)}</textarea>
-            <button onclick="app.removeListItem('${key}', ${idx})" aria-label="항목 삭제" class="p-2 mt-0.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 active:scale-95 shrink-0">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
-        `).join('');
-      },
-
-      restoreSavedAiPanels(nb) {
-        const advices = nb.aiAdvices || {};
-        [1, 2, 3, 4].forEach(step => {
-          const saved = advices[step];
-          const panel = document.getElementById(`ai-panel-${step}`);
-          const contentEl = document.getElementById(`ai-content-${step}`);
-          const actionEl = document.getElementById(`ai-action-${step}`);
-          if (saved && saved.text) {
-            panel.classList.remove('hidden');
-            contentEl.textContent = saved.text;
-            this.aiCache[step] = saved.extracted || '';
-            actionEl.innerHTML = `
-              ${saved.extracted ? `<button onclick="app.applyAiSuggestion(${step})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow active:scale-95 transition">+ 핵심 제안 반영</button>` : ''}
-              <button onclick="app.copyAiResponse(${step})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95 transition">📋 조언 전체 복사</button>
-            `;
-          } else {
-            panel.classList.add('hidden');
-            contentEl.textContent = '';
-            actionEl.innerHTML = '';
-          }
-        });
-      },
-
-      updateField(field, value) {
-        const nb = this.getCurrentNotebook();
-        nb[field] = value;
-        if (field === 'firstPrinciple' && nb.tree) {
-          nb.tree.desc = value || '제1원리를 정의하세요.';
+요청:
+1. 위 자료들에서 개인의 지엽적 스타일이나 우연을 걷어내고 반드시 남는 '불변 교집합(공통 원리)' 2가지를 핵심만 짚어 추출해 주세요.
+2. 현재 교집합 중 표면적 기법에 머문 것이 있다면 날카롭게 지적해 주세요.
+3. 마지막 줄에 반드시 다음 형식으로 추천 항목 1개를 적어주세요:
+[추천추가]: (한 문장 요약)`;
         }
-        this.saveToStorage();
-      },
 
-      addListItem(key) {
-        const nb = this.getCurrentNotebook();
-        if (!Array.isArray(nb[key])) nb[key] = [];
-        nb[key].push('');
-        this.saveToStorage();
-        this.renderExtractorForm();
-      },
+        if (step === 2) {
+          return `당신은 '제1원리 사고 및 본질 추출 전문 코치'입니다.
+[탐구 주제]: ${topic}
+[불변 교집합]: ${invariants}
+[당연시되는 통념/가정]: ${assumptions}
+[더 이상 쪼갤 수 없는 근본 전제 / 물리·논리적 제약]: ${firstPrinciple}
 
-      updateListItem(key, idx, value) {
-        const nb = this.getCurrentNotebook();
-        if (!Array.isArray(nb[key])) nb[key] = [];
-        nb[key][idx] = value;
-        this.saveToStorage();
-      },
-
-      removeListItem(key, idx) {
-        const nb = this.getCurrentNotebook();
-        if (!Array.isArray(nb[key])) return;
-        if (nb[key].length <= 1) {
-          nb[key][0] = '';
-        } else {
-          nb[key].splice(idx, 1);
+요청:
+1. 현재 통념을 해체하고 남은 '근본 전제(제1원리)'의 핵심 원리 2가지를 날카롭게 추출해 주세요.
+2. 현재 작성된 근본 전제 중 여전히 사회적 관습이나 표면적 기법에 머물러 있는 부분을 직설적으로 지적해 주세요.
+3. 마지막 줄에 반드시 다음 형식으로 추천 항목 1개를 적어주세요:
+[추천추가]: (한 문장 요약)`;
         }
+
+        if (step === 3) {
+          return `당신은 '제1원리 사고 및 본질 추출 전문 코치'입니다.
+[탐구 주제]: ${topic}
+[근본 전제(제1원리)]: ${firstPrinciple}
+[실행 구조 / 작동 원리]: ${mechanism}
+[실전 적용 규칙]: ${applicationRules}
+
+요청:
+1. 근본 전제가 현실 결과로 전환되는 인과 메커니즘의 핵심 원리 2가지를 추출해 주세요.
+2. 현재 작동 원리 및 실전 규칙 중 인과 비약이 있거나 표면적 행동 요령에 그친 부분을 날카롭게 지적해 주세요.
+3. 마지막 줄에 반드시 다음 형식으로 추천 항목 1개를 적어주세요:
+[추천추가]: (한 문장 요약)`;
+        }
+
+        return `당신은 '제1원리 사고 및 본질 추출 전문 코치'입니다.
+[탐구 주제]: ${topic}
+[근본 전제(제1원리)]: ${firstPrinciple}
+[실행 구조 / 작동 원리]: ${mechanism}
+[이 원리가 무너지는 반례 조건 / 포퍼식 반증 시나리오]: ${falsification}
+[수정·보완된 최종 원리]: ${finalPrinciple}
+
+요청:
+1. 이 원리를 극한으로 시험했을 때 드러나는 핵심 반증 통찰 2가지를 추출해 주세요.
+2. 현재 반례 분석과 최종 원리 중 자기합리화나 모호한 표현으로 반증을 회피한 부분이 있다면 날카롭게 지적해 주세요.
+3. 마지막 줄에 반드시 다음 형식으로 추천 항목 1개를 적어주세요:
+[추천추가]: (한 문장 요약)`;
+      },
+
+      async requestStepAdvice(step) {
+        const btn = document.getElementById(`ai-btn-${step}`);
+        const panel = document.getElementById(`ai-panel-${step}`);
+        const contentEl = document.getElementById(`ai-content-${step}`);
+        const applyBtn = document.getElementById(`ai-apply-${step}`);
+        const t = this.getCurrentTopic();
+
+        panel.classList.remove('hidden');
+        applyBtn.classList.add('hidden');
+
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="animate-pulse">분석 중...</span>`;
+        contentEl.textContent = 'gemini-3.8-flash 즉시 연결 시도 중 (1/3 · 8,192 토큰)...';
+
+        let res;
+        try {
+          const prompt = this.buildCoachPrompt(step);
+          res = await this.callGeminiGenerate(prompt, 8192, (statusMsg) => {
+            contentEl.textContent = `⏳ ${statusMsg}`;
+          });
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+
+        if (!res || !res.ok) {
+          contentEl.textContent = `⚠️ 코치 조언 요청 실패:\n${res?.message || '알 수 없는 오류'}\n\n※ 하단 [3. 설치·유지보수] 탭에서 API 키와 '⚡ API 연결 즉시 테스트' 결과를 확인해 주세요.`;
+          return;
+        }
+
+        const fullText = res.text.trim();
+        const recMatch = fullText.match(/\[추천추가\]\s*:\s*(.+)/);
+        const recommendation = recMatch && recMatch[1] ? recMatch[1].trim() : '';
+
+        t.aiAdvices[step] = {
+          text: fullText,
+          recommendation,
+          model: res.model
+        };
         this.saveToStorage();
-        this.renderExtractorForm();
+
+        contentEl.textContent = fullText;
+        if (recommendation) {
+          applyBtn.classList.remove('hidden');
+        }
+        this.showToast(`${step}단계 코치 조언이 저장되었습니다. (${res.model} · ${res.attemptNum}차 성공)`);
       },
 
-      setShuhari(stage) {
-        const nb = this.getCurrentNotebook();
-        nb.shuhari = stage;
+      applyAiRecommendation(step) {
+        const t = this.getCurrentTopic();
+        const saved = (t.aiAdvices || {})[step];
+        if (!saved || !saved.recommendation) {
+          this.showToast('반영할 [추천추가] 항목이 없습니다.');
+          return;
+        }
+
+        const targetFieldMap = {
+          1: 'invariants',
+          2: 'firstPrinciple',
+          3: 'applicationRules',
+          4: 'finalPrinciple'
+        };
+        const fieldKey = targetFieldMap[step];
+        const currentVal = (t[fieldKey] || '').trim();
+        t[fieldKey] = currentVal ? `${currentVal}\n${saved.recommendation}` : saved.recommendation;
+
         this.saveToStorage();
-        this.updateShuhariUI(stage);
+        this.renderForm();
+        this.showToast('추천 항목이 해당 단계 입력창에 반영되었습니다!');
       },
 
-      updateShuhariUI(stage) {
-        const topBadge = document.getElementById('shuhari-badge-top');
-        if (topBadge) topBadge.textContent = `현재 단계: ${stage}`;
-
-        document.querySelectorAll('.shuhari-btn').forEach(btn => {
-          const isSelected = btn.getAttribute('data-stage') === stage;
-          if (isSelected) {
-            btn.className = 'shuhari-btn py-2.5 px-2 rounded-xl border border-purple-400 bg-purple-600/30 text-purple-100 text-center shadow-lg shadow-purple-500/15 transition';
-          } else {
-            btn.className = 'shuhari-btn py-2.5 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 text-center hover:border-slate-700 transition';
-          }
-        });
+      copyAiAdvice(step) {
+        const contentEl = document.getElementById(`ai-content-${step}`);
+        if (!contentEl) return;
+        this.copyToClipboard(contentEl.textContent || '', `${step}단계 코치 조언 전체가 복사되었습니다.`);
       },
 
-      syncWorkflowToTree() {
-        const nb = this.getCurrentNotebook();
-        nb.tree = buildTreeFromNotebook(nb);
-        autoAssignTreeCoordinates(nb.tree);
-        this.saveToStorage();
-        this.switchTab('diagram');
-        this.showToast('전체 텍스트가 반영된 트리 다이어그램이 생성되었습니다!');
-      },
-
-      /* ---------------- FULL-SCREEN MODALS: FULL DOCUMENT & FULL AI ADVICE ---------------- */
-      openFullDocModal() {
-        const nb = this.getCurrentNotebook();
-        document.getElementById('full-doc-title').textContent = nb.title || '제목 없는 원리 노트';
-
-        const invList = (nb.invariants || []).filter(s => s && s.trim());
-        const whyList = (nb.whys || []).filter(s => s && s.trim());
-        const falList = (nb.falsifications || []).filter(s => s && s.trim());
-        const advices = nb.aiAdvices || {};
-
-        const renderSectionCard = (badge, title, accentClass, bodyHtml) => `
-          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${accentClass}">${badge}</span>
-              <h3 class="text-sm font-extrabold text-white">${title}</h3>
-            </div>
-            <div class="text-xs text-slate-200 leading-relaxed space-y-2">${bodyHtml}</div>
-          </div>
-        `;
-
-        const htmlParts = [];
-
-        // Step 1
-        htmlParts.push(renderSectionCard(
-          'STEP ①',
-          '우수 자료 & 불변 교집합',
-          'bg-emerald-500/20 text-emerald-300',
-          `
-            <div>
-              <div class="text-[11px] font-bold text-slate-400 mb-1">수집한 우수 자료 / 검증 사례</div>
-              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words">${this.escapeHtml(nb.sources || '(미입력)')}</div>
-            </div>
-            <div>
-              <div class="text-[11px] font-bold text-emerald-400 mb-1">추출된 불변 교집합</div>
-              ${invList.length > 0
-                ? invList.map((item, i) => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 mb-1.5 whitespace-pre-wrap break-words"><strong class="text-emerald-400">${i + 1}.</strong> ${this.escapeHtml(item)}</div>`).join('')
-                : '<div class="text-slate-500">(미입력)</div>'}
-            </div>
-            ${advices[1]?.text ? `
-              <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/35">
-                <div class="text-[11px] font-bold text-emerald-300 mb-1">✨ 저장된 1단계 AI 코치 조언</div>
-                <div class="whitespace-pre-wrap break-words text-slate-100">${this.escapeHtml(advices[1].text)}</div>
-              </div>
-            ` : ''}
-          `
-        ));
-
-        // Step 2
-        htmlParts.push(renderSectionCard(
-          'STEP ②',
-          '제1원리 분해 (5 Whys)',
-          'bg-amber-500/20 text-amber-300',
-          `
-            <div>
-              <div class="text-[11px] font-bold text-slate-400 mb-1">탐구할 표면 현상 / 핵심 질문</div>
-              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words">${this.escapeHtml(nb.phenomenon || '(미입력)')}</div>
-            </div>
-            <div>
-              <div class="text-[11px] font-bold text-amber-300 mb-1">연속 '왜(Why)?' 분해 체인</div>
-              ${whyList.length > 0
-                ? whyList.map((item, i) => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 mb-1.5 whitespace-pre-wrap break-words"><strong class="text-amber-400">Why ${i + 1}.</strong> ${this.escapeHtml(item)}</div>`).join('')
-                : '<div class="text-slate-500">(미입력)</div>'}
-            </div>
-            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40">
-              <div class="text-[11px] font-extrabold text-amber-300 mb-1">★ 최종 제1원리</div>
-              <div class="font-bold text-amber-100 whitespace-pre-wrap break-words">${this.escapeHtml(nb.firstPrinciple || '(미입력)')}</div>
-            </div>
-            ${advices[2]?.text ? `
-              <div class="p-3 rounded-xl bg-amber-950/35 border border-amber-500/35">
-                <div class="text-[11px] font-bold text-amber-300 mb-1">✨ 저장된 2단계 AI 코치 조언</div>
-                <div class="whitespace-pre-wrap break-words text-slate-100">${this.escapeHtml(advices[2].text)}</div>
-              </div>
-            ` : ''}
-          `
-        ));
-
-        // Step 3
-        htmlParts.push(renderSectionCard(
-          'STEP ③',
-          '역설계 & 인과 메커니즘',
-          'bg-blue-500/20 text-blue-300',
-          `
-            <div class="space-y-2">
-              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words"><strong class="text-blue-300">① 입력 조건:</strong> ${this.escapeHtml(nb.mechInput || '(미입력)')}</div>
-              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words"><strong class="text-blue-300">② 변환 과정:</strong> ${this.escapeHtml(nb.mechProcess || '(미입력)')}</div>
-              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words"><strong class="text-blue-300">③ 출력 결과:</strong> ${this.escapeHtml(nb.mechOutput || '(미입력)')}</div>
-            </div>
-            ${advices[3]?.text ? `
-              <div class="p-3 rounded-xl bg-blue-950/35 border border-blue-500/35">
-                <div class="text-[11px] font-bold text-blue-300 mb-1">✨ 저장된 3단계 AI 코치 조언</div>
-                <div class="whitespace-pre-wrap break-words text-slate-100">${this.escapeHtml(advices[3].text)}</div>
-              </div>
-            ` : ''}
-          `
-        ));
-
-        // Step 4
-        htmlParts.push(renderSectionCard(
-          'STEP ④',
-          `반증 & 수파리 최적화 (${this.escapeHtml(nb.shuhari || '守 (수)')})`,
-          'bg-purple-500/20 text-purple-300',
-          `
-            <div>
-              <div class="text-[11px] font-bold text-rose-400 mb-1">반증 & 한계 조건</div>
-              ${falList.length > 0
-                ? falList.map((item, i) => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 mb-1.5 whitespace-pre-wrap break-words"><strong class="text-rose-400">${i + 1}.</strong> ${this.escapeHtml(item)}</div>`).join('')
-                : '<div class="text-slate-500">(미입력)</div>'}
-            </div>
-            <div class="p-3 rounded-xl bg-purple-500/15 border border-purple-500/35">
-              <div class="text-[11px] font-bold text-purple-300 mb-1">내 현실 최적화 규칙 [${this.escapeHtml(nb.shuhari || '守 (수)')}]</div>
-              <div class="whitespace-pre-wrap break-words text-purple-100">${this.escapeHtml(nb.optimization || '(미입력)')}</div>
-            </div>
-            ${advices[4]?.text ? `
-              <div class="p-3 rounded-xl bg-purple-950/35 border border-purple-500/35">
-                <div class="text-[11px] font-bold text-purple-300 mb-1">✨ 저장된 4단계 AI 코치 조언</div>
-                <div class="whitespace-pre-wrap break-words text-slate-100">${this.escapeHtml(advices[4].text)}</div>
-              </div>
-            ` : ''}
-          `
-        ));
-
-        document.getElementById('full-doc-body').innerHTML = htmlParts.join('');
-        document.getElementById('full-doc-modal').classList.remove('hidden');
-      },
-
-      closeFullDocModal() {
-        document.getElementById('full-doc-modal').classList.add('hidden');
-      },
-
-      copyFullDocText() {
-        const nb = this.getCurrentNotebook();
-        const invList = (nb.invariants || []).filter(Boolean).map((v, i) => `  ${i + 1}. ${v}`).join('\n') || '  (없음)';
-        const whyList = (nb.whys || []).filter(Boolean).map((v, i) => `  Why ${i + 1}. ${v}`).join('\n') || '  (없음)';
-        const falList = (nb.falsifications || []).filter(Boolean).map((v, i) => `  ${i + 1}. ${v}`).join('\n') || '  (없음)';
-        const advices = nb.aiAdvices || {};
-
-        const fullText = [
-          `========================================`,
-          `[Principle OS 원리 노트] ${nb.title || '제목 없음'}`,
-          `현재 수파리 단계: ${nb.shuhari || '守 (수)'}`,
-          `========================================`,
-          ``,
-          `[① 우수 자료 & 불변 교집합]`,
-          `• 수집 자료:\n${nb.sources || '(미입력)'}`,
-          `• 불변 교집합:\n${invList}`,
-          advices[1]?.text ? `\n[✨ 1단계 AI 조언]\n${advices[1].text}` : '',
-          ``,
-          `[② 제1원리 분해 (5 Whys)]`,
-          `• 표면 현상: ${nb.phenomenon || '(미입력)'}`,
-          `• Why 체인:\n${whyList}`,
-          `★ 최종 제1원리: ${nb.firstPrinciple || '(미입력)'}`,
-          advices[2]?.text ? `\n[✨ 2단계 AI 조언]\n${advices[2].text}` : '',
-          ``,
-          `[③ 역설계 & 인과 메커니즘]`,
-          `• 입력(Input): ${nb.mechInput || '(미입력)'}`,
-          `• 변환(Mechanism): ${nb.mechProcess || '(미입력)'}`,
-          `• 출력(Output): ${nb.mechOutput || '(미입력)'}`,
-          advices[3]?.text ? `\n[✨ 3단계 AI 조언]\n${advices[3].text}` : '',
-          ``,
-          `[④ 반증 & 수파리 최적화]`,
-          `• 반증 한계 조건:\n${falList}`,
-          `• 현실 최적화 규칙: ${nb.optimization || '(미입력)'}`,
-          advices[4]?.text ? `\n[✨ 4단계 AI 조언]\n${advices[4].text}` : ''
-        ].filter(line => line !== '').join('\n');
-
-        const ta = document.createElement('textarea');
-        ta.value = fullText;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        this.showToast('전체 원리 노트와 코치 조언이 복사되었습니다!');
-      },
-
+      /* ---------------- FULL-SCREEN MODALS ---------------- */
       openFullAdviceModal(step) {
         this.fullAdviceStep = step;
-        const stepTitles = {
-          1: '①단계 AI 교집합 코치 조언',
-          2: '②단계 AI 제1원리 분해 코치 조언',
-          3: '③단계 AI 인과 역설계 코치 조언',
-          4: '④단계 AI 반증 & 수파리 코치 조언'
+        const titles = {
+          1: '1단계: 원재료 및 불변 교집합 — 코치 조언 전체 보기',
+          2: '2단계: 제1원리 심층 파고들기 — 코치 조언 전체 보기',
+          3: '3단계: 역설계 메커니즘 — 코치 조언 전체 보기',
+          4: '4단계: 반증 및 스트레스 테스트 — 코치 조언 전체 보기'
         };
-        const contentEl = document.getElementById(`ai-content-${step}`);
-        document.getElementById('full-advice-title').textContent = stepTitles[step] || 'AI 코치 조언';
-        document.getElementById('full-advice-body').textContent = contentEl ? contentEl.textContent : '';
+        const t = this.getCurrentTopic();
+        const saved = (t.aiAdvices || {})[step];
+
+        document.getElementById('full-advice-title').textContent = titles[step] || 'AI 코치 조언';
+        document.getElementById('full-advice-body').textContent = saved?.text || '';
 
         const applyBtn = document.getElementById('full-advice-apply-btn');
-        if (this.aiCache[step]) {
+        if (saved?.recommendation) {
           applyBtn.classList.remove('hidden');
         } else {
           applyBtn.classList.add('hidden');
@@ -1888,42 +1365,589 @@
 
       copyFullAdviceModal() {
         const text = document.getElementById('full-advice-body').textContent || '';
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        this.showToast('코치 조언 전체가 복사되었습니다.');
+        this.copyToClipboard(text, '코치 조언 전체가 복사되었습니다.');
       },
 
       applyFromFullAdviceModal() {
         if (!this.fullAdviceStep) return;
-        this.applyAiSuggestion(this.fullAdviceStep);
+        this.applyAiRecommendation(this.fullAdviceStep);
         this.closeFullAdviceModal();
       },
 
-      /* ---------------- STEP-BY-STEP AI ADVISOR ---------------- */
+      openFullDocModal() {
+        const t = this.getCurrentTopic();
+        const advices = t.aiAdvices || {};
+        document.getElementById('full-doc-title').textContent = t.topic || '제목 없는 탐구 주제';
+
+        const card = (badge, title, badgeCls, contentHtml) => `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${badgeCls}">${badge}</span>
+              <h3 class="text-sm font-extrabold text-white">${title}</h3>
+            </div>
+            <div class="text-xs text-slate-200 leading-relaxed space-y-2.5">${contentHtml}</div>
+          </div>
+        `;
+
+        const fieldBlock = (label, val, accent = 'text-slate-400') => `
+          <div>
+            <div class="text-[11px] font-bold ${accent} mb-1">${label}</div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words">${this.escapeHtml(val || '(미입력)')}</div>
+          </div>
+        `;
+
+        const adviceBlock = (step, boxCls, titleCls) => advices[step]?.text ? `
+          <div class="p-3.5 rounded-xl ${boxCls}">
+            <div class="text-[11px] font-extrabold ${titleCls} mb-1.5">✨ 저장된 ${step}단계 AI 코치 조언</div>
+            <div class="whitespace-pre-wrap break-words text-slate-100 leading-relaxed">${this.escapeHtml(advices[step].text)}</div>
+          </div>
+        ` : '';
+
+        const html = [
+          card('STEP 1', '원재료 및 불변 교집합', 'bg-emerald-500/20 text-emerald-300',
+            fieldBlock('탐구 주제', t.topic) +
+            fieldBlock('수집한 1급 자료', t.sources) +
+            fieldBlock('현재 작성된 불변 교집합', t.invariants, 'text-emerald-400') +
+            adviceBlock(1, 'bg-emerald-950/35 border border-emerald-500/35', 'text-emerald-300')
+          ),
+          card('STEP 2', '제1원리 심층 파고들기', 'bg-amber-500/20 text-amber-300',
+            fieldBlock('당연시되는 통념 / 가정', t.assumptions) +
+            fieldBlock('더 이상 쪼갤 수 없는 근본 전제 / 물리·논리적 제약', t.firstPrinciple, 'text-amber-400') +
+            adviceBlock(2, 'bg-amber-950/35 border border-amber-500/35', 'text-amber-300')
+          ),
+          card('STEP 3', '역설계 메커니즘', 'bg-blue-500/20 text-blue-300',
+            fieldBlock('실행 구조 / 작동 원리', t.mechanism, 'text-blue-300') +
+            fieldBlock('실전 적용 규칙', t.applicationRules, 'text-blue-300') +
+            adviceBlock(3, 'bg-blue-950/35 border border-blue-500/35', 'text-blue-300')
+          ),
+          card('STEP 4', '반증 및 스트레스 테스트', 'bg-purple-500/20 text-purple-300',
+            fieldBlock('이 원리가 무너지는 반례 조건 / 포퍼식 반증 시나리오', t.falsification, 'text-rose-400') +
+            fieldBlock('수정·보완된 최종 원리', t.finalPrinciple, 'text-purple-300') +
+            adviceBlock(4, 'bg-purple-950/35 border border-purple-500/35', 'text-purple-300')
+          )
+        ].join('');
+
+        document.getElementById('full-doc-body').innerHTML = html;
+        document.getElementById('full-doc-modal').classList.remove('hidden');
+      },
+
+      closeFullDocModal() {
+        document.getElementById('full-doc-modal').classList.add('hidden');
+      },
+
+      copyFullDocText() {
+        const t = this.getCurrentTopic();
+        const a = t.aiAdvices || {};
+        const docText = [
+          `========================================`,
+          `[Principle OS v2.4] ${t.topic || '제목 없음'}`,
+          `========================================`,
+          ``,
+          `[1단계: 원재료 및 불변 교집합]`,
+          `• 수집한 1급 자료:\n${t.sources || '(미입력)'}`,
+          `• 현재 작성된 불변 교집합:\n${t.invariants || '(미입력)'}`,
+          a[1]?.text ? `\n[✨ 1단계 AI 코치 조언]\n${a[1].text}` : '',
+          ``,
+          `[2단계: 제1원리 심층 파고들기]`,
+          `• 당연시되는 통념/가정:\n${t.assumptions || '(미입력)'}`,
+          `• 더 이상 쪼갤 수 없는 근본 전제:\n${t.firstPrinciple || '(미입력)'}`,
+          a[2]?.text ? `\n[✨ 2단계 AI 코치 조언]\n${a[2].text}` : '',
+          ``,
+          `[3단계: 역설계 메커니즘]`,
+          `• 실행 구조 / 작동 원리:\n${t.mechanism || '(미입력)'}`,
+          `• 실전 적용 규칙:\n${t.applicationRules || '(미입력)'}`,
+          a[3]?.text ? `\n[✨ 3단계 AI 코치 조언]\n${a[3].text}` : '',
+          ``,
+          `[4단계: 반증 및 스트레스 테스트]`,
+          `• 반례 조건 / 포퍼식 반증 시나리오:\n${t.falsification || '(미입력)'}`,
+          `• 수정·보완된 최종 원리:\n${t.finalPrinciple || '(미입력)'}`,
+          a[4]?.text ? `\n[✨ 4단계 AI 코치 조언]\n${a[4].text}` : ''
+        ].filter(Boolean).join('\n');
+
+        this.copyToClipboard(docText, '전체 기록과 AI 코치 조언이 복사되었습니다!');
+      },
+
+      /* ---------------- INTERACTIVE SVG TREE CANVAS & NODE EDITING ---------------- */
+      buildTreeNodesData() {
+        const t = this.getCurrentTopic();
+        return [
+          {
+            id: 'root',
+            badge: 'ROOT · 탐구 주제 (탭하여 편집)',
+            title: t.topic || '탐구 주제 미입력',
+            body: t.sources || '1단계에서 수집한 1급 자료를 입력하세요.',
+            fill: '#1c1917',
+            stroke: '#f59e0b',
+            accent: '#fbbf24',
+            badgeText: '#fcd34d',
+            titleText: '#fef3c7'
+          },
+          {
+            id: 'step1',
+            badge: 'STEP 1 · 불변 교집합 (탭하여 편집)',
+            title: '지엽적 스타일을 걷어낸 공통 원리',
+            body: t.invariants || '(불변 교집합 미입력)',
+            fill: '#06201a',
+            stroke: '#10b981',
+            accent: '#34d399',
+            badgeText: '#6ee7b7',
+            titleText: '#ecfdf5'
+          },
+          {
+            id: 'step2',
+            badge: 'STEP 2 · 제1원리 (탭하여 편집)',
+            title: '더 이상 쪼갤 수 없는 근본 전제',
+            body: t.firstPrinciple || '(근본 전제 미입력)',
+            fill: '#1e1b0d',
+            stroke: '#eab308',
+            accent: '#facc15',
+            badgeText: '#fef08a',
+            titleText: '#fefce8'
+          },
+          {
+            id: 'step3',
+            badge: 'STEP 3 · 역설계 메커니즘 (탭하여 편집)',
+            title: '실행 구조 & 실전 적용 규칙',
+            body: [t.mechanism, t.applicationRules].filter(Boolean).join('\n▶ 적용: ') || '(작동 원리 미입력)',
+            fill: '#0c192e',
+            stroke: '#3b82f6',
+            accent: '#60a5fa',
+            badgeText: '#93c5fd',
+            titleText: '#eff6ff'
+          },
+          {
+            id: 'step4',
+            badge: 'STEP 4 · 반증 통과 최종 원리 (탭하여 편집)',
+            title: '스트레스 테스트 후 완성된 원리',
+            body: [t.finalPrinciple, t.falsification ? `※ 반례 조건: ${t.falsification}` : ''].filter(Boolean).join('\n') || '(최종 원리 미입력)',
+            fill: '#1e1035',
+            stroke: '#a855f7',
+            accent: '#c084fc',
+            badgeText: '#d8b4fe',
+            titleText: '#faf5ff'
+          }
+        ];
+      },
+
+      openNodeEditModal(nodeId) {
+        this.editingNodeId = nodeId;
+        const t = this.getCurrentTopic();
+        const titleEl = document.getElementById('node-edit-title');
+        const fieldsEl = document.getElementById('node-edit-fields');
+
+        const makeField = (id, label, val) => `
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">${label}</label>
+            <textarea id="${id}" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-indigo-500 select-text">${this.escapeHtml(val || '')}</textarea>
+          </div>
+        `;
+
+        if (nodeId === 'root') {
+          titleEl.textContent = 'ROOT · 탐구 주제 & 1급 자료 편집';
+          fieldsEl.innerHTML =
+            makeField('ne-topic', '탐구 주제', t.topic) +
+            makeField('ne-sources', '수집한 1급 자료', t.sources);
+        } else if (nodeId === 'step1') {
+          titleEl.textContent = 'STEP 1 · 불변 교집합 편집';
+          fieldsEl.innerHTML = makeField('ne-invariants', '현재 작성된 불변 교집합', t.invariants);
+        } else if (nodeId === 'step2') {
+          titleEl.textContent = 'STEP 2 · 제1원리(근본 전제) 편집';
+          fieldsEl.innerHTML =
+            makeField('ne-assumptions', '당연시되는 통념 / 가정', t.assumptions) +
+            makeField('ne-firstPrinciple', '더 이상 쪼갤 수 없는 근본 전제', t.firstPrinciple);
+        } else if (nodeId === 'step3') {
+          titleEl.textContent = 'STEP 3 · 역설계 메커니즘 편집';
+          fieldsEl.innerHTML =
+            makeField('ne-mechanism', '실행 구조 / 작동 원리', t.mechanism) +
+            makeField('ne-applicationRules', '실전 적용 규칙', t.applicationRules);
+        } else if (nodeId === 'step4') {
+          titleEl.textContent = 'STEP 4 · 반증 & 최종 원리 편집';
+          fieldsEl.innerHTML =
+            makeField('ne-falsification', '이 원리가 무너지는 반례 조건', t.falsification) +
+            makeField('ne-finalPrinciple', '수정·보완된 최종 원리', t.finalPrinciple);
+        }
+
+        document.getElementById('node-edit-modal').classList.remove('hidden');
+      },
+
+      closeNodeEditModal() {
+        document.getElementById('node-edit-modal').classList.add('hidden');
+        this.editingNodeId = null;
+      },
+
+      saveNodeEdit() {
+        const t = this.getCurrentTopic();
+        const id = this.editingNodeId;
+        if (!id) return;
+
+        if (id === 'root') {
+          t.topic = document.getElementById('ne-topic').value;
+          t.sources = document.getElementById('ne-sources').value;
+        } else if (id === 'step1') {
+          t.invariants = document.getElementById('ne-invariants').value;
+        } else if (id === 'step2') {
+          t.assumptions = document.getElementById('ne-assumptions').value;
+          t.firstPrinciple = document.getElementById('ne-firstPrinciple').value;
+        } else if (id === 'step3') {
+          t.mechanism = document.getElementById('ne-mechanism').value;
+          t.applicationRules = document.getElementById('ne-applicationRules').value;
+        } else if (id === 'step4') {
+          t.falsification = document.getElementById('ne-falsification').value;
+          t.finalPrinciple = document.getElementById('ne-finalPrinciple').value;
+        }
+
+        this.saveToStorage();
+        this.renderTopicPills();
+        this.renderForm();
+        this.renderTreeCanvas();
+        this.closeNodeEditModal();
+        this.showToast('노드 내용이 저장되어 추출기와 캔버스에 동기화되었습니다.');
+      },
+
+      renderTreeCanvas() {
+        const edgesLayer = document.getElementById('svg-edges-layer');
+        const nodesLayer = document.getElementById('svg-nodes-layer');
+        if (!edgesLayer || !nodesLayer) return;
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        edgesLayer.innerHTML = '';
+        nodesLayer.innerHTML = '';
+
+        const nodes = this.buildTreeNodesData();
+        let currentY = 0;
+
+        nodes.forEach((node) => {
+          node.titleLines = wrapKoreanLines(node.title, 20);
+          node.bodyLines = wrapKoreanLines(node.body, 25);
+          node.titleStartY = 46;
+          node.titleLineH = 17;
+          node.bodyStartY = node.titleStartY + node.titleLines.length * node.titleLineH + 6;
+          node.bodyLineH = 15.5;
+          node.h = Math.max(MIN_NODE_H, node.bodyStartY + node.bodyLines.length * node.bodyLineH + 16);
+          node.x = 0;
+          node.y = currentY;
+          currentY += node.h + NODE_GAP_Y;
+        });
+
+        this._renderedNodes = nodes;
+
+        // Draw connecting vertical spine & connectors
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const parent = nodes[i];
+          const child = nodes[i + 1];
+          const cx = NODE_W / 2;
+          const sy = parent.y + parent.h;
+          const ey = child.y;
+
+          const line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('x1', cx);
+          line.setAttribute('y1', sy);
+          line.setAttribute('x2', cx);
+          line.setAttribute('y2', ey);
+          line.setAttribute('stroke', child.stroke);
+          line.setAttribute('stroke-width', '2.8');
+          line.setAttribute('stroke-opacity', '0.85');
+          edgesLayer.appendChild(line);
+
+          const dot = document.createElementNS(svgNS, 'circle');
+          dot.setAttribute('cx', cx);
+          dot.setAttribute('cy', ey);
+          dot.setAttribute('r', '4');
+          dot.setAttribute('fill', child.accent);
+          edgesLayer.appendChild(dot);
+        }
+
+        // Draw dynamic-height multi-line cards
+        nodes.forEach((node) => {
+          const g = document.createElementNS(svgNS, 'g');
+          g.setAttribute('class', 'svg-node-group');
+          g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+          g.setAttribute('filter', 'url(#node-shadow)');
+
+          g.addEventListener('click', (e) => {
+            const dx = Math.abs(e.clientX - this.pointerDownPos.x);
+            const dy = Math.abs(e.clientY - this.pointerDownPos.y);
+            if (dx < 8 && dy < 8) {
+              this.openNodeEditModal(node.id);
+            }
+          });
+
+          const rect = document.createElementNS(svgNS, 'rect');
+          rect.setAttribute('x', '0');
+          rect.setAttribute('y', '0');
+          rect.setAttribute('width', NODE_W);
+          rect.setAttribute('height', node.h);
+          rect.setAttribute('rx', '16');
+          rect.setAttribute('fill', node.fill);
+          rect.setAttribute('stroke', node.stroke);
+          rect.setAttribute('stroke-width', '2.2');
+          g.appendChild(rect);
+
+          const topBar = document.createElementNS(svgNS, 'rect');
+          topBar.setAttribute('x', '16');
+          topBar.setAttribute('y', '0');
+          topBar.setAttribute('width', NODE_W - 32);
+          topBar.setAttribute('height', '4');
+          topBar.setAttribute('rx', '2');
+          topBar.setAttribute('fill', node.accent);
+          g.appendChild(topBar);
+
+          const badge = document.createElementNS(svgNS, 'text');
+          badge.setAttribute('x', '16');
+          badge.setAttribute('y', '24');
+          badge.setAttribute('fill', node.badgeText);
+          badge.setAttribute('font-size', '10.5');
+          badge.setAttribute('font-weight', '800');
+          badge.textContent = node.badge;
+          g.appendChild(badge);
+
+          node.titleLines.forEach((lineStr, idx) => {
+            const tEl = document.createElementNS(svgNS, 'text');
+            tEl.setAttribute('x', '16');
+            tEl.setAttribute('y', node.titleStartY + idx * node.titleLineH);
+            tEl.setAttribute('fill', node.titleText);
+            tEl.setAttribute('font-size', '13');
+            tEl.setAttribute('font-weight', '800');
+            tEl.textContent = lineStr;
+            g.appendChild(tEl);
+          });
+
+          node.bodyLines.forEach((lineStr, idx) => {
+            const bEl = document.createElementNS(svgNS, 'text');
+            bEl.setAttribute('x', '16');
+            bEl.setAttribute('y', node.bodyStartY + idx * node.bodyLineH);
+            bEl.setAttribute('fill', '#e2e8f0');
+            bEl.setAttribute('font-size', '11');
+            bEl.setAttribute('font-weight', '500');
+            bEl.textContent = lineStr;
+            g.appendChild(bEl);
+          });
+
+          nodesLayer.appendChild(g);
+        });
+
+        this.applyCamera();
+      },
+
+      applyCamera() {
+        const group = document.getElementById('svg-camera-group');
+        if (group) {
+          group.setAttribute('transform', `translate(${this.cam.x}, ${this.cam.y}) scale(${this.cam.scale})`);
+        }
+        const readout = document.getElementById('zoom-readout');
+        if (readout) {
+          readout.textContent = `${Math.round(this.cam.scale * 100)}%`;
+        }
+      },
+
+      zoomBy(delta, cx = null, cy = null) {
+        const svg = document.getElementById('tree-svg-canvas');
+        const rect = svg ? svg.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+        const centerX = cx !== null ? cx : rect.width / 2;
+        const centerY = cy !== null ? cy : rect.height / 2;
+
+        const oldScale = this.cam.scale;
+        const newScale = Math.min(2.2, Math.max(0.35, +(oldScale + delta).toFixed(3)));
+        const ratio = newScale / oldScale;
+
+        this.cam.x = centerX - (centerX - this.cam.x) * ratio;
+        this.cam.y = centerY - (centerY - this.cam.y) * ratio;
+        this.cam.scale = newScale;
+        this.applyCamera();
+      },
+
+      fitDiagramToScreen(notify = false) {
+        const svg = document.getElementById('tree-svg-canvas');
+        const nodes = this._renderedNodes || [];
+        if (!svg || nodes.length === 0) return;
+
+        const rect = svg.getBoundingClientRect();
+        const vw = rect.width || window.innerWidth;
+        const vh = rect.height || (window.innerHeight - 130);
+
+        const lastNode = nodes[nodes.length - 1];
+        const totalH = lastNode.y + lastNode.h;
+        const padTop = 58;
+        const padBottom = 104;
+        const availW = Math.max(200, vw - 48);
+        const availH = Math.max(200, vh - padTop - padBottom);
+
+        const scale = Math.min(1.05, Math.max(0.4, Math.min(availW / NODE_W, availH / totalH)));
+        this.cam.scale = scale;
+        this.cam.x = (vw - NODE_W * scale) / 2;
+        this.cam.y = padTop;
+        this.applyCamera();
+
+        if (notify) this.showToast('전체 원리 트리가 화면에 맞춰 정렬되었습니다.');
+      },
+
+      setupCanvasInteractions() {
+        const svg = document.getElementById('tree-svg-canvas');
+        if (!svg) return;
+
+        svg.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          this.pointerDownPos = { x: e.clientX, y: e.clientY };
+          this.isPanning = true;
+          this.panStart = { x: e.clientX, y: e.clientY };
+          this.camStart = { x: this.cam.x, y: this.cam.y };
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!this.isPanning) return;
+          this.cam.x = this.camStart.x + (e.clientX - this.panStart.x);
+          this.cam.y = this.camStart.y + (e.clientY - this.panStart.y);
+          this.applyCamera();
+        });
+
+        window.addEventListener('mouseup', () => {
+          this.isPanning = false;
+        });
+
+        svg.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            this.isPanning = false;
+            this.lastPinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          } else if (e.touches.length === 1) {
+            this.pointerDownPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            this.isPanning = true;
+            this.panStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            this.camStart = { x: this.cam.x, y: this.cam.y };
+          }
+        }, { passive: false });
+
+        svg.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 2 && this.lastPinchDist) {
+            e.preventDefault();
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const rect = svg.getBoundingClientRect();
+            const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+            const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+            const factor = dist / this.lastPinchDist;
+            const newScale = Math.min(2.2, Math.max(0.35, this.cam.scale * factor));
+            const ratio = newScale / this.cam.scale;
+            this.cam.x = cx - (cx - this.cam.x) * ratio;
+            this.cam.y = cy - (cy - this.cam.y) * ratio;
+            this.cam.scale = newScale;
+            this.lastPinchDist = dist;
+            this.applyCamera();
+          } else if (this.isPanning && e.touches.length === 1) {
+            e.preventDefault();
+            this.cam.x = this.camStart.x + (e.touches[0].clientX - this.panStart.x);
+            this.cam.y = this.camStart.y + (e.touches[0].clientY - this.panStart.y);
+            this.applyCamera();
+          }
+        }, { passive: false });
+
+        svg.addEventListener('touchend', () => {
+          this.isPanning = false;
+          this.lastPinchDist = null;
+        });
+
+        svg.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const rect = svg.getBoundingClientRect();
+          this.zoomBy(e.deltaY < 0 ? 0.12 : -0.12, e.clientX - rect.left, e.clientY - rect.top);
+        }, { passive: false });
+      },
+
+      exportDiagramPNG() {
+        const nodes = this._renderedNodes || [];
+        if (nodes.length === 0) return;
+        const lastNode = nodes[nodes.length - 1];
+        const pad = 36;
+        const w = NODE_W + pad * 2;
+        const h = lastNode.y + lastNode.h + pad * 2;
+
+        const canvas = document.createElement('canvas');
+        const dpr = 2;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#080c14';
+        ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const p = nodes[i];
+          const c = nodes[i + 1];
+          ctx.strokeStyle = c.stroke;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(pad + NODE_W / 2, pad + p.y + p.h);
+          ctx.lineTo(pad + NODE_W / 2, pad + c.y);
+          ctx.stroke();
+        }
+
+        nodes.forEach(n => {
+          const x = pad + n.x;
+          const y = pad + n.y;
+          ctx.fillStyle = n.fill;
+          ctx.strokeStyle = n.stroke;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(x, y, NODE_W, n.h, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = n.accent;
+          ctx.beginPath();
+          ctx.roundRect(x + 16, y, NODE_W - 32, 4, 2);
+          ctx.fill();
+
+          ctx.fillStyle = n.badgeText;
+          ctx.font = 'bold 10.5px sans-serif';
+          ctx.fillText(n.badge, x + 16, y + 24);
+
+          ctx.fillStyle = n.titleText;
+          ctx.font = 'bold 13px sans-serif';
+          n.titleLines.forEach((line, idx) => {
+            ctx.fillText(line, x + 16, y + n.titleStartY + idx * n.titleLineH);
+          });
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '11px sans-serif';
+          n.bodyLines.forEach((line, idx) => {
+            ctx.fillText(line, x + 16, y + n.bodyStartY + idx * n.bodyLineH);
+          });
+        });
+
+        const t = this.getCurrentTopic();
+        const a = document.createElement('a');
+        a.download = `${(t.topic || 'PrincipleOS').replace(/\s+/g, '_')}_원리트리.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        this.showToast('고해상도 PNG 이미지가 저장되었습니다.');
+      },
+
+      /* ---------------- API KEY UI, JSON BACKUP & SELF-HTML DOWNLOAD ---------------- */
       loadApiKeyUI() {
-        const savedKey = this.getCleanApiKey();
+        const key = this.getCleanApiKey();
         const input = document.getElementById('gemini-api-key-input');
         const badge = document.getElementById('api-key-status');
-        const metaBox = document.getElementById('api-key-meta');
+        const meta = document.getElementById('api-key-meta');
 
-        if (input) input.value = savedKey;
+        if (input) input.value = key;
         if (badge) {
-          if (savedKey) {
-            const info = describeApiKey(savedKey);
+          if (key) {
+            const info = describeApiKey(key);
             badge.textContent = info.label;
             badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold';
-            if (metaBox) {
-              metaBox.classList.remove('hidden');
-              metaBox.textContent = `✔ 정제된 순수 키: ${info.typeText} (${savedKey.slice(0, 8)}... / 총 ${savedKey.length}자)`;
+            if (meta) {
+              meta.classList.remove('hidden');
+              meta.textContent = `✔ 정제된 순수 키: ${info.typeText} (${key.slice(0, 8)}... / 총 ${key.length}자)`;
             }
           } else {
-            badge.textContent = '미설정 (내장 코칭 활성)';
+            badge.textContent = '미설정';
             badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold';
-            if (metaBox) metaBox.classList.add('hidden');
+            if (meta) meta.classList.add('hidden');
           }
         }
       },
@@ -1937,900 +1961,34 @@
         }
         localStorage.setItem(API_KEY_STORAGE, cleaned);
         this.loadApiKeyUI();
-
-        if (cleaned.length !== raw.trim().length) {
-          this.showToast(`한글·공백 제거 후 순수 키(${cleaned.length}자)만 추출해 저장했습니다!`);
-        } else {
-          this.showToast('API 키가 저장되었습니다. 즉시 연결 테스트를 실행합니다.');
-        }
+        this.showToast(`API 키(${cleaned.length}자)가 저장되었습니다. 즉시 연결을 테스트합니다.`);
         this.testApiConnection();
       },
 
       clearApiKey() {
         localStorage.removeItem(API_KEY_STORAGE);
         this.loadApiKeyUI();
-        const resultBox = document.getElementById('api-test-result');
-        if (resultBox) resultBox.classList.add('hidden');
+        const resBox = document.getElementById('api-test-result');
+        if (resBox) resBox.classList.add('hidden');
         this.showToast('API 키가 삭제되었습니다.');
       },
 
-      buildStepPrompt(step) {
-        const nb = this.getCurrentNotebook();
-        const title = nb.title || '미정 주제';
-        const sources = nb.sources || '(미입력)';
-        const invariants = (nb.invariants || []).filter(Boolean).join(' / ') || '(미입력)';
-        const phenomenon = nb.phenomenon || '(미입력)';
-        const whys = (nb.whys || []).filter(Boolean).join(' -> ') || '(미입력)';
-        const firstPrinciple = nb.firstPrinciple || '(미입력)';
-        const mechInput = nb.mechInput || '(미입력)';
-        const mechProcess = nb.mechProcess || '(미입력)';
-        const mechOutput = nb.mechOutput || '(미입력)';
-        const falsifications = (nb.falsifications || []).filter(Boolean).join(' / ') || '(미입력)';
-        const shuhari = nb.shuhari || '守 (수)';
-        const optimization = nb.optimization || '(미입력)';
-
-        if (step === 1) {
-          return `당신은 '제1원리 사고 및 본질 추출 전문 코치'입니다.
-[탐구 주제]: ${title}
-[수집한 1급 자료]:
-${sources}
-[현재 작성된 불변 교집합]: ${invariants}
-
-요청:
-1. 위 자료들에서 개인의 지엽적 스타일이나 우연을 걷어내고 반드시 남는 '불변 교집합(공통 원리)' 2가지를 핵심만 짚어 깊이 있게 추출해 주세요.
-2. 현재 교집합 중 표면적 기법에 머문 것이 있다면 날카롭게 지적해 주세요.
-3. 마지막 줄에 반드시 다음 형식으로 추천 항목 1개를 적어주세요:
-[추천추가]: (한 문장 요약)`;
-        }
-        if (step === 2) {
-          return `당신은 '제1원리(First Principles) 분해 코치'입니다.
-[탐구 주제]: ${title}
-[불변 교집합]: ${invariants}
-[탐구할 표면 현상]: ${phenomenon}
-[현재 Why 분해 체인]: ${whys}
-[현재 도출된 제1원리]: ${firstPrinciple}
-
-요청:
-1. 현재 Why 체인이 표면적 이유에 멈춰 있다면, 한 단계 더 깊이 파고드는 결정적 '추가 Why 질문'을 던져주세요.
-2. 더 이상 쪼갤 수 없는 물리적·구조적 바닥 원리(제1원리) 한 문장을 다듬어 제안해 주세요.
-3. 마지막 줄에 반드시 다음 형식으로 제1원리 추천 문장을 적어주세요:
-[제1원리제안]: (한 문장 핵심 원리)`;
-        }
-        if (step === 3) {
-          return `당신은 '시스템 역설계 및 인과 메커니즘 아키텍트'입니다.
-[탐구 주제]: ${title}
-[핵심 제1원리]: ${firstPrinciple}
-[① 입력(Input)]: ${mechInput}
-[② 변환 과정(Mechanism)]: ${mechProcess}
-[③ 출력 결과(Output)]: ${mechOutput}
-
-요청:
-1. 입력에서 출력으로 넘어가는 과정에 논리적 비약이나 누락된 핵심 매개 변수가 있는지 점검해 주세요.
-2. 제1원리가 현실 결과로 구현되기 위해 반드시 통제해야 할 핵심 변수 1가지를 짚어주세요.
-3. 마지막 줄에 반드시 다음 형식으로 보완된 변환 메커니즘을 적어주세요:
-[메커니즘보완]: (한 문장 변환 과정)`;
-        }
-        return `당신은 '반증주의 검증가'이자 무술·학습 철학 '수파리(守破離) 마스터 코치'입니다.
-[탐구 주제]: ${title}
-[핵심 제1원리]: ${firstPrinciple}
-[작동 메커니즘]: ${mechInput} -> ${mechProcess} -> ${mechOutput}
-[현재 반증 조건]: ${falsifications}
-[현재 수파리 단계]: ${shuhari}
-[현재 현실 최적화 규칙]: ${optimization}
-
-요청:
-1. 이 원리가 완전히 무너지거나 역효과가 나는 극단적 예외 상황(반증 조건) 2가지를 제시해 주세요.
-2. 사용자가 선택한 현재 단계('${shuhari}')에서 절대 저지르지 말아야 할 함정과 지금 당장 실행할 훈련 기준 1가지를 조언해 주세요.
-3. 마지막 줄에 반드시 다음 형식으로 반증 조건 1개를 적어주세요:
-[반증추가]: (한 문장 예외/실패 조건)`;
-      },
-
-      copyStepPrompt(step) {
-        const prompt = this.buildStepPrompt(step);
-        const ta = document.createElement('textarea');
-        ta.value = prompt;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        this.showToast(`${step}단계 AI 코칭 프롬프트가 복사되었습니다!`);
-      },
-
-      copyAiResponse(step) {
-        const contentEl = document.getElementById(`ai-content-${step}`);
-        if (!contentEl) return;
-        const ta = document.createElement('textarea');
-        ta.value = contentEl.textContent || '';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        this.showToast('AI 조언 전체가 복사되었습니다.');
-      },
-
-      closeAiPanel(step) {
-        const panel = document.getElementById(`ai-panel-${step}`);
-        if (panel) panel.classList.add('hidden');
-      },
-
-      generateBuiltInAdvice(step) {
-        const nb = this.getCurrentNotebook();
-        if (step === 1) {
-          const subject = nb.title || '해당 분야';
-          return {
-            text: `📌 [내장 구조화 AI 코칭 — ①단계 교집합]\n• 본질 필터: '${subject}'의 상위 자료들을 비교할 때는 '누가 했는가(스타일)'를 지우고 '어떤 조건에서도 동일하게 작동하는가(불변량)'만 남겨야 합니다.\n• 점검 질문: "환경이나 도구, 체형/자본 규모가 정반대로 바뀌어도 여전히 살아남는 공통 규칙은 무엇입니까?"`,
-            applyValue: `${subject}의 성패는 지엽적 기법이 아니라 핵심 에너지·자원의 손실 없는 집중과 구조적 일관성에 있다`
-          };
-        }
-        if (step === 2) {
-          const phenom = nb.phenomenon || nb.title || '핵심 현상';
-          return {
-            text: `📌 [내장 구조화 AI 코칭 — ②단계 제1원리 분해]\n• 심화 진단: '${phenom}'에 대해 "원래 중요하다" 또는 "감각이다"라고 답했다면 아직 바닥에 닿지 않은 것입니다.\n• 추가 Why: 마지막으로 적은 이유에서 "그것이 물리적·구조적으로 작동하게 만드는 가장 작은 인과 단위는 무엇인가?"를 한 번 더 파고드세요.`,
-            applyValue: `${phenom}의 핵심은 불필요한 저항과 누수를 제거하고 핵심 변수를 순차적으로 정렬하는 데 있다.`
-          };
-        }
-        if (step === 3) {
-          return {
-            text: `📌 [내장 구조화 AI 코칭 — ③단계 인과 역설계]\n• 연결 고리 점검: 입력(Input)과 출력(Output) 사이의 변환 과정에 '시간 순서(Sequence)'와 '측정 가능한 기준'이 명확해야 재현성이 생깁니다.\n• 병목 체크: 전체 과정 중 가장 에너지가 새거나 타이밍이 어긋나기 쉬운 단 하나의 병목 구간을 명시하세요.`,
-            applyValue: `${nb.mechInput || '초기 조건 준비'} → [핵심 병목 구간 정렬 및 타이밍 동기화] → ${nb.mechOutput || '일관된 목표 결과'}`
-          };
-        }
-        const stage = nb.shuhari || '守 (수)';
-        const guide = stage.includes('守')
-          ? '현재 [守 (수)] 단계입니다. 내 편한 습관대로 변형하려는 충동을 억제하고 검증된 정석 폼을 100% 똑같이 복제하는 데 집중하세요.'
-          : stage.includes('破')
-          ? '현재 [破 (파)] 단계입니다. 제1원리는 절대 깨뜨리지 않되, 내 신체·환경 제약에 맞춰 한 번에 변수 하나씩만 실험하고 기록하세요.'
-          : '현재 [離 (리)] 단계입니다. 의식적인 공식 계산을 내려놓고 실전의 즉각적인 변화에 반응하는 자동화 감각을 점검하세요.';
-        return {
-          text: `📌 [내장 구조화 AI 코칭 — ④단계 반증 & 수파리]\n• 단계 진단: ${guide}\n• 반증 스트레스 테스트: "극단적인 피로, 시간 압박, 또는 전제 조건이 붕괴된 상황에서도 이 원리가 작동합니까?"`,
-          applyValue: `극단적 압박·피로 상태나 초기 전제 조건이 무너진 환경에서는 기존 공식이 왜곡될 수 있음`
-        };
-      },
-
-      async requestStepAdvice(step) {
-        const btn = document.getElementById(`ai-btn-${step}`);
-        const panel = document.getElementById(`ai-panel-${step}`);
-        const contentEl = document.getElementById(`ai-content-${step}`);
-        const actionEl = document.getElementById(`ai-action-${step}`);
-        const apiKey = this.getCleanApiKey();
-        const nb = this.getCurrentNotebook();
-
-        panel.classList.remove('hidden');
-        actionEl.innerHTML = '';
-
-        if (!apiKey) {
-          const builtIn = this.generateBuiltInAdvice(step);
-          contentEl.textContent = builtIn.text;
-          this.aiCache[step] = builtIn.applyValue;
-          nb.aiAdvices[step] = { text: builtIn.text, extracted: builtIn.applyValue };
-          this.saveToStorage();
-
-          actionEl.innerHTML = `
-            <button onclick="app.applyAiSuggestion(${step})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold active:scale-95 transition">+ 핵심 제안 반영</button>
-            <button onclick="app.copyAiResponse(${step})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95 transition">📋 조언 전체 복사</button>
-            <button onclick="app.switchTab('system')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-amber-300 text-[11px] font-semibold active:scale-95 transition">API 키 연결 →</button>
-          `;
-          return;
-        }
-
-        const origHtml = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = `<span class="animate-pulse">분석 중...</span>`;
-        contentEl.textContent = '1/3 gemini-3.8-flash 연결 시도 중... (제한시간 8초 · 전체 출력 모드)';
-
-        let result;
-        try {
-          const prompt = this.buildStepPrompt(step);
-          result = await this.callGeminiGenerate(prompt, 8192, (statusMsg) => {
-            contentEl.textContent = `⏳ ${statusMsg}`;
-          });
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-        }
-
-        if (!result || !result.ok) {
-          contentEl.textContent = `⚠️ Gemini API 호출 실패:\n${result?.message || '알 수 없는 오류'}\n\n• [3. 설치·유지보수] 탭에서 '⚡ API 연결 즉시 테스트'로 상태를 확인하세요.`;
-          actionEl.innerHTML = `
-            <button onclick="app.switchTab('system')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-extrabold active:scale-95 transition">API 설정/진단으로 이동 →</button>
-          `;
-          return;
-        }
-
-        const responseText = result.text;
-        const tagPatterns = {
-          1: /\[추천추가\]\s*:\s*(.+)/,
-          2: /\[제1원리제안\]\s*:\s*(.+)/,
-          3: /\[메커니즘보완\]\s*:\s*(.+)/,
-          4: /\[반증추가\]\s*:\s*(.+)/
-        };
-
-        let extracted = '';
-        const match = responseText.match(tagPatterns[step]);
-        if (match && match[1]) {
-          extracted = match[1].trim();
-        } else {
-          const lines = responseText.split('\n').map(l => l.trim()).filter(Boolean);
-          extracted = lines[lines.length - 1] || '';
-        }
-
-        this.aiCache[step] = extracted;
-        nb.aiAdvices[step] = { text: responseText, extracted };
-        this.saveToStorage();
-
-        contentEl.textContent = responseText;
-
-        actionEl.innerHTML = `
-          ${extracted ? `<button onclick="app.applyAiSuggestion(${step})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow active:scale-95 transition">+ 핵심 제안 반영</button>` : ''}
-          <button onclick="app.copyAiResponse(${step})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95 transition">📋 조언 전체 복사</button>
-        `;
-      },
-
-      applyAiSuggestion(step) {
-        const val = this.aiCache[step];
-        if (!val) return;
-        const nb = this.getCurrentNotebook();
-
-        if (step === 1) {
-          if (!Array.isArray(nb.invariants)) nb.invariants = [];
-          if (nb.invariants.length === 1 && !nb.invariants[0]) nb.invariants[0] = val;
-          else nb.invariants.push(val);
-        } else if (step === 2) {
-          nb.firstPrinciple = val;
-        } else if (step === 3) {
-          nb.mechProcess = nb.mechProcess ? `${nb.mechProcess}\n[AI 보완] ${val}` : val;
-        } else if (step === 4) {
-          if (!Array.isArray(nb.falsifications)) nb.falsifications = [];
-          if (nb.falsifications.length === 1 && !nb.falsifications[0]) nb.falsifications[0] = val;
-          else nb.falsifications.push(val);
-        }
-
-        this.saveToStorage();
-        this.renderExtractorForm();
-        this.showToast('AI 조언의 핵심 제안이 반영되었습니다!');
-      },
-
-      /* ---------------- UNIFIED SINGLE-SVG TREE DIAGRAM ENGINE (DYNAMIC HEIGHT) ---------------- */
-      getAllTreeNodes(root) {
-        const list = [];
-        function walk(node, parent) {
-          if (!node) return;
-          list.push({ node, parent });
-          (node.children || []).forEach(child => walk(child, node));
-        }
-        walk(root, null);
-        return list;
-      },
-
-      autoLayoutTree() {
-        const nb = this.getCurrentNotebook();
-        if (!nb.tree) nb.tree = buildTreeFromNotebook(nb);
-        autoAssignTreeCoordinates(nb.tree);
-        this.saveToStorage();
-        this.renderSvgDiagram();
-        this.fitDiagramToScreen(true);
-        this.showToast('트리가 전체 텍스트 높이에 맞춰 자동 정렬되었습니다.');
-      },
-
-      renderSvgDiagram() {
-        const nb = this.getCurrentNotebook();
-        if (!nb.tree) {
-          nb.tree = buildTreeFromNotebook(nb);
-          autoAssignTreeCoordinates(nb.tree);
-        }
-
-        const items = this.getAllTreeNodes(nb.tree);
-        items.forEach(({ node }) => {
-          node._metrics = computeNodeLayoutMetrics(node);
-          node._h = node._metrics.height;
-        });
-
-        const edgesLayer = document.getElementById('svg-edges-layer');
-        const nodesLayer = document.getElementById('svg-nodes-layer');
-        if (!edgesLayer || !nodesLayer) return;
-
-        const svgNS = 'http://www.w3.org/2000/svg';
-
-        edgesLayer.innerHTML = '';
-        nodesLayer.innerHTML = '';
-
-        // 1. Cubic Bezier Curved Edges
-        items.forEach(({ node, parent }) => {
-          if (!parent) return;
-          const cat = NODE_CATEGORIES[node.type] || NODE_CATEGORIES.mechanism;
-          const parentH = parent._h || SVG_MIN_NODE_H;
-
-          const startX = parent.x + SVG_NODE_W / 2;
-          const startY = parent.y + parentH;
-          const endX = node.x + SVG_NODE_W / 2;
-          const endY = node.y;
-          const midY = (startY + endY) / 2;
-
-          const path = document.createElementNS(svgNS, 'path');
-          path.setAttribute('d', `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`);
-          path.setAttribute('fill', 'none');
-          path.setAttribute('stroke', cat.stroke);
-          path.setAttribute('stroke-width', '2.5');
-          path.setAttribute('stroke-opacity', '0.78');
-          path.setAttribute('stroke-linecap', 'round');
-          edgesLayer.appendChild(path);
-
-          const dot = document.createElementNS(svgNS, 'circle');
-          dot.setAttribute('cx', endX);
-          dot.setAttribute('cy', endY);
-          dot.setAttribute('r', '3.5');
-          dot.setAttribute('fill', cat.accent);
-          edgesLayer.appendChild(dot);
-        });
-
-        // 2. Dynamic-Height Rounded Node Cards (Zero Ellipsis Cutoff)
-        items.forEach(({ node }) => {
-          const cat = NODE_CATEGORIES[node.type] || NODE_CATEGORIES.mechanism;
-          const m = node._metrics || computeNodeLayoutMetrics(node);
-          const nodeH = m.height;
-
-          const g = document.createElementNS(svgNS, 'g');
-          g.setAttribute('class', 'svg-node-group');
-          g.setAttribute('data-node-id', node.id);
-          g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
-          g.setAttribute('filter', 'url(#node-shadow)');
-
-          const rect = document.createElementNS(svgNS, 'rect');
-          rect.setAttribute('x', '0');
-          rect.setAttribute('y', '0');
-          rect.setAttribute('width', SVG_NODE_W);
-          rect.setAttribute('height', String(nodeH));
-          rect.setAttribute('rx', '16');
-          rect.setAttribute('fill', cat.fill);
-          rect.setAttribute('stroke', cat.stroke);
-          rect.setAttribute('stroke-width', node.id === nb.tree.id ? '2.5' : '1.8');
-          g.appendChild(rect);
-
-          const accentBar = document.createElementNS(svgNS, 'rect');
-          accentBar.setAttribute('x', '14');
-          accentBar.setAttribute('y', '0');
-          accentBar.setAttribute('width', SVG_NODE_W - 28);
-          accentBar.setAttribute('height', '3.5');
-          accentBar.setAttribute('rx', '2');
-          accentBar.setAttribute('fill', cat.accent);
-          g.appendChild(accentBar);
-
-          const badgeRect = document.createElementNS(svgNS, 'rect');
-          badgeRect.setAttribute('x', '12');
-          badgeRect.setAttribute('y', '11');
-          badgeRect.setAttribute('width', '76');
-          badgeRect.setAttribute('height', '18');
-          badgeRect.setAttribute('rx', '6');
-          badgeRect.setAttribute('fill', cat.badgeBg);
-          g.appendChild(badgeRect);
-
-          const badgeText = document.createElementNS(svgNS, 'text');
-          badgeText.setAttribute('x', '19');
-          badgeText.setAttribute('y', '23');
-          badgeText.setAttribute('fill', cat.badgeText);
-          badgeText.setAttribute('font-size', '10');
-          badgeText.setAttribute('font-weight', '700');
-          badgeText.textContent = cat.label;
-          g.appendChild(badgeText);
-
-          // Quick '+' Child Button
-          const quickAdd = document.createElementNS(svgNS, 'g');
-          quickAdd.setAttribute('class', 'svg-quick-add');
-          quickAdd.setAttribute('data-quick-add-id', node.id);
-          quickAdd.setAttribute('transform', `translate(${SVG_NODE_W - 24}, 20)`);
-
-          const addCircle = document.createElementNS(svgNS, 'circle');
-          addCircle.setAttribute('cx', '0');
-          addCircle.setAttribute('cy', '0');
-          addCircle.setAttribute('r', '11');
-          addCircle.setAttribute('fill', '#1e293b');
-          addCircle.setAttribute('stroke', cat.stroke);
-          addCircle.setAttribute('stroke-width', '1.2');
-          quickAdd.appendChild(addCircle);
-
-          const addPlus = document.createElementNS(svgNS, 'text');
-          addPlus.setAttribute('x', '0');
-          addPlus.setAttribute('y', '4');
-          addPlus.setAttribute('text-anchor', 'middle');
-          addPlus.setAttribute('fill', '#f8fafc');
-          addPlus.setAttribute('font-size', '14');
-          addPlus.setAttribute('font-weight', '800');
-          addPlus.textContent = '+';
-          quickAdd.appendChild(addPlus);
-
-          g.appendChild(quickAdd);
-
-          // Multi-line Title
-          m.titleLines.forEach((tLine, tIdx) => {
-            const titleEl = document.createElementNS(svgNS, 'text');
-            titleEl.setAttribute('x', '13');
-            titleEl.setAttribute('y', String(m.titleStartY + tIdx * m.titleLineH));
-            titleEl.setAttribute('fill', cat.titleText);
-            titleEl.setAttribute('font-size', '12.5');
-            titleEl.setAttribute('font-weight', '800');
-            titleEl.textContent = tLine;
-            g.appendChild(titleEl);
-          });
-
-          // Full Multi-line Description (All Lines Displayed)
-          m.descLines.forEach((dLine, dIdx) => {
-            const descEl = document.createElementNS(svgNS, 'text');
-            descEl.setAttribute('x', '13');
-            descEl.setAttribute('y', String(m.descStartY + dIdx * m.descLineH));
-            descEl.setAttribute('fill', cat.descText);
-            descEl.setAttribute('font-size', '10.5');
-            descEl.setAttribute('font-weight', '500');
-            descEl.textContent = dLine;
-            g.appendChild(descEl);
-          });
-
-          nodesLayer.appendChild(g);
-        });
-
-        this.applySvgCamera();
-      },
-
-      applySvgCamera() {
-        const camGroup = document.getElementById('svg-camera-group');
-        if (camGroup) {
-          camGroup.setAttribute('transform', `translate(${this.cam.x}, ${this.cam.y}) scale(${this.cam.scale})`);
-        }
-        const zoomEl = document.getElementById('zoom-readout');
-        if (zoomEl) {
-          zoomEl.textContent = `${Math.round(this.cam.scale * 100)}%`;
-        }
-      },
-
-      zoomBy(delta, centerX = null, centerY = null) {
-        const svg = document.getElementById('tree-svg-canvas');
-        const rect = svg ? svg.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
-        const cx = centerX !== null ? centerX : rect.width / 2;
-        const cy = centerY !== null ? centerY : rect.height / 2;
-
-        const oldScale = this.cam.scale;
-        const newScale = Math.min(2.2, Math.max(0.32, +(oldScale + delta).toFixed(3)));
-        const ratio = newScale / oldScale;
-
-        this.cam.x = cx - (cx - this.cam.x) * ratio;
-        this.cam.y = cy - (cy - this.cam.y) * ratio;
-        this.cam.scale = newScale;
-        this.applySvgCamera();
-      },
-
-      resetZoom100() {
-        const svg = document.getElementById('tree-svg-canvas');
-        const nb = this.getCurrentNotebook();
-        if (!svg || !nb.tree) return;
-
-        const rect = svg.getBoundingClientRect();
-        const vw = rect.width || window.innerWidth;
-
-        this.cam.scale = 1.0;
-        this.cam.x = vw / 2 - (nb.tree.x + SVG_NODE_W / 2);
-        this.cam.y = 76 - nb.tree.y;
-        this.applySvgCamera();
-        this.showToast('줌 배율이 100%로 초기화되었습니다.');
-      },
-
-      fitDiagramToScreen(showFeedback = false) {
-        const svg = document.getElementById('tree-svg-canvas');
-        const nb = this.getCurrentNotebook();
-        if (!svg || !nb.tree) return;
-
-        const rect = svg.getBoundingClientRect();
-        const vw = rect.width || window.innerWidth;
-        const vh = rect.height || (window.innerHeight - 130);
-
-        const items = this.getAllTreeNodes(nb.tree);
-        if (items.length === 0) return;
-
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        items.forEach(({ node }) => {
-          const h = node._h || computeNodeLayoutMetrics(node).height;
-          minX = Math.min(minX, node.x);
-          minY = Math.min(minY, node.y);
-          maxX = Math.max(maxX, node.x + SVG_NODE_W);
-          maxY = Math.max(maxY, node.y + h);
-        });
-
-        const treeW = Math.max(SVG_NODE_W, maxX - minX);
-        const treeH = Math.max(SVG_MIN_NODE_H, maxY - minY);
-
-        const padX = 24;
-        const padTop = 58;
-        const padBottom = 104;
-        const availW = Math.max(180, vw - padX * 2);
-        const availH = Math.max(180, vh - padTop - padBottom);
-
-        const scale = Math.min(1.0, Math.max(0.38, Math.min(availW / treeW, availH / treeH)));
-        this.cam.scale = scale;
-        this.cam.x = (vw - treeW * scale) / 2 - minX * scale;
-        this.cam.y = padTop - minY * scale + Math.max(0, (availH - treeH * scale) / 3);
-
-        this.applySvgCamera();
-        if (showFeedback) {
-          this.showToast('화면 중앙에 정렬되었습니다.');
-        }
-      },
-
-      /* ---------------- CONFLICT-FREE POINTER / TOUCH / PINCH HANDLERS ---------------- */
-      setupSvgInteractions() {
-        const svg = document.getElementById('tree-svg-canvas');
-        if (!svg) return;
-
-        const getPoint = (e) => {
-          if (e.touches && e.touches.length > 0) {
-            return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-          }
-          return { x: e.clientX, y: e.clientY };
-        };
-
-        const onPointerDown = (e) => {
-          if (e.touches && e.touches.length === 2) {
-            this.pointerMode = 'pinch';
-            this.dragNodeRef = null;
-            this.lastPinchDist = Math.hypot(
-              e.touches[0].clientX - e.touches[1].clientX,
-              e.touches[0].clientY - e.touches[1].clientY
-            );
-            this.lastPinchCenter = {
-              x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
-              y: (e.touches[0].clientY + e.touches[1].clientY) / 2
-            };
-            return;
-          }
-
-          if (e.button !== undefined && e.button !== 0) return;
-
-          const pt = getPoint(e);
-          this.hasMovedDuringPointer = false;
-          this.dragStartPointer = { x: pt.x, y: pt.y };
-
-          const quickAddEl = e.target.closest('[data-quick-add-id]');
-          if (quickAddEl) {
-            e.stopPropagation();
-            const targetId = quickAddEl.getAttribute('data-quick-add-id');
-            this.quickAddChildNode(targetId);
-            return;
-          }
-
-          const nodeGroup = e.target.closest('[data-node-id]');
-          if (nodeGroup) {
-            const nodeId = nodeGroup.getAttribute('data-node-id');
-            const nb = this.getCurrentNotebook();
-            const found = this.findNodeById(nb.tree, nodeId);
-            if (found) {
-              this.pointerMode = 'drag-node';
-              this.dragNodeRef = found;
-              this.dragStartOrigin = { x: found.x, y: found.y };
-              nodeGroup.classList.add('dragging');
-              return;
-            }
-          }
-
-          this.pointerMode = 'pan';
-          this.dragStartOrigin = { x: this.cam.x, y: this.cam.y };
-        };
-
-        const onPointerMove = (e) => {
-          if (!this.pointerMode) return;
-
-          if (this.pointerMode === 'pinch' && e.touches && e.touches.length === 2) {
-            e.preventDefault();
-            const dist = Math.hypot(
-              e.touches[0].clientX - e.touches[1].clientX,
-              e.touches[0].clientY - e.touches[1].clientY
-            );
-            const center = {
-              x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
-              y: (e.touches[0].clientY + e.touches[1].clientY) / 2
-            };
-
-            if (this.lastPinchDist && this.lastPinchDist > 0) {
-              const scaleFactor = dist / this.lastPinchDist;
-              const newScale = Math.min(2.2, Math.max(0.32, this.cam.scale * scaleFactor));
-              const ratio = newScale / this.cam.scale;
-
-              const rect = svg.getBoundingClientRect();
-              const cx = center.x - rect.left;
-              const cy = center.y - rect.top;
-
-              this.cam.x = cx - (cx - this.cam.x) * ratio;
-              this.cam.y = cy - (cy - this.cam.y) * ratio;
-              this.cam.scale = newScale;
-              this.applySvgCamera();
-            }
-            this.lastPinchDist = dist;
-            this.lastPinchCenter = center;
-            return;
-          }
-
-          const pt = getPoint(e);
-          const dx = pt.x - this.dragStartPointer.x;
-          const dy = pt.y - this.dragStartPointer.y;
-
-          if (Math.hypot(dx, dy) > 6) {
-            this.hasMovedDuringPointer = true;
-          }
-
-          if (this.pointerMode === 'drag-node' && this.dragNodeRef && this.hasMovedDuringPointer) {
-            if (e.cancelable) e.preventDefault();
-            this.dragNodeRef.x = this.dragStartOrigin.x + dx / this.cam.scale;
-            this.dragNodeRef.y = this.dragStartOrigin.y + dy / this.cam.scale;
-            this.renderSvgDiagram();
-          } else if (this.pointerMode === 'pan' && this.hasMovedDuringPointer) {
-            if (e.cancelable) e.preventDefault();
-            this.cam.x = this.dragStartOrigin.x + dx;
-            this.cam.y = this.dragStartOrigin.y + dy;
-            this.applySvgCamera();
-          }
-        };
-
-        const onPointerUp = () => {
-          if (this.pointerMode === 'drag-node' && this.dragNodeRef) {
-            const clickedNode = this.dragNodeRef;
-            const wasDragged = this.hasMovedDuringPointer;
-            this.pointerMode = null;
-            this.dragNodeRef = null;
-
-            if (wasDragged) {
-              this.saveToStorage();
-              this.renderSvgDiagram();
-            } else {
-              this.renderSvgDiagram();
-              this.openNodeModal(clickedNode.id);
-            }
-            return;
-          }
-
-          this.pointerMode = null;
-          this.dragNodeRef = null;
-          this.lastPinchDist = null;
-        };
-
-        svg.addEventListener('mousedown', onPointerDown);
-        window.addEventListener('mousemove', onPointerMove);
-        window.addEventListener('mouseup', onPointerUp);
-
-        svg.addEventListener('touchstart', onPointerDown, { passive: false });
-        svg.addEventListener('touchmove', onPointerMove, { passive: false });
-        svg.addEventListener('touchend', onPointerUp);
-        svg.addEventListener('touchcancel', onPointerUp);
-
-        svg.addEventListener('wheel', (e) => {
-          e.preventDefault();
-          const rect = svg.getBoundingClientRect();
-          const cx = e.clientX - rect.left;
-          const cy = e.clientY - rect.top;
-          const delta = e.deltaY < 0 ? 0.12 : -0.12;
-          this.zoomBy(delta, cx, cy);
-        }, { passive: false });
-      },
-
-      /* ---------------- NODE CRUD & MODAL ---------------- */
-      findNodeById(node, id) {
-        if (!node) return null;
-        if (node.id === id) return node;
-        for (const child of (node.children || [])) {
-          const found = this.findNodeById(child, id);
-          if (found) return found;
-        }
-        return null;
-      },
-
-      deleteNodeById(node, targetId) {
-        if (!node || !node.children) return false;
-        const idx = node.children.findIndex(c => c.id === targetId);
-        if (idx !== -1) {
-          node.children.splice(idx, 1);
-          return true;
-        }
-        return node.children.some(c => this.deleteNodeById(c, targetId));
-      },
-
-      quickAddChildNode(parentId) {
-        const nb = this.getCurrentNotebook();
-        const parent = this.findNodeById(nb.tree, parentId);
-        if (!parent) return;
-
-        if (!parent.children) parent.children = [];
-        const newChild = {
-          id: 'node-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-          type: 'branch',
-          title: '새 하위 원리 가지',
-          desc: '탭하여 세부 원리와 근거를 입력하세요.',
-          x: parent.x,
-          y: parent.y + (parent._h || SVG_MIN_NODE_H) + SVG_GAP_Y,
-          children: []
-        };
-        parent.children.push(newChild);
-        autoAssignTreeCoordinates(nb.tree);
-        this.saveToStorage();
-        this.renderSvgDiagram();
-        this.openNodeModal(newChild.id);
-        this.showToast('새 하위 노드가 추가되었습니다.');
-      },
-
-      addRootChildNode() {
-        const nb = this.getCurrentNotebook();
-        if (!nb.tree) nb.tree = buildTreeFromNotebook(nb);
-        this.quickAddChildNode(nb.tree.id);
-      },
-
-      openNodeModal(nodeId) {
-        const nb = this.getCurrentNotebook();
-        const node = this.findNodeById(nb.tree, nodeId);
-        if (!node) return;
-
-        this.editingNodeId = nodeId;
-        document.getElementById('modal-node-type').value = NODE_CATEGORIES[node.type] ? node.type : 'branch';
-        const titleEl = document.getElementById('modal-node-title');
-        const descEl = document.getElementById('modal-node-desc');
-        titleEl.value = node.title || '';
-        descEl.value = node.desc || '';
-
-        const delBtn = document.getElementById('btn-delete-node');
-        if (nodeId === nb.tree.id) {
-          delBtn.classList.add('hidden');
-        } else {
-          delBtn.classList.remove('hidden');
-        }
-
-        document.getElementById('node-modal').classList.remove('hidden');
-        requestAnimationFrame(() => {
-          this.autoResizeTextarea(titleEl);
-          this.autoResizeTextarea(descEl);
-        });
-      },
-
-      closeNodeModal() {
-        document.getElementById('node-modal').classList.add('hidden');
-        this.editingNodeId = null;
-      },
-
-      saveNodeModal() {
-        const nb = this.getCurrentNotebook();
-        const node = this.findNodeById(nb.tree, this.editingNodeId);
-        if (node) {
-          node.type = document.getElementById('modal-node-type').value;
-          node.title = document.getElementById('modal-node-title').value.trim() || '제목 없음';
-          node.desc = document.getElementById('modal-node-desc').value.trim();
-          autoAssignTreeCoordinates(nb.tree);
-          this.saveToStorage();
-          this.renderSvgDiagram();
-        }
-        this.closeNodeModal();
-        this.showToast('노드가 저장되었습니다.');
-      },
-
-      addChildToEditingNode() {
-        const parentId = this.editingNodeId;
-        if (!parentId) return;
-        this.saveNodeModal();
-        this.quickAddChildNode(parentId);
-      },
-
-      deleteEditingNode() {
-        const nb = this.getCurrentNotebook();
-        if (this.editingNodeId && this.editingNodeId !== nb.tree.id) {
-          this.deleteNodeById(nb.tree, this.editingNodeId);
-          autoAssignTreeCoordinates(nb.tree);
-          this.saveToStorage();
-          this.renderSvgDiagram();
-          this.closeNodeModal();
-          this.showToast('노드가 삭제되었습니다.');
-        }
-      },
-
-      /* ---------------- HIGH-RES PNG, JSON & HTML EXPORT ---------------- */
-      exportDiagramPNG() {
-        const nb = this.getCurrentNotebook();
-        if (!nb.tree) return;
-        const items = this.getAllTreeNodes(nb.tree);
-        if (items.length === 0) return;
-
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        items.forEach(({ node }) => {
-          const m = computeNodeLayoutMetrics(node);
-          node._metrics = m;
-          node._h = m.height;
-          minX = Math.min(minX, node.x);
-          minY = Math.min(minY, node.y);
-          maxX = Math.max(maxX, node.x + SVG_NODE_W);
-          maxY = Math.max(maxY, node.y + m.height);
-        });
-
-        const pad = 48;
-        const width = (maxX - minX) + pad * 2;
-        const height = (maxY - minY) + pad * 2;
-
-        const canvas = document.createElement('canvas');
-        const dpr = 2;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-
-        ctx.fillStyle = '#080c14';
-        ctx.fillRect(0, 0, width, height);
-
-        items.forEach(({ node, parent }) => {
-          if (!parent) return;
-          const cat = NODE_CATEGORIES[node.type] || NODE_CATEGORIES.mechanism;
-          const parentH = parent._h || SVG_MIN_NODE_H;
-          const sx = parent.x - minX + pad + SVG_NODE_W / 2;
-          const sy = parent.y - minY + pad + parentH;
-          const ex = node.x - minX + pad + SVG_NODE_W / 2;
-          const ey = node.y - minY + pad;
-          const my = (sy + ey) / 2;
-
-          ctx.strokeStyle = cat.stroke;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.bezierCurveTo(sx, my, ex, my, ex, ey);
-          ctx.stroke();
-        });
-
-        items.forEach(({ node }) => {
-          const x = node.x - minX + pad;
-          const y = node.y - minY + pad;
-          const cat = NODE_CATEGORIES[node.type] || NODE_CATEGORIES.mechanism;
-          const m = node._metrics || computeNodeLayoutMetrics(node);
-
-          ctx.fillStyle = cat.fill;
-          ctx.strokeStyle = cat.stroke;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(x, y, SVG_NODE_W, m.height, 16);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = cat.accent;
-          ctx.beginPath();
-          ctx.roundRect(x + 14, y, SVG_NODE_W - 28, 3.5, 2);
-          ctx.fill();
-
-          ctx.fillStyle = cat.badgeText;
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillText(cat.label, x + 14, y + 23);
-
-          ctx.fillStyle = cat.titleText;
-          ctx.font = 'bold 12.5px sans-serif';
-          m.titleLines.forEach((tLine, tIdx) => {
-            ctx.fillText(tLine, x + 14, y + m.titleStartY + tIdx * m.titleLineH);
-          });
-
-          ctx.fillStyle = cat.descText;
-          ctx.font = '10.5px sans-serif';
-          m.descLines.forEach((dLine, dIdx) => {
-            ctx.fillText(dLine, x + 14, y + m.descStartY + dIdx * m.descLineH);
-          });
-        });
-
-        const link = document.createElement('a');
-        link.download = `${(nb.title || 'PrincipleOS').replace(/\s+/g, '_')}_원리트리.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        this.showToast('전체 텍스트가 포함된 고해상도 PNG가 저장되었습니다.');
-      },
-
       exportAllJSON() {
-        const dataStr = JSON.stringify({
+        const payload = JSON.stringify({
           app: 'Principle OS',
-          version: '2.1',
+          version: '2.4',
           exportedAt: new Date().toISOString(),
-          notebooks: this.notebooks
+          topics: this.topics
         }, null, 2);
 
-        const blob = new Blob([dataStr], { type: 'application/json' });
+        const blob = new Blob([payload], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `PrincipleOS_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `PrincipleOS_v2.4_Backup_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        this.showToast('전체 백업 JSON 파일이 다운로드되었습니다.');
+        this.showToast('전체 데이터 JSON 백업 파일이 다운로드되었습니다.');
       },
 
       importAllJSON(event) {
@@ -2840,22 +1998,22 @@ ${sources}
         reader.onload = (e) => {
           try {
             const parsed = JSON.parse(e.target.result);
-            if (Array.isArray(parsed.notebooks) && parsed.notebooks.length > 0) {
-              this.notebooks = parsed.notebooks;
-              this.currentId = this.notebooks[0].id;
+            if (Array.isArray(parsed.topics) && parsed.topics.length > 0) {
+              this.topics = parsed.topics;
+              this.currentId = this.topics[0].id;
               this.saveToStorage();
-              this.renderNotebookPills();
-              this.renderExtractorForm();
+              this.renderTopicPills();
+              this.renderForm();
               if (this.activeTab === 'diagram') {
-                this.renderSvgDiagram();
+                this.renderTreeCanvas();
                 this.fitDiagramToScreen(false);
               }
-              this.showToast(`${this.notebooks.length}개의 노트가 복원되었습니다.`);
+              this.showToast(`${this.topics.length}개의 탐구 주제가 복원되었습니다.`);
             } else {
-              this.showToast('유효하지 않은 백업 파일입니다.');
+              this.showToast('유효하지 않은 백업 파일 형식입니다.');
             }
-          } catch (err) {
-            this.showToast('파일 읽기 오류가 발생했습니다.');
+          } catch (_) {
+            this.showToast('JSON 파일을 읽는 중 오류가 발생했습니다.');
           }
         };
         reader.readAsText(file);
@@ -2863,22 +2021,30 @@ ${sources}
 
       downloadSelfHTML() {
         const cloneDoc = document.documentElement.cloneNode(true);
-        const dynamicManifest = cloneDoc.querySelector('link[rel="manifest"]');
-        if (dynamicManifest && dynamicManifest.href.startsWith('blob:')) {
-          dynamicManifest.remove();
-        }
-        const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        // Strip runtime-injected manifest links or transient toast/modal visibility states for a clean deployable index.html
+        cloneDoc.querySelectorAll('link[rel="manifest"]').forEach(el => el.remove());
+        const htmlStr = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+        const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = 'index.html';
         a.click();
         URL.revokeObjectURL(url);
-        this.showToast('index.html (v2.1) 소스코드 파일이 다운로드되었습니다.');
+        this.showToast('index.html (v2.4) 소스코드가 다운로드되었습니다.');
       },
 
-      /* ---------------- TOAST & ESCAPE HELPERS ---------------- */
+      /* ---------------- HELPERS ---------------- */
+      copyToClipboard(text, toastMessage) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        this.showToast(toastMessage);
+      },
+
       showToast(msg) {
         const toast = document.getElementById('toast');
         const msgEl = document.getElementById('toast-msg');
