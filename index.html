@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Principle OS" />
-  <title>Principle OS v1.6 — 원리 추출 & 트리 다이어그램 노트</title>
+  <title>Principle OS v2.1 — 원리 추출 & 트리 다이어그램 노트</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -63,6 +63,24 @@
       border-radius: 9999px;
     }
 
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Auto-expanding textareas: zero internal scrollbar, zero cutoff */
+    textarea.auto-expand {
+      resize: none;
+      overflow: hidden;
+      min-height: 2.65rem;
+      line-height: 1.55;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
     /* Unified SVG Diagram Blueprint Background */
     .svg-blueprint-bg {
       background-color: #080c14;
@@ -78,7 +96,7 @@
     }
 
     .pt-safe {
-      padding-top: max(env(safe-area-inset-top), 0.65rem);
+      padding-top: max(env(safe-area-inset-top), 0.6rem);
     }
     .pb-safe {
       padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
@@ -93,7 +111,7 @@
     }
     .svg-node-group.dragging {
       cursor: grabbing;
-      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.78));
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.8));
     }
     .svg-quick-add {
       cursor: pointer;
@@ -105,34 +123,43 @@
 </head>
 <body class="flex flex-col h-full w-full">
 
-  <!-- ==================== TOP APP HEADER ==================== -->
-  <header class="pt-safe px-3.5 pb-2.5 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 flex items-center justify-between gap-2 z-30 shrink-0">
-    <div class="flex items-center gap-2.5 min-w-0 flex-1">
-      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-        <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
-          <circle cx="12" cy="5" r="3"/>
-          <path d="M12 8v4m0 0-5 5m5-5 5 5"/>
-          <circle cx="7" cy="19" r="2.5"/>
-          <circle cx="17" cy="19" r="2.5"/>
-        </svg>
+  <!-- ==================== TOP APP HEADER & HORIZONTAL NOTEBOOK SWITCHER ==================== -->
+  <header class="pt-safe bg-slate-900/95 backdrop-blur-md border-b border-slate-800 z-30 shrink-0">
+    <!-- Top Row: Brand, Version Badge & Quick Actions -->
+    <div class="px-3.5 pb-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <circle cx="12" cy="5" r="3"/>
+            <path d="M12 8v4m0 0-5 5m5-5 5 5"/>
+            <circle cx="7" cy="19" r="2.5"/>
+            <circle cx="17" cy="19" r="2.5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-sm font-extrabold tracking-tight text-white">Principle OS</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-extrabold">v2.1</span>
+            <span id="save-badge" class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold">로컬 저장됨</span>
+          </div>
+        </div>
       </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-1.5">
-          <span class="text-[11px] font-extrabold tracking-wider text-amber-400 uppercase">Principle OS v1.6</span>
-          <span id="save-badge" class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-400 font-medium">자동 저장</span>
-        </div>
-        <!-- Notebook Switcher Bar -->
-        <div class="flex items-center gap-1.5 mt-0.5">
-          <select id="notebook-select" onchange="app.selectNotebook(this.value)" class="bg-slate-850 border border-slate-700/80 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-100 focus:outline-none focus:border-indigo-500 truncate max-w-[165px] sm:max-w-[250px] cursor-pointer"></select>
-          <button onclick="app.openNewNotebookModal()" title="새 원리 노트 추가" class="px-2 py-0.5 rounded-lg bg-indigo-600/25 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold hover:bg-indigo-600/40 active:scale-95 transition shrink-0">+ 새 노트</button>
-        </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="app.openFullDocModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
+          <span>📑 전체 한눈에</span>
+        </button>
+        <button onclick="app.syncWorkflowToTree()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-md shadow-indigo-600/30 active:scale-95 transition">
+          <span>🌳 트리 생성</span>
+        </button>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button onclick="app.syncWorkflowToTree()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-md shadow-indigo-600/30 active:scale-95 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4m0 0-5 5m5-5 5 5"/><circle cx="7" cy="18.5" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/></svg>
-        <span>트리 생성</span>
+    <!-- Second Row: Horizontal Scrollable Notebook Switcher -->
+    <div class="px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div id="notebook-pills" class="flex items-center gap-1.5 shrink-0"></div>
+      <button onclick="app.openNewNotebookModal()" class="px-2.5 py-1 rounded-full bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-[11px] font-bold hover:bg-indigo-600/35 active:scale-95 transition shrink-0">
+        + 새 노트
       </button>
     </div>
   </header>
@@ -140,44 +167,48 @@
   <!-- ==================== MAIN VIEWPORT ==================== -->
   <main class="flex-1 relative overflow-hidden w-full">
 
-    <!-- TAB 1: 4-STEP PRINCIPLE EXTRACTION WORKFLOW -->
+    <!-- TAB 1: 4-STEP PRINCIPLE EXTRACTION WORKFLOW (AUTO-EXPANDING & ZERO TRUNCATION) -->
     <section id="tab-extractor" class="scroll-area h-full w-full px-4 py-4 pb-28 space-y-4">
 
-      <!-- Topic Header & Quick Generate Banner -->
-      <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-900 border border-indigo-500/35 space-y-3 shadow-xl">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider">탐구 주제 & 원리 엔진</span>
+      <!-- Topic Title, Full Document Overview CTA & Shu-Ha-Ri Header Card -->
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/45 to-slate-900 border border-indigo-500/35 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider">탐구 주제 & 수파리(守破離) 파이프라인</span>
           <div class="flex items-center gap-1.5">
-            <span id="shuhari-badge-top" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold">현재 단계: 수(守)</span>
+            <span id="shuhari-badge-top" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold">현재 단계: 守 (수)</span>
             <button onclick="app.deleteCurrentNotebook()" title="현재 노트 삭제" class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-semibold active:scale-95">삭제</button>
           </div>
         </div>
-        <input id="field-title" type="text" oninput="app.updateNotebookTitle(this.value)" placeholder="탐구할 분야나 기술 이름을 입력하세요" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 select-text" />
-        <button onclick="app.syncWorkflowToTree()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-600/30 active:scale-[0.99] transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4m0 0-5 5m5-5 5 5"/><circle cx="7" cy="18.5" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/></svg>
-          <span>트리 다이어그램 생성 및 보기 →</span>
-        </button>
+
+        <textarea id="field-title" rows="1" oninput="app.updateNotebookTitle(this.value); app.autoResizeTextarea(this);" placeholder="탐구할 분야나 원리 주제를 입력하세요" class="auto-expand w-full rounded-xl bg-slate-950/90 border border-slate-700/80 px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 select-text"></textarea>
+
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <span class="text-[11px] text-slate-400">모든 입력창이 내용 길이에 맞춰 자동 확장됩니다.</span>
+          <button onclick="app.openFullDocModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 hover:bg-amber-500/30 text-amber-200 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+            <span>📑 내 기록 전체 한눈에 보기</span>
+          </button>
+        </div>
       </div>
 
-      <!-- STEP 1: 우수 자료 & 불변 교집합 -->
+      <!-- STEP 1: ① 우수 자료 & 불변 교집합 -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
-            <h3 class="text-sm font-bold text-slate-100 truncate">우수 자료 & 불변 교집합</h3>
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-extrabold flex items-center justify-center shrink-0">①</span>
+            <h3 class="text-sm font-bold text-slate-100">우수 자료 & 불변 교집합</h3>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(1)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 프롬프트 복사</button>
+            <button onclick="app.copyStepPrompt(1)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
             <button id="ai-btn-1" onclick="app.requestStepAdvice(1)" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
               <span>✨ AI 조언</span>
             </button>
           </div>
         </div>
-        <p class="text-xs text-slate-400">상위 1% 자료·대가 3~5개를 비교하고, 개인 스타일을 걷어낸 공통분모(불변 원리)를 적으세요.</p>
+        <p class="text-xs text-slate-400 leading-relaxed">상위 1% 자료·대가 3~5개를 비교하고, 개인 스타일을 걷어낸 공통분모(불변 원리)를 적으세요.</p>
 
         <div class="space-y-1.5">
           <label class="block text-[11px] font-semibold text-slate-300">수집한 우수 자료 / 검증 사례</label>
-          <textarea id="field-sources" rows="3" oninput="app.updateField('sources', this.value)" placeholder="예) 1. 소크라테스 산파술·반박술&#10;2. 칼 포퍼 반증주의 인식론" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
+          <textarea id="field-sources" rows="2" oninput="app.updateField('sources', this.value); app.autoResizeTextarea(this);" placeholder="예) 1. 소크라테스 산파술·논박술&#10;2. 칼 포퍼 반증주의 인식론" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 select-text"></textarea>
         </div>
 
         <div class="space-y-2">
@@ -188,36 +219,39 @@
           <div id="list-invariants" class="space-y-2"></div>
         </div>
 
-        <!-- Step 1 AI Coach Output -->
-        <div id="ai-panel-1" class="hidden rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-emerald-300">✨ AI 교집합 코치 조언</span>
-            <button onclick="app.closeAiPanel(1)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+        <!-- Step 1 AI Coach Output (Unbounded Full Height + Full-Screen Reader) -->
+        <div id="ai-panel-1" class="hidden rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-bold text-emerald-300">✨ AI 교집합 코치 조언 (전체 내용)</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="app.openFullAdviceModal(1)" class="px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-[10px] font-bold active:scale-95">📖 전체 화면 읽기</button>
+              <button onclick="app.closeAiPanel(1)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+            </div>
           </div>
-          <div id="ai-content-1" class="text-xs text-slate-200 leading-relaxed whitespace-pre-line select-text"></div>
+          <div id="ai-content-1" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
           <div id="ai-action-1" class="pt-1 flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <!-- STEP 2: 제1원리 분해 (5 Whys) -->
+      <!-- STEP 2: ② 제1원리 분해 (5 Whys) -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
-            <h3 class="text-sm font-bold text-slate-100 truncate">제1원리 분해 (5 Whys)</h3>
+            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-extrabold flex items-center justify-center shrink-0">②</span>
+            <h3 class="text-sm font-bold text-slate-100">제1원리 분해 (5 Whys)</h3>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(2)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 프롬프트 복사</button>
+            <button onclick="app.copyStepPrompt(2)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
             <button id="ai-btn-2" onclick="app.requestStepAdvice(2)" class="px-2.5 py-1 rounded-lg bg-amber-600/25 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
               <span>✨ AI 조언</span>
             </button>
           </div>
         </div>
-        <p class="text-xs text-slate-400">표면 현상에서 시작해 '왜?'를 거듭하여 더 이상 쪼갤 수 없는 물리적·구조적 바닥 원리를 도출합니다.</p>
+        <p class="text-xs text-slate-400 leading-relaxed">표면 현상에서 시작해 '왜?'를 거듭하여 더 이상 쪼갤 수 없는 물리적·구조적 바닥 원리를 도출합니다.</p>
 
         <div class="space-y-1.5">
           <label class="block text-[11px] font-semibold text-slate-300">탐구할 표면 현상 / 핵심 질문</label>
-          <input id="field-phenomenon" type="text" oninput="app.updateField('phenomenon', this.value)" placeholder="예) 왜 어떤 슈터는 릴리즈가 빠르고 비거리가 길까?" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text" />
+          <textarea id="field-phenomenon" rows="1" oninput="app.updateField('phenomenon', this.value); app.autoResizeTextarea(this);" placeholder="예) 왜 확신에 찬 전문가들도 치명적인 오판에 빠질까?" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text"></textarea>
         </div>
 
         <div class="space-y-2">
@@ -230,71 +264,77 @@
 
         <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-1.5">
           <label class="block text-[11px] font-bold text-amber-400">★ 최종 제1원리 (근본 뼈대 한 문장)</label>
-          <input id="field-firstPrinciple" type="text" oninput="app.updateField('firstPrinciple', this.value)" placeholder="예) 지면 반발력이 관절의 순차적 운동 사슬을 통해 손끝까지 누수 없이 전달되어야 한다." class="w-full rounded-lg bg-slate-950/90 border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-100 placeholder-slate-600 focus:outline-none select-text" />
+          <textarea id="field-firstPrinciple" rows="2" oninput="app.updateField('firstPrinciple', this.value); app.autoResizeTextarea(this);" placeholder="더 이상 쪼갤 수 없는 핵심 원리 문장을 입력하세요." class="auto-expand w-full rounded-lg bg-slate-950/90 border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-100 placeholder-slate-600 focus:outline-none select-text"></textarea>
         </div>
 
         <!-- Step 2 AI Coach Output -->
-        <div id="ai-panel-2" class="hidden rounded-xl bg-amber-950/40 border border-amber-500/40 p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-amber-300">✨ AI 제1원리 분해 코치 조언</span>
-            <button onclick="app.closeAiPanel(2)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+        <div id="ai-panel-2" class="hidden rounded-xl bg-amber-950/40 border border-amber-500/40 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-bold text-amber-300">✨ AI 제1원리 분해 코치 조언 (전체 내용)</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="app.openFullAdviceModal(2)" class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[10px] font-bold active:scale-95">📖 전체 화면 읽기</button>
+              <button onclick="app.closeAiPanel(2)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+            </div>
           </div>
-          <div id="ai-content-2" class="text-xs text-slate-200 leading-relaxed whitespace-pre-line select-text"></div>
+          <div id="ai-content-2" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
           <div id="ai-action-2" class="pt-1 flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <!-- STEP 3: 역설계 & 작동 메커니즘 -->
+      <!-- STEP 3: ③ 역설계 & 인과 메커니즘 -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-            <h3 class="text-sm font-bold text-slate-100 truncate">역설계 & 작동 메커니즘</h3>
+            <span class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 text-xs font-extrabold flex items-center justify-center shrink-0">③</span>
+            <h3 class="text-sm font-bold text-slate-100">역설계 & 인과 메커니즘</h3>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(3)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 프롬프트 복사</button>
+            <button onclick="app.copyStepPrompt(3)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
             <button id="ai-btn-3" onclick="app.requestStepAdvice(3)" class="px-2.5 py-1 rounded-lg bg-blue-600/25 border border-blue-500/40 text-blue-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
               <span>✨ AI 조언</span>
             </button>
           </div>
         </div>
-        <p class="text-xs text-slate-400">제1원리에서 출발해 어떤 입력과 매개 과정을 거쳐 목표 출력이 만들어지는지 인과 구조를 조립합니다.</p>
+        <p class="text-xs text-slate-400 leading-relaxed">제1원리에서 출발해 어떤 입력과 매개 과정을 거쳐 목표 출력이 만들어지는지 인과 구조를 조립합니다.</p>
 
         <div class="space-y-2.5">
           <div>
             <label class="block text-[11px] font-semibold text-blue-300 mb-1">① 입력 조건 (Input)</label>
-            <input id="field-mechInput" type="text" oninput="app.updateField('mechInput', this.value)" placeholder="예) 하체 힙 힌지 로딩 및 지면 수직 압력" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text" />
+            <textarea id="field-mechInput" rows="1" oninput="app.updateField('mechInput', this.value); app.autoResizeTextarea(this);" placeholder="예) 반증 가능한 명확한 잠정적 가설 수립" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-blue-300 mb-1">② 변환 매개 과정 (Mechanism)</label>
-            <textarea id="field-mechProcess" rows="2" oninput="app.updateField('mechProcess', this.value)" placeholder="예) 발목→무릎→고관절→코어→어깨→팔꿈치→손목 순으로 시차 없이 에너지 전이" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
+            <textarea id="field-mechProcess" rows="2" oninput="app.updateField('mechProcess', this.value); app.autoResizeTextarea(this);" placeholder="예) 반박 질문 → 반례 충돌 테스트 → 오류 폐기 및 가설 수정" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-blue-300 mb-1">③ 목표 출력 결과 (Output)</label>
-            <input id="field-mechOutput" type="text" oninput="app.updateField('mechOutput', this.value)" placeholder="예) 48~52도 입사각과 일관된 백스핀 포물선" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text" />
+            <textarea id="field-mechOutput" rows="1" oninput="app.updateField('mechOutput', this.value); app.autoResizeTextarea(this);" placeholder="예) 더 높은 설명력과 생존력을 갖춘 정제된 원리 도출" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/60 select-text"></textarea>
           </div>
         </div>
 
         <!-- Step 3 AI Coach Output -->
-        <div id="ai-panel-3" class="hidden rounded-xl bg-blue-950/40 border border-blue-500/40 p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-blue-300">✨ AI 인과 역설계 코치 조언</span>
-            <button onclick="app.closeAiPanel(3)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+        <div id="ai-panel-3" class="hidden rounded-xl bg-blue-950/40 border border-blue-500/40 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-bold text-blue-300">✨ AI 인과 역설계 코치 조언 (전체 내용)</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="app.openFullAdviceModal(3)" class="px-2 py-1 rounded-lg bg-blue-500/20 border border-blue-500/40 text-blue-200 text-[10px] font-bold active:scale-95">📖 전체 화면 읽기</button>
+              <button onclick="app.closeAiPanel(3)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+            </div>
           </div>
-          <div id="ai-content-3" class="text-xs text-slate-200 leading-relaxed whitespace-pre-line select-text"></div>
+          <div id="ai-content-3" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
           <div id="ai-action-3" class="pt-1 flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-      <!-- STEP 4: 반증 & 수파리(守破離) 최적화 -->
+      <!-- STEP 4: ④ 반증 & 수파리(守破離) 최적화 -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
-            <h3 class="text-sm font-bold text-slate-100 truncate">반증 & 수파리(守破離) 최적화</h3>
+            <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 text-xs font-extrabold flex items-center justify-center shrink-0">④</span>
+            <h3 class="text-sm font-bold text-slate-100">반증 & 수파리(守破離) 최적화</h3>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="app.copyStepPrompt(4)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 프롬프트 복사</button>
+            <button onclick="app.copyStepPrompt(4)" title="프롬프트 복사" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold active:scale-95 transition">📋 복사</button>
             <button id="ai-btn-4" onclick="app.requestStepAdvice(4)" class="px-2.5 py-1 rounded-lg bg-purple-600/25 border border-purple-500/40 text-purple-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
               <span>✨ AI 조언</span>
             </button>
@@ -303,7 +343,7 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold text-rose-400">반증 & 실패 조건 (언제 원리가 깨지는가?)</label>
+            <label class="text-[11px] font-semibold text-rose-400">반증 & 한계 조건 (언제 원리가 깨지는가?)</label>
             <button onclick="app.addListItem('falsifications')" class="text-[11px] text-rose-400 font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 active:scale-95">+ 반증 추가</button>
           </div>
           <div id="list-falsifications" class="space-y-2"></div>
@@ -312,70 +352,65 @@
         <div class="pt-1 space-y-2">
           <label class="block text-[11px] font-semibold text-purple-300">현재 나의 수파리(守破離) 숙달 단계</label>
           <div class="grid grid-cols-3 gap-2" id="shuhari-selector">
-            <button type="button" onclick="app.setShuhari('수(守)')" data-stage="수(守)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
-              <div class="text-xs font-extrabold">수 (守)</div>
-              <div class="text-[10px] opacity-80 mt-0.5">정석 모방·복제</div>
+            <button type="button" onclick="app.setShuhari('守 (수)')" data-stage="守 (수)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
+              <div class="text-xs font-extrabold">守 (수)</div>
+              <div class="text-[10px] opacity-80 mt-0.5">표준 원리 복제</div>
             </button>
-            <button type="button" onclick="app.setShuhari('파(破)')" data-stage="파(破)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
-              <div class="text-xs font-extrabold">파 (破)</div>
-              <div class="text-[10px] opacity-80 mt-0.5">현실 맞춤 조율</div>
+            <button type="button" onclick="app.setShuhari('破 (파)')" data-stage="破 (파)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
+              <div class="text-xs font-extrabold">破 (파)</div>
+              <div class="text-[10px] opacity-80 mt-0.5">현실 맞춤 변형</div>
             </button>
-            <button type="button" onclick="app.setShuhari('리(離)')" data-stage="리(離)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
-              <div class="text-xs font-extrabold">리 (離)</div>
-              <div class="text-[10px] opacity-80 mt-0.5">무의식 자동화</div>
+            <button type="button" onclick="app.setShuhari('離 (리)')" data-stage="離 (리)" class="shuhari-btn py-2.5 px-2 rounded-xl border text-center transition">
+              <div class="text-xs font-extrabold">離 (리)</div>
+              <div class="text-[10px] opacity-80 mt-0.5">직관적 체화</div>
             </button>
           </div>
         </div>
 
         <div class="space-y-1.5">
           <label class="block text-[11px] font-semibold text-purple-300">내 신체·환경·현실에 맞춘 최적화 규칙</label>
-          <textarea id="field-optimization" rows="2" oninput="app.updateField('optimization', this.value)" placeholder="예) 오른발을 반 보 앞서는 오픈 스탠스로 어깨 정렬 확보 / 피로 시 하체 깊이 10% 축소" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-purple-500/60 select-text"></textarea>
+          <textarea id="field-optimization" rows="2" oninput="app.updateField('optimization', this.value); app.autoResizeTextarea(this);" placeholder="내 현재 현실과 제약 조건에 맞춰 조율한 실전 규칙을 기록하세요." class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-purple-500/60 select-text"></textarea>
         </div>
 
         <!-- Step 4 AI Coach Output -->
-        <div id="ai-panel-4" class="hidden rounded-xl bg-purple-950/40 border border-purple-500/40 p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-purple-300">✨ AI 반증 & 수파리 코치 조언</span>
-            <button onclick="app.closeAiPanel(4)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+        <div id="ai-panel-4" class="hidden rounded-xl bg-purple-950/40 border border-purple-500/40 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-bold text-purple-300">✨ AI 반증 & 수파리 코치 조언 (전체 내용)</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="app.openFullAdviceModal(4)" class="px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-200 text-[10px] font-bold active:scale-95">📖 전체 화면 읽기</button>
+              <button onclick="app.closeAiPanel(4)" class="text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5">닫기</button>
+            </div>
           </div>
-          <div id="ai-content-4" class="text-xs text-slate-200 leading-relaxed whitespace-pre-line select-text"></div>
+          <div id="ai-content-4" class="text-xs text-slate-100 leading-relaxed whitespace-pre-wrap break-words select-text"></div>
           <div id="ai-action-4" class="pt-1 flex flex-wrap gap-2"></div>
         </div>
       </div>
 
-    </section>
-
-    <!-- TAB 2: UNIFIED SVG INTERACTIVE TREE DIAGRAM ENGINE -->
-    <section id="tab-diagram" class="hidden h-full w-full relative overflow-hidden">
-
-      <!-- Top Floating Controls -->
-      <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-        <div class="flex items-center gap-1 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 p-1 rounded-xl shadow-xl pointer-events-auto">
-          <button onclick="app.autoLayoutTree()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/></svg>
-            <span>자동 정렬</span>
-          </button>
-          <button onclick="app.fitDiagramToScreen(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
-            중앙 정렬
-          </button>
-        </div>
-
-        <div class="flex items-center gap-1 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 p-1 rounded-xl shadow-xl pointer-events-auto">
-          <button onclick="app.addRootChildNode()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold active:scale-95 transition">
-            + 루트 추가
-          </button>
-          <button onclick="app.exportDiagramPNG()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
-            PNG
-          </button>
-        </div>
+      <!-- Bottom Prominent CTAs -->
+      <div class="pt-1 space-y-2.5">
+        <button onclick="app.openFullDocModal()" class="w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-750 border border-slate-700 text-amber-300 text-xs font-extrabold active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>📑 내 기록 & 코치 조언 전체 한눈에 보기</span>
+        </button>
+        <button onclick="app.syncWorkflowToTree()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-extrabold shadow-xl shadow-indigo-600/30 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>🌳 트리 다이어그램 생성 및 보기 →</span>
+        </button>
       </div>
 
-      <!-- Category Legend Bar -->
-      <div class="absolute top-14 left-3 right-3 z-10 flex flex-wrap gap-1.5 pointer-events-none">
-        <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">★ 제1원리</span>
-        <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">불변 교집합</span>
-        <span class="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-300 text-[10px] font-bold">인과/역설계</span>
-        <span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-bold">반증/수파리</span>
+    </section>
+
+    <!-- TAB 2: UNIFIED SINGLE-SVG INTERACTIVE TREE DIAGRAM CANVAS -->
+    <section id="tab-diagram" class="hidden h-full w-full relative overflow-hidden">
+
+      <!-- Category Legend Pill Strip -->
+      <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+        <div class="flex flex-wrap gap-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">제1원리</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">교집합</span>
+          <span class="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-300 text-[10px] font-bold">메커니즘</span>
+          <span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-bold">반증·적용</span>
+          <span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">하위가지</span>
+        </div>
+        <span id="zoom-readout" class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-slate-300 text-[10px] font-bold">100%</span>
       </div>
 
       <!-- Unified Responsive SVG Viewport -->
@@ -391,92 +426,91 @@
         </g>
       </svg>
 
-      <!-- Bottom-Right Floating Zoom & Reset Controls -->
-      <div class="absolute bottom-20 right-3 z-20 flex flex-col gap-1.5 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 p-1.5 rounded-2xl shadow-2xl">
-        <button onclick="app.zoomBy(0.18)" aria-label="확대" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-lg flex items-center justify-center active:scale-95 transition">+</button>
-        <button onclick="app.fitDiagramToScreen(true)" aria-label="화면 맞춤" class="w-10 h-10 rounded-xl bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-[10px] font-extrabold flex items-center justify-center active:scale-95 transition">맞춤</button>
-        <button onclick="app.zoomBy(-0.18)" aria-label="축소" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-lg flex items-center justify-center active:scale-95 transition">−</button>
-      </div>
-
-      <!-- Bottom-Left Gesture Guide Pill -->
-      <div class="absolute bottom-20 left-3 z-10 pointer-events-none">
-        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/85 border border-slate-800 text-[10px] text-slate-300 leading-tight shadow-lg">
-          노드 탭: 편집 · 드래그: 이동 · <span class="text-indigo-400 font-bold">+</span>: 하위추가
+      <!-- Floating Bottom Canvas Toolbar -->
+      <div class="absolute bottom-4 left-3 right-3 z-20 flex flex-col items-center gap-2 pointer-events-none">
+        <div class="px-2.5 py-1 rounded-full bg-slate-950/85 border border-slate-800 text-[10px] text-slate-300 shadow">
+          노드 탭: 전체 내용 편집 · 드래그: 이동 · 배경 드래그/핀치: 이동·확대
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/90 p-1.5 rounded-2xl shadow-2xl pointer-events-auto max-w-full">
+          <button onclick="app.addRootChildNode()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold active:scale-95 transition">
+            + 루트 추가
+          </button>
+          <button onclick="app.autoLayoutTree()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold active:scale-95 transition">
+            자동 정렬
+          </button>
+          <button onclick="app.fitDiagramToScreen(true)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
+            중앙 정렬
+          </button>
+          <button onclick="app.resetZoom100()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold active:scale-95 transition">
+            줌 초기화 (100%)
+          </button>
+          <button onclick="app.exportDiagramPNG()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold active:scale-95 transition">
+            PNG 저장
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: PWA INSTALLATION, API CONFIG & MAINTENANCE -->
+    <!-- TAB 3: INSTALLATION, MAINTENANCE & BULLETPROOF GEMINI API ENGINE -->
     <section id="tab-system" class="hidden scroll-area h-full w-full px-4 py-4 pb-28 space-y-4">
 
-      <!-- App Version & Offline Status -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">System & Maintenance</span>
-            <h2 class="text-base font-extrabold text-white mt-0.5">Principle OS v1.6</h2>
-          </div>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">AQ.Ab8 & AIza 키 호환</span>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          모든 원리 노트, 트리 좌표, API 키는 기기 내부(<code class="text-slate-200">localStorage</code>)에만 저장됩니다. 오프라인 상태에서도 즉시 열리고 편집됩니다.
-        </p>
-      </div>
-
-      <!-- Gemini API Key Settings & Live Diagnostics -->
+      <!-- Gemini API Key Setup & 8s Strict Timeout Diagnostics -->
       <div class="rounded-2xl bg-gradient-to-br from-amber-950/40 via-slate-900 to-slate-900 border border-amber-500/35 p-4 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-base">✨</span>
-            <h3 class="text-sm font-bold text-amber-300">Gemini API 키 설정 & 연결 테스트</h3>
+            <h3 class="text-sm font-extrabold text-amber-300">Gemini API 키 설정 & 연결 진단 (v2.1)</h3>
           </div>
           <span id="api-key-status" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold">미설정</span>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">
-          Google AI Studio에서 발급한 신규 키(<code class="text-amber-300">AQ.Ab8...</code>)와 기존 키(<code class="text-amber-300">AIza...</code>)를 모두 지원합니다. 앞뒤 공백은 저장 시 자동 제거됩니다.
+          복사 시 한글이나 공백이 섞여도 순수 영문·숫자 키(<code class="text-amber-300">AQ.Ab8...</code> 또는 <code class="text-amber-300">AIza...</code>)만 자동 추출합니다. 모델당 <strong>8초 강제 타임아웃</strong>과 <strong>8,192 토큰 전체 출력</strong>이 적용됩니다.
         </p>
+
         <div class="flex gap-2">
           <input id="gemini-api-key-input" type="password" placeholder="AQ.Ab8... 또는 AIza... 키 붙여넣기" class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 select-text" />
           <button onclick="app.saveApiKey()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold active:scale-95 transition shrink-0">저장</button>
           <button onclick="app.clearApiKey()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold active:scale-95 transition shrink-0">삭제</button>
         </div>
 
-        <!-- Immediate API Connection Test Button & Result Box -->
-        <button id="btn-test-api" onclick="app.testApiConnection()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600/25 border border-indigo-500/45 hover:bg-indigo-600/35 text-indigo-200 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+        <div id="api-key-meta" class="hidden text-[11px] text-emerald-300 bg-emerald-950/40 border border-emerald-500/30 rounded-xl px-3 py-2"></div>
+
+        <!-- Live Diagnostic Test Button & Step-by-Step Progress Output -->
+        <button id="btn-test-api" onclick="app.testApiConnection()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600/30 border border-indigo-500/50 hover:bg-indigo-600/40 text-indigo-100 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
           <span>⚡ API 연결 즉시 테스트</span>
         </button>
 
-        <div id="api-test-result" class="hidden rounded-xl bg-slate-950/90 border border-slate-700 p-3 text-xs leading-relaxed whitespace-pre-line select-text"></div>
+        <div id="api-test-result" class="hidden rounded-xl bg-slate-950/95 border border-slate-700 p-3 text-xs leading-relaxed whitespace-pre-wrap select-text"></div>
       </div>
 
-      <!-- Backup, Restore & Self-Maintenance Actions -->
+      <!-- Data Persistence, JSON Backup & Self-Contained HTML Download -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-        <h3 class="text-sm font-bold text-slate-100">데이터 백업 · 복원 · 코드 내보내기</h3>
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-100">데이터 영구 저장 · 백업 · 소스코드 추출</h3>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold">localStorage 자동동기화</span>
+        </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="app.exportAllJSON()" class="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            <span>전체 백업 (JSON)</span>
+            <span>📤 전체 백업 (JSON)</span>
           </button>
 
           <label class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95 transition">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-            <span>백업 복원 (불러오기)</span>
+            <span>📥 백업 복원 (JSON)</span>
             <input type="file" accept=".json" onchange="app.importAllJSON(event)" class="hidden" />
           </label>
         </div>
 
         <button onclick="app.downloadSelfHTML()" class="w-full p-3 rounded-xl bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-2 active:scale-95 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-          <span>앱 소스코드(.html) 다운로드 (index.html)</span>
+          <span>📥 앱 소스코드(.html) 다운로드 (index.html)</span>
         </button>
 
         <div class="pt-2 border-t border-slate-800 space-y-2">
-          <div class="text-[11px] font-semibold text-slate-400">실전 원리 샘플 노트 추가</div>
+          <div class="text-[11px] font-semibold text-slate-400">실전 원리 샘플 노트 불러오기</div>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="app.loadPresetTemplate('philosophy')" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition active:scale-95">
-              <div class="text-xs font-bold text-amber-400">🏛️ 소크라테스 & 칼 포퍼</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">무지의 지 & 반증주의</div>
+              <div class="text-xs font-bold text-amber-400">🏛️ 비판적 합리주의</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">소크라테스 & 칼 포퍼</div>
             </button>
             <button onclick="app.loadPresetTemplate('basketball')" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left transition active:scale-95">
               <div class="text-xs font-bold text-emerald-400">🏀 농구 원모션 슛</div>
@@ -486,20 +520,22 @@
         </div>
       </div>
 
-      <!-- Android PWA Installation & GitHub Pages Update Guide -->
+      <!-- PWA Manifest & Android / iOS Home Screen Install Guide -->
       <div class="rounded-2xl bg-gradient-to-br from-indigo-950/60 to-slate-900 border border-indigo-500/30 p-4 space-y-3">
-        <div class="flex items-center gap-2">
-          <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          <h3 class="text-sm font-bold text-white">안드로이드 설치 & GitHub Pages 업데이트 절차</h3>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-white">📱 스마트폰 앱 설치 & 유지보수 가이드</h3>
+          <button id="btn-pwa-install" onclick="app.promptPWAInstall()" class="hidden px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow active:scale-95 transition">
+            📲 지금 설치
+          </button>
         </div>
         <div class="space-y-2 text-xs text-slate-300">
           <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1">
-            <div class="font-bold text-amber-400">1. 코드 업데이트 (GitHub Pages 덮어쓰기)</div>
-            <p class="text-slate-400 leading-relaxed">위 <strong>[앱 소스코드(.html) 다운로드]</strong>로 저장한 <code class="text-slate-200">index.html</code> 파일을 본인 GitHub 저장소의 <strong>Add file → Upload files</strong>로 업로드하고 <strong>Commit changes</strong>를 누르면 기존 주소에 즉시 반영됩니다.</p>
+            <div class="font-bold text-amber-400">1단계: GitHub Pages / Netlify에 최신 index.html 반영</div>
+            <p class="text-slate-400 leading-relaxed">위 <strong>[📥 앱 소스코드(.html) 다운로드 (index.html)]</strong> 버튼으로 저장한 파일을 GitHub 저장소(<code class="text-slate-200">Add file → Upload files</code>)에 덮어쓰고 <strong>Commit changes</strong>를 누릅니다.</p>
           </div>
           <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1">
-            <div class="font-bold text-emerald-400">2. 안드로이드 Chrome 앱 설치</div>
-            <p class="text-slate-400 leading-relaxed">배포된 <code class="text-slate-200">https://아이디.github.io/저장소명/</code> 주소로 Chrome에서 접속 후 우측 상단 <code class="text-slate-200">⋮</code> → <strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong>를 선택하세요.</p>
+            <div class="font-bold text-emerald-400">2단계: Android / iOS 홈 화면에 독립 앱 설치</div>
+            <p class="text-slate-400 leading-relaxed"><strong>Android Chrome:</strong> HTTPS 주소 접속 → 우측 상단 <code class="text-slate-200">⋮</code> → <strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong><br><strong>iPhone Safari:</strong> 하단 공유 버튼(<code class="text-slate-200">□↑</code>) → <strong>[홈 화면에 추가]</strong><br>※ 기존에 작성한 노트와 API 키는 기기 내부에 유지됩니다.</p>
           </div>
         </div>
       </div>
@@ -525,9 +561,42 @@
     </button>
   </nav>
 
-  <!-- ==================== BOTTOM-SHEET MODAL: NODE EDITOR ==================== -->
+  <!-- ==================== FULL-SCREEN MODAL 1: FULL DOCUMENT OVERVIEW (내 기록 전체 한눈에 보기) ==================== -->
+  <div id="full-doc-modal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+    <header class="pt-safe px-4 pb-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <div class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">전체 원리 노트 통합 열람 뷰</div>
+        <h2 id="full-doc-title" class="text-sm font-extrabold text-white truncate">주제 제목</h2>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="app.copyFullDocText()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold active:scale-95 transition">📋 문서 전체 복사</button>
+        <button onclick="app.closeFullDocModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition">닫기</button>
+      </div>
+    </header>
+    <div id="full-doc-body" class="scroll-area flex-1 p-4 pb-16 space-y-4 select-text"></div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN MODAL 2: FULL AI ADVICE READER (코치 조언 전체 화면 읽기) ==================== -->
+  <div id="full-advice-modal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+    <header class="pt-safe px-4 pb-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <div class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider">AI 코치 조언 전체 읽기</div>
+        <h2 id="full-advice-title" class="text-sm font-extrabold text-white truncate">단계별 AI 코치 조언</h2>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="full-advice-apply-btn" onclick="app.applyFromFullAdviceModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold active:scale-95 transition">+ 핵심 제안 반영</button>
+        <button onclick="app.copyFullAdviceModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition">📋 복사</button>
+        <button onclick="app.closeFullAdviceModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold active:scale-95 transition">닫기</button>
+      </div>
+    </header>
+    <div class="scroll-area flex-1 p-5 pb-20">
+      <div id="full-advice-body" class="text-sm text-slate-100 leading-7 whitespace-pre-wrap break-words select-text"></div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM-SHEET MODAL 3: NODE EDITOR ==================== -->
   <div id="node-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-md bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl pb-safe">
+    <div class="w-full max-w-md bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl pb-safe max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
@@ -542,22 +611,22 @@
         <div>
           <label class="block text-[11px] font-semibold text-slate-400 mb-1">카테고리 (역할 및 색상)</label>
           <select id="modal-node-type" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs font-bold text-slate-100 focus:outline-none focus:border-indigo-500">
-            <option value="principle">★ 제1원리 / 근본 뼈대 (Gold)</option>
-            <option value="invariant">불변 교집합 (Emerald)</option>
-            <option value="mechanism">인과 / 역설계 (Blue)</option>
-            <option value="shuhari">반증 / 수파리 최적화 (Purple)</option>
-            <option value="note">실행 / 메모 (Slate)</option>
+            <option value="principle">제1원리 (근본 원리 / Gold)</option>
+            <option value="invariant">교집합 (불변 공통분모 / Emerald)</option>
+            <option value="mechanism">메커니즘 (역설계 인과 / Blue)</option>
+            <option value="shuhari">반증·적용 (수파리 최적화 / Purple)</option>
+            <option value="branch">하위가지 (세부 파생 / Rose)</option>
           </select>
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold text-slate-400 mb-1">노드 핵심 제목</label>
-          <input id="modal-node-title" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-indigo-500 select-text" />
+          <textarea id="modal-node-title" rows="1" oninput="app.autoResizeTextarea(this)" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-indigo-500 select-text"></textarea>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">세부 원리 및 설명</label>
-          <textarea id="modal-node-desc" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 select-text"></textarea>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1">세부 원리 및 설명 (전체 텍스트)</label>
+          <textarea id="modal-node-desc" rows="3" oninput="app.autoResizeTextarea(this)" class="auto-expand w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 select-text"></textarea>
         </div>
       </div>
 
@@ -571,7 +640,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: NEW NOTEBOOK ==================== -->
+  <!-- ==================== MODAL 4: NEW NOTEBOOK ==================== -->
   <div id="new-notebook-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-4 shadow-2xl">
       <h3 class="text-base font-extrabold text-white">새 원리 탐구 노트 만들기</h3>
@@ -587,22 +656,30 @@
   </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
     <div id="toast-msg" class="px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-white shadow-2xl whitespace-nowrap"></div>
   </div>
 
-  <!-- ==================== UNIFIED JAVASCRIPT ENGINE (v1.6) ==================== -->
+  <!-- ==================== UNIFIED JAVASCRIPT ENGINE (v2.1) ==================== -->
   <script>
     /**
-     * 1. PWA Dynamic Manifest & Service Worker Setup
+     * 1. PWA Manifest & Service Worker Setup
      */
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-pwa-install');
+      if (btn) btn.classList.remove('hidden');
+    });
+
     (function initPWA() {
       try {
         const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><circle cx="256" cy="128" r="44" fill="#fbbf24"/><path d="M256 172v84m0 0-112 112m112-112 112 112" stroke="#818cf8" stroke-width="32" stroke-linecap="round"/><circle cx="144" cy="384" r="38" fill="#34d399"/><circle cx="368" cy="384" r="38" fill="#c084fc"/></svg>`;
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
 
         const manifest = {
-          name: 'Principle OS v1.6 - 원리 추출 & 트리 노트',
+          name: 'Principle OS v2.1 - 원리 추출 & 트리 노트',
           short_name: 'Principle OS',
           description: '제1원리 추출 및 수파리(守破離) 통합 SVG 트리 다이어그램 노트 앱',
           start_url: '.',
@@ -623,7 +700,7 @@
 
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
           const swCode = `
-            const CACHE_NAME = 'principle-os-v1-6';
+            const CACHE_NAME = 'principle-os-v2-1';
             self.addEventListener('install', (e) => {
               self.skipWaiting();
               e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
@@ -646,24 +723,63 @@
           navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
         }
       } catch (err) {
-        console.warn('PWA setup skipped:', err);
+        console.warn('PWA init skipped:', err);
       }
     })();
 
     /**
-     * 2. Constants & Category Palette for Unified SVG Renderer
+     * 2. Bulletproof API Key Sanitizer & Detector
+     */
+    function sanitizeApiKey(raw) {
+      if (!raw) return '';
+      const str = String(raw);
+      const tokenMatch = str.match(/(?:AQ\.[A-Za-z0-9._-]{20,}|AIza[A-Za-z0-9._-]{20,})/);
+      if (tokenMatch && tokenMatch[0]) {
+        return tokenMatch[0].replace(/[^\x21-\x7E]/g, '');
+      }
+      return str.replace(/[^\x21-\x7E]/g, '').trim();
+    }
+
+    function describeApiKey(key) {
+      if (!key) return { label: '미설정', typeText: '미설정', isAQ: false, isAIza: false };
+      if (key.startsWith('AQ.')) {
+        return {
+          label: `신규 Google AI Studio 키 (AQ.*) · ${key.length}자`,
+          typeText: '신규 Google AI Studio 키 (AQ.*)',
+          isAQ: true,
+          isAIza: false
+        };
+      }
+      if (key.startsWith('AIza')) {
+        return {
+          label: `표준 키 (AIza.*) · ${key.length}자`,
+          typeText: '표준 키 (AIza.*)',
+          isAQ: false,
+          isAIza: true
+        };
+      }
+      return {
+        label: `사용자 지정 ASCII 키 · ${key.length}자`,
+        typeText: '사용자 지정 키',
+        isAQ: false,
+        isAIza: false
+      };
+    }
+
+    /**
+     * 3. Constants & Dynamic SVG Node Dimensions (Zero Truncation)
      */
     const STORAGE_KEY = 'principle_os_notebooks_v1_5';
     const API_KEY_STORAGE = 'principle_os_gemini_api_key_v1';
 
-    const SVG_NODE_W = 236;
-    const SVG_NODE_H = 112;
+    const SVG_NODE_W = 248;
+    const SVG_MIN_NODE_H = 108;
     const SVG_GAP_X = 36;
-    const SVG_GAP_Y = 74;
+    const SVG_GAP_Y = 72;
 
     const NODE_CATEGORIES = {
       principle: {
-        label: '★ 제1원리 / 근본뼈대',
+        label: '제1원리',
         fill: '#1c1917',
         stroke: '#f59e0b',
         accent: '#fbbf24',
@@ -673,7 +789,7 @@
         descText: '#d6d3d1'
       },
       invariant: {
-        label: '불변 교집합',
+        label: '교집합',
         fill: '#06201a',
         stroke: '#10b981',
         accent: '#34d399',
@@ -683,7 +799,7 @@
         descText: '#cbd5e1'
       },
       mechanism: {
-        label: '인과 / 역설계',
+        label: '메커니즘',
         fill: '#0c192e',
         stroke: '#3b82f6',
         accent: '#60a5fa',
@@ -693,7 +809,7 @@
         descText: '#cbd5e1'
       },
       shuhari: {
-        label: '반증 / 수파리 최적화',
+        label: '반증·적용',
         fill: '#1e1035',
         stroke: '#a855f7',
         accent: '#c084fc',
@@ -702,20 +818,77 @@
         titleText: '#faf5ff',
         descText: '#cbd5e1'
       },
-      note: {
-        label: '실행 / 메모',
-        fill: '#111827',
-        stroke: '#64748b',
-        accent: '#94a3b8',
-        badgeBg: 'rgba(100, 116, 139, 0.25)',
-        badgeText: '#cbd5e1',
-        titleText: '#f8fafc',
-        descText: '#94a3b8'
+      branch: {
+        label: '하위가지',
+        fill: '#230d16',
+        stroke: '#f43f5e',
+        accent: '#fb7185',
+        badgeBg: 'rgba(244, 63, 94, 0.22)',
+        badgeText: '#fda4af',
+        titleText: '#fff1f2',
+        descText: '#cbd5e1'
       }
     };
 
     /**
-     * 3. Preset Sample Templates
+     * 4. Full Multi-Line Word Wrapping & Dynamic Node Height Calculator (No Ellipsis Cutoff)
+     */
+    function wrapTextLinesFull(str, maxCharsPerLine) {
+      const clean = String(str || '').replace(/\r/g, '').trim();
+      if (!clean) return [];
+      const paragraphs = clean.split('\n');
+      const allLines = [];
+
+      paragraphs.forEach(para => {
+        const trimmed = para.trim();
+        if (!trimmed) return;
+        let current = '';
+        for (let i = 0; i < trimmed.length; i++) {
+          current += trimmed[i];
+          if (current.length >= maxCharsPerLine) {
+            const lastSpace = current.lastIndexOf(' ');
+            if (lastSpace > maxCharsPerLine * 0.5 && i < trimmed.length - 1) {
+              allLines.push(current.slice(0, lastSpace));
+              current = current.slice(lastSpace + 1);
+            } else {
+              allLines.push(current);
+              current = '';
+            }
+          }
+        }
+        if (current) allLines.push(current);
+      });
+
+      return allLines;
+    }
+
+    function computeNodeLayoutMetrics(node) {
+      const titleLines = wrapTextLinesFull(node.title || '제목 없음', 18);
+      const safeTitleLines = titleLines.length > 0 ? titleLines : ['제목 없음'];
+      const descLines = wrapTextLinesFull(node.desc || '탭하여 원리 편집', 23);
+
+      const titleStartY = 47;
+      const titleLineH = 16;
+      const descStartY = titleStartY + safeTitleLines.length * titleLineH + 4;
+      const descLineH = 14.5;
+      const computedH = Math.max(
+        SVG_MIN_NODE_H,
+        descStartY + Math.max(1, descLines.length) * descLineH + 14
+      );
+
+      return {
+        titleLines: safeTitleLines,
+        descLines,
+        titleStartY,
+        titleLineH,
+        descStartY,
+        descLineH,
+        height: computedH
+      };
+    }
+
+    /**
+     * 5. Rich Preloaded Sample Notebooks
      */
     function createSampleNotebook(type = 'philosophy') {
       const uid = 'nb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
@@ -736,13 +909,14 @@
           firstPrinciple: '지면 반발력이 관절의 순차적 운동 사슬(Kinetic Chain)을 통해 손끝까지 누수 없이 전달되어야 한다.',
           mechInput: '발볼 앞쪽 접지 및 힙 힌지(고관절 접힘) 로딩',
           mechProcess: '지면 밀기 → 고관절 신전과 동시에 셋 포인트 통과 → 팔꿈치 펴짐과 손목 스냅 릴리즈',
-          mechOutput: '48~52도 최적 입사각과 일관된 백스핀 포물선',
+          mechOutput: '48~52도 입사각과 일관된 백스핀 포물선',
           falsifications: [
             '셋 포인트에서 공을 0.2초 이상 멈추면 하체 에너지가 소멸됨',
             '수비 압박으로 상체가 뒤로 젖혀지면 에너지 벡터가 분산됨'
           ],
-          shuhari: '파(破)',
+          shuhari: '破 (파)',
           optimization: '오른쪽 어깨 정렬을 위해 오른발을 반 보 앞서는 오픈 스탠스 적용 + 캐치 전 미리 힙 로딩 준비',
+          aiAdvices: {},
           tree: null
         };
         nb.tree = buildTreeFromNotebook(nb);
@@ -752,8 +926,8 @@
 
       const nb = {
         id: uid,
-        title: '소크라테스 & 칼 포퍼 인식론 원리',
-        sources: '1. 소크라테스의 문답법(산파술과 논박술)\n2. 칼 포퍼 <추측과 논박> 반증주의',
+        title: '소크라테스 & 칼 포퍼의 비판적 합리주의',
+        sources: '1. 소크라테스의 문답법(산파술과 논박술)\n2. 칼 포퍼 <추측과 논박> 반증주의 인식론\n3. 데이비드 도이치 <무한의 시작> 오류 정정 원리',
         invariants: [
           '절대 진리의 증명이 아닌 모순과 오류의 제거를 통해서만 앎이 전진한다',
           '모든 결론은 권위가 아니라 치열한 반박 테스트를 대기하는 잠정적 가설이다'
@@ -771,8 +945,9 @@
           '어떠한 반례로도 반박할 수 없도록 모호하게 만든 순환 논리(사이비 과학)',
           '질문과 비판을 권위로 차단하는 폐쇄적 환경'
         ],
-        shuhari: '수(守)',
+        shuhari: '守 (수)',
         optimization: '새로운 아이디어나 투자·학습 원칙을 세울 때마다 반드시 깨지는 조건 2가지를 먼저 기록한다',
+        aiAdvices: {},
         tree: null
       };
       nb.tree = buildTreeFromNotebook(nb);
@@ -781,14 +956,14 @@
     }
 
     /**
-     * 4. Build Hierarchical Tree Data from 4-Step Workflow
+     * 6. Build Hierarchical Tree Data from 4-Step Workflow
      */
     function buildTreeFromNotebook(nb) {
       const root = {
         id: 'node-root',
         type: 'principle',
         title: nb.title || '핵심 원리 탐구',
-        desc: nb.firstPrinciple || '원리 추출기 2단계에서 제1원리를 정의하세요.',
+        desc: nb.firstPrinciple || '원리 추출기 ②단계에서 제1원리를 정의하세요.',
         x: 0,
         y: 0,
         children: []
@@ -799,7 +974,7 @@
         root.children.push({
           id: 'node-inv-group',
           type: 'invariant',
-          title: '1. 불변 교집합 (공통분모)',
+          title: '① 불변 교집합 (공통분모)',
           desc: `검증된 ${invList.length}개의 핵심 불변 원리`,
           x: 0,
           y: 0,
@@ -822,7 +997,7 @@
           mechChildren.push({
             id: 'node-mech-in',
             type: 'mechanism',
-            title: '① 입력 (Input)',
+            title: '입력 조건 (Input)',
             desc: nb.mechInput.trim(),
             x: 0,
             y: 0,
@@ -833,7 +1008,7 @@
           mechChildren.push({
             id: 'node-mech-proc',
             type: 'mechanism',
-            title: '② 변환 메커니즘',
+            title: '변환 메커니즘',
             desc: nb.mechProcess.trim(),
             x: 0,
             y: 0,
@@ -844,7 +1019,7 @@
           mechChildren.push({
             id: 'node-mech-out',
             type: 'mechanism',
-            title: '③ 목표 출력 (Output)',
+            title: '목표 출력 (Output)',
             desc: nb.mechOutput.trim(),
             x: 0,
             y: 0,
@@ -854,7 +1029,7 @@
         root.children.push({
           id: 'node-mech-group',
           type: 'mechanism',
-          title: '2. 역설계 인과 구조',
+          title: '③ 역설계 인과 구조',
           desc: '입력 → 변환 → 출력 작동 메커니즘',
           x: 0,
           y: 0,
@@ -869,7 +1044,7 @@
         falList.forEach((f, idx) => {
           shuhariChildren.push({
             id: `node-fal-${idx}`,
-            type: 'shuhari',
+            type: 'branch',
             title: `반증 한계 #${idx + 1}`,
             desc: f.trim(),
             x: 0,
@@ -881,7 +1056,7 @@
           shuhariChildren.push({
             id: 'node-opt-rule',
             type: 'shuhari',
-            title: `현실 최적화 [${nb.shuhari || '수(守)'}]`,
+            title: `현실 최적화 [${nb.shuhari || '守 (수)'}]`,
             desc: nb.optimization.trim(),
             x: 0,
             y: 0,
@@ -891,7 +1066,7 @@
         root.children.push({
           id: 'node-shuhari-group',
           type: 'shuhari',
-          title: `3. 반증 & 수파리 (${nb.shuhari || '수(守)'})`,
+          title: `④ 반증 & 수파리 (${nb.shuhari || '守 (수)'})`,
           desc: '원리의 한계 조건 및 개인 맞춤 조율',
           x: 0,
           y: 0,
@@ -903,12 +1078,18 @@
     }
 
     /**
-     * 5. Recursive Subtree Width Auto-Layout Algorithm
+     * 7. Dynamic-Height Recursive Tree Auto-Layout Algorithm
      */
     function autoAssignTreeCoordinates(root) {
       if (!root) return;
 
-      function measureSubtreeWidth(node) {
+      const depthMaxHeight = {};
+
+      function measureSubtree(node, depth) {
+        const metrics = computeNodeLayoutMetrics(node);
+        node._h = metrics.height;
+        depthMaxHeight[depth] = Math.max(depthMaxHeight[depth] || SVG_MIN_NODE_H, node._h);
+
         const kids = node.children || [];
         if (kids.length === 0) {
           node._subW = SVG_NODE_W;
@@ -916,16 +1097,24 @@
         }
         let total = 0;
         kids.forEach((child, i) => {
-          total += measureSubtreeWidth(child);
+          total += measureSubtree(child, depth + 1);
           if (i < kids.length - 1) total += SVG_GAP_X;
         });
         node._subW = Math.max(SVG_NODE_W, total);
         return node._subW;
       }
 
+      measureSubtree(root, 0);
+
+      const depthY = { 0: 0 };
+      const maxDepth = Math.max(...Object.keys(depthMaxHeight).map(Number));
+      for (let d = 1; d <= maxDepth; d++) {
+        depthY[d] = depthY[d - 1] + (depthMaxHeight[d - 1] || SVG_MIN_NODE_H) + SVG_GAP_Y;
+      }
+
       function assignPositions(node, leftX, depth) {
         const kids = node.children || [];
-        node.y = depth * (SVG_NODE_H + SVG_GAP_Y);
+        node.y = depthY[depth] || 0;
 
         if (kids.length === 0) {
           node.x = leftX + (node._subW - SVG_NODE_W) / 2;
@@ -944,46 +1133,11 @@
         node.x = childrenCenter - SVG_NODE_W / 2;
       }
 
-      measureSubtreeWidth(root);
       assignPositions(root, 0, 0);
     }
 
     /**
-     * 6. Text Wrapping Helper for Pure SVG <text> Rendering
-     */
-    function wrapTextLines(str, maxCharsPerLine, maxLines) {
-      const clean = String(str || '').replace(/\s+/g, ' ').trim();
-      if (!clean) return [];
-      const lines = [];
-      let current = '';
-
-      for (let i = 0; i < clean.length; i++) {
-        current += clean[i];
-        if (current.length >= maxCharsPerLine) {
-          const lastSpace = current.lastIndexOf(' ');
-          if (lastSpace > maxCharsPerLine * 0.55 && i < clean.length - 1) {
-            lines.push(current.slice(0, lastSpace));
-            current = current.slice(lastSpace + 1);
-          } else {
-            lines.push(current);
-            current = '';
-          }
-          if (lines.length === maxLines) {
-            if (i < clean.length - 1) {
-              lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
-            }
-            return lines;
-          }
-        }
-      }
-      if (current && lines.length < maxLines) {
-        lines.push(current);
-      }
-      return lines;
-    }
-
-    /**
-     * 7. Main Application Controller (v1.6)
+     * 8. Main Application Controller (v2.1)
      */
     const app = {
       notebooks: [],
@@ -991,8 +1145,9 @@
       activeTab: 'extractor',
       editingNodeId: null,
       aiCache: {},
+      fullAdviceStep: null,
 
-      cam: { x: 40, y: 110, scale: 0.85 },
+      cam: { x: 40, y: 80, scale: 0.9 },
       pointerMode: null,
       dragNodeRef: null,
       dragStartPointer: { x: 0, y: 0 },
@@ -1002,6 +1157,14 @@
       lastPinchCenter: null,
 
       init() {
+        const existingRaw = localStorage.getItem(API_KEY_STORAGE);
+        if (existingRaw) {
+          const cleaned = sanitizeApiKey(existingRaw);
+          if (cleaned !== existingRaw) {
+            localStorage.setItem(API_KEY_STORAGE, cleaned);
+          }
+        }
+
         this.loadFromStorage();
         if (this.notebooks.length === 0) {
           const sample1 = createSampleNotebook('philosophy');
@@ -1014,62 +1177,117 @@
           this.currentId = this.notebooks[0].id;
         }
 
-        this.renderNotebookSelector();
+        this.renderNotebookPills();
         this.renderExtractorForm();
         this.loadApiKeyUI();
         this.setupSvgInteractions();
 
         window.addEventListener('resize', () => {
+          this.resizeAllTextareas();
           if (this.activeTab === 'diagram') {
             this.renderSvgDiagram();
           }
         });
       },
 
-      /* ---------------- GEMINI API DUAL-FORMAT ENGINE (AQ.Ab8 & AIza) ---------------- */
-      getCleanApiKey() {
-        const raw = localStorage.getItem(API_KEY_STORAGE) || '';
-        return raw.replace(/[\s\r\n\t]+/g, '').trim();
+      autoResizeTextarea(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(40, el.scrollHeight) + 'px';
       },
 
-      async callGeminiGenerate(promptText, maxTokens = 800) {
+      resizeAllTextareas() {
+        requestAnimationFrame(() => {
+          document.querySelectorAll('textarea.auto-expand').forEach(ta => {
+            this.autoResizeTextarea(ta);
+          });
+        });
+      },
+
+      promptPWAInstall() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.finally(() => {
+            deferredInstallPrompt = null;
+          });
+        } else {
+          this.showToast('Chrome 우측 상단 ⋮ 메뉴에서 [앱 설치]를 눌러주세요.');
+        }
+      },
+
+      /* ---------------- BULLETPROOF GEMINI API ENGINE (8s TIMEOUT & 8192 TOKENS) ---------------- */
+      getCleanApiKey() {
+        const raw = localStorage.getItem(API_KEY_STORAGE) || '';
+        const cleaned = sanitizeApiKey(raw);
+        if (cleaned && cleaned !== raw) {
+          localStorage.setItem(API_KEY_STORAGE, cleaned);
+        }
+        return cleaned;
+      },
+
+      async callGeminiGenerate(promptText, maxTokens = 8192, onStatus = null) {
         const apiKey = this.getCleanApiKey();
         if (!apiKey) {
           return { ok: false, errorType: 'NO_KEY', message: '저장된 API 키가 없습니다.' };
         }
 
-        const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        const safeAsciiKey = apiKey.replace(/[^\x21-\x7E]/g, '');
+        if (!safeAsciiKey) {
+          return { ok: false, errorType: 'INVALID_KEY', message: '유효한 영문·숫자 API 키가 없습니다.' };
+        }
+
+        const keyInfo = describeApiKey(safeAsciiKey);
+        const modelsToTry = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-pro'];
         const payload = {
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: {
-            temperature: 0.65,
+            temperature: 0.7,
             maxOutputTokens: maxTokens
           }
         };
 
         let lastErrorDetail = '';
+        const overallStart = performance.now();
 
         for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
           const modelName = modelsToTry[mIdx];
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const stepLabel = `${mIdx + 1}/${modelsToTry.length}`;
+
+          if (onStatus) {
+            onStatus(`${stepLabel} ${modelName} 연결 시도 중... (제한시간 8초)`);
+          }
+
+          const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+          const url = keyInfo.isAQ
+            ? baseUrl
+            : `${baseUrl}?key=${encodeURIComponent(safeAsciiKey)}`;
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
+          const attemptStart = performance.now();
 
           try {
             const response = await fetch(url, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                'x-goog-api-key': apiKey
+                'x-goog-api-key': safeAsciiKey
               },
-              body: JSON.stringify(payload)
+              body: JSON.stringify(payload),
+              signal: controller.signal
             });
+
+            clearTimeout(timeoutId);
 
             if (response.ok) {
               const data = await response.json();
-              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const parts = data?.candidates?.[0]?.content?.parts || [];
+              const text = parts.map(p => p.text || '').join('');
               if (text) {
-                return { ok: true, model: modelName, text };
+                const elapsedSec = ((performance.now() - overallStart) / 1000).toFixed(2);
+                return { ok: true, model: modelName, elapsedSec, text };
               }
-              lastErrorDetail = `[HTTP 200 / ${modelName}] 응답 본문이 비어 있습니다.`;
+              lastErrorDetail = `[HTTP 200 / ${modelName}] 응답 텍스트가 비어 있습니다.`;
               continue;
             }
 
@@ -1080,27 +1298,45 @@
               errJson = JSON.parse(rawErrText);
             } catch (_) {}
 
-            const apiMsg = errJson?.error?.message || rawErrText.slice(0, 220) || '상세 오류 메시지 없음';
+            const apiMsg = errJson?.error?.message || rawErrText.slice(0, 260) || '상세 오류 메시지 없음';
             const apiStatus = errJson?.error?.status || '';
             lastErrorDetail = `[HTTP ${response.status} ${apiStatus} / 모델: ${modelName}]\n사유: ${apiMsg}`;
 
-            if (response.status === 404 && mIdx < modelsToTry.length - 1) {
+            if ((response.status === 503 || response.status === 429 || response.status === 404) && mIdx < modelsToTry.length - 1) {
+              if (onStatus) {
+                onStatus(`${modelName} 응답 불가(HTTP ${response.status}) → 다음 모델(${modelsToTry[mIdx + 1]})로 전환 중...`);
+              }
               continue;
             }
+
             return {
               ok: false,
               errorType: `HTTP_${response.status}`,
               status: response.status,
               message: lastErrorDetail
             };
-          } catch (netErr) {
-            lastErrorDetail = `[네트워크/CORS 예외 / 모델: ${modelName}]\n사유: ${netErr?.message || String(netErr)}\n※ 스마트폰의 광고 차단 DNS(Private DNS), VPN, 또는 오프라인 상태를 확인해 주세요.`;
+          } catch (err) {
+            clearTimeout(timeoutId);
+            const waitedSec = ((performance.now() - attemptStart) / 1000).toFixed(1);
+
+            if (err && err.name === 'AbortError') {
+              lastErrorDetail = `[요청 시간 초과 (8.0초) / 모델: ${modelName}]\n사유: ${modelName} 서버가 ${waitedSec}초 동안 응답하지 않아 중단되었습니다.`;
+              if (mIdx < modelsToTry.length - 1) {
+                if (onStatus) {
+                  onStatus(`${modelName} 8초 시간 초과 → 예비 모델(${modelsToTry[mIdx + 1]})로 즉시 전환 중...`);
+                }
+                continue;
+              }
+            } else {
+              lastErrorDetail = `[네트워크/CORS 예외 / 모델: ${modelName}]\n사유: ${err?.message || String(err)}\n※ 스마트폰의 광고 차단 DNS(Private DNS), VPN, 또는 오프라인 상태를 확인해 주세요.`;
+              if (mIdx < modelsToTry.length - 1) continue;
+            }
           }
         }
 
         return {
           ok: false,
-          errorType: 'NETWORK_OR_FALLBACK_FAILED',
+          errorType: 'FALLBACK_EXHAUSTED',
           message: lastErrorDetail
         };
       },
@@ -1112,35 +1348,43 @@
 
         resultBox.classList.remove('hidden');
         if (!apiKey) {
-          resultBox.className = 'rounded-xl bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200 leading-relaxed whitespace-pre-line select-text';
+          resultBox.className = 'rounded-xl bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200 leading-relaxed whitespace-pre-wrap select-text';
           resultBox.textContent = '⚠️ 먼저 위 입력란에 API 키를 붙여넣고 [저장] 버튼을 눌러주세요.';
           return;
         }
 
-        const keyPrefix = apiKey.slice(0, 6) + '...';
-        const keyFormat = apiKey.startsWith('AQ.') ? '신규 Google AI Studio 키(AQ.*)' : apiKey.startsWith('AIza') ? '표준 Gemini 키(AIza*)' : '사용자 지정 키';
+        const keyInfo = describeApiKey(apiKey);
+        const keyPrefix = apiKey.slice(0, 8) + '...';
 
         btn.disabled = true;
-        btn.innerHTML = `<span class="animate-pulse">연결 테스트 중...</span>`;
-        resultBox.className = 'rounded-xl bg-slate-950/90 border border-indigo-500/40 p-3 text-xs text-indigo-200 leading-relaxed whitespace-pre-line select-text';
-        resultBox.textContent = `키 형식 감지: ${keyFormat} (${keyPrefix}, 길이 ${apiKey.length}자)\nGoogle Gemini 서버와 통신을 확인하고 있습니다...`;
+        btn.innerHTML = `<span class="animate-pulse">진단 실행 중 (최대 8초/모델)...</span>`;
+        resultBox.className = 'rounded-xl bg-slate-950/95 border border-indigo-500/40 p-3 text-xs text-indigo-200 leading-relaxed whitespace-pre-wrap select-text';
+        resultBox.textContent = `감지된 키: ${keyInfo.typeText} (${keyPrefix}, 길이 ${apiKey.length}자)\n1/3 gemini-3.8-flash 연결 시도 중...`;
 
-        const res = await this.callGeminiGenerate('한 줄로 "Principle OS API 연결 성공!"이라고만 답해주세요.', 40);
+        try {
+          const res = await this.callGeminiGenerate(
+            '한 줄로 "Principle OS v2.1 API 연결 성공!"이라고만 답해주세요.',
+            64,
+            (statusMsg) => {
+              resultBox.textContent = `감지된 키: ${keyInfo.typeText} (${keyPrefix}, 길이 ${apiKey.length}자)\n진행 상태: ${statusMsg}`;
+            }
+          );
 
-        btn.disabled = false;
-        btn.innerHTML = `<span>⚡ API 연결 즉시 테스트</span>`;
-
-        if (res.ok) {
-          resultBox.className = 'rounded-xl bg-emerald-950/50 border border-emerald-500/40 p-3 text-xs text-emerald-200 leading-relaxed whitespace-pre-line select-text';
-          resultBox.textContent = `✅ 연결 성공! (사용 모델: ${res.model})\n• 감지된 키: ${keyFormat} (${keyPrefix})\n• AI 응답: ${res.text.trim()}`;
-          this.showToast('Gemini API가 정상적으로 연결되었습니다!');
-        } else {
-          resultBox.className = 'rounded-xl bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200 leading-relaxed whitespace-pre-line select-text';
-          resultBox.textContent = `❌ 연결 실패 (${keyFormat}, 길이 ${apiKey.length}자)\n${res.message}`;
+          if (res.ok) {
+            resultBox.className = 'rounded-xl bg-emerald-950/50 border border-emerald-500/40 p-3 text-xs text-emerald-200 leading-relaxed whitespace-pre-wrap select-text';
+            resultBox.textContent = `✅ 연결 성공! (활성 모델: ${res.model} · 응답 시간: ${res.elapsedSec}초)\n• 키 유형: ${keyInfo.typeText} (${keyPrefix}, ${apiKey.length}자)\n• AI 응답: ${res.text.trim()}`;
+            this.showToast('Gemini API가 정상 연결되었습니다!');
+          } else {
+            resultBox.className = 'rounded-xl bg-rose-950/50 border border-rose-500/40 p-3 text-xs text-rose-200 leading-relaxed whitespace-pre-wrap select-text';
+            resultBox.textContent = `❌ 연결 실패 (${keyInfo.typeText}, 길이 ${apiKey.length}자)\n${res.message}`;
+          }
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<span>⚡ API 연결 즉시 테스트</span>`;
         }
       },
 
-      /* ---------------- STORAGE & NOTEBOOK MANAGEMENT ---------------- */
+      /* ---------------- STORAGE & HORIZONTAL NOTEBOOK SWITCHER ---------------- */
       loadFromStorage() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -1163,7 +1407,7 @@
             notebooks: this.notebooks
           }));
           const badge = document.getElementById('save-badge');
-          if (badge) badge.textContent = '저장됨';
+          if (badge) badge.textContent = '로컬 저장됨';
         } catch (e) {
           console.error('Failed to save storage:', e);
         }
@@ -1175,6 +1419,7 @@
           nb = this.notebooks[0];
           this.currentId = nb.id;
         }
+        if (!nb.aiAdvices) nb.aiAdvices = {};
         if (!nb.tree) {
           nb.tree = buildTreeFromNotebook(nb);
           autoAssignTreeCoordinates(nb.tree);
@@ -1182,19 +1427,23 @@
         return nb;
       },
 
-      renderNotebookSelector() {
-        const sel = document.getElementById('notebook-select');
-        if (!sel) return;
-        sel.innerHTML = this.notebooks.map(nb =>
-          `<option value="${nb.id}" ${nb.id === this.currentId ? 'selected' : ''}>${this.escapeHtml(nb.title)}</option>`
-        ).join('');
+      renderNotebookPills() {
+        const container = document.getElementById('notebook-pills');
+        if (!container) return;
+        container.innerHTML = this.notebooks.map(nb => {
+          const active = nb.id === this.currentId;
+          const cls = active
+            ? 'px-3 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold shadow-sm shrink-0 transition'
+            : 'px-3 py-1 rounded-full bg-slate-850 border border-slate-700/80 text-slate-300 hover:text-white text-[11px] font-semibold shrink-0 transition';
+          return `<button onclick="app.selectNotebook('${nb.id}')" class="${cls}">${this.escapeHtml(nb.title || '제목 없음')}</button>`;
+        }).join('');
       },
 
       selectNotebook(id) {
         this.currentId = id;
         this.saveToStorage();
+        this.renderNotebookPills();
         this.renderExtractorForm();
-        [1, 2, 3, 4].forEach(s => this.closeAiPanel(s));
         if (this.activeTab === 'diagram') {
           this.renderSvgDiagram();
           requestAnimationFrame(() => this.fitDiagramToScreen(false));
@@ -1208,7 +1457,7 @@
           nb.tree.title = newTitle || '핵심 원리 탐구';
         }
         this.saveToStorage();
-        this.renderNotebookSelector();
+        this.renderNotebookPills();
       },
 
       openNewNotebookModal() {
@@ -1236,8 +1485,9 @@
           mechProcess: '',
           mechOutput: '',
           falsifications: [''],
-          shuhari: '수(守)',
+          shuhari: '守 (수)',
           optimization: '',
+          aiAdvices: {},
           tree: null
         };
         nb.tree = buildTreeFromNotebook(nb);
@@ -1246,7 +1496,7 @@
         this.notebooks.unshift(nb);
         this.currentId = nb.id;
         this.saveToStorage();
-        this.renderNotebookSelector();
+        this.renderNotebookPills();
         this.renderExtractorForm();
         this.closeNewNotebookModal();
         this.showToast(`'${title}' 노트가 생성되었습니다.`);
@@ -1262,7 +1512,7 @@
           const removed = this.notebooks.splice(idx, 1)[0];
           this.currentId = this.notebooks[0].id;
           this.saveToStorage();
-          this.renderNotebookSelector();
+          this.renderNotebookPills();
           this.renderExtractorForm();
           this.showToast(`'${removed.title}' 노트가 삭제되었습니다.`);
         }
@@ -1273,7 +1523,7 @@
         this.notebooks.unshift(sample);
         this.currentId = sample.id;
         this.saveToStorage();
-        this.renderNotebookSelector();
+        this.renderNotebookPills();
         this.renderExtractorForm();
         this.showToast(`'${sample.title}' 샘플이 추가되었습니다.`);
       },
@@ -1296,7 +1546,9 @@
           }
         });
 
-        if (tabName === 'diagram') {
+        if (tabName === 'extractor') {
+          this.resizeAllTextareas();
+        } else if (tabName === 'diagram') {
           this.renderSvgDiagram();
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
@@ -1306,7 +1558,7 @@
         }
       },
 
-      /* ---------------- 4-STEP EXTRACTOR FORM RENDERING ---------------- */
+      /* ---------------- 4-STEP EXTRACTOR FORM RENDERING (AUTO-EXPANDING) ---------------- */
       renderExtractorForm() {
         const nb = this.getCurrentNotebook();
         document.getElementById('field-title').value = nb.title || '';
@@ -1318,10 +1570,12 @@
         document.getElementById('field-mechOutput').value = nb.mechOutput || '';
         document.getElementById('field-optimization').value = nb.optimization || '';
 
-        this.renderDynamicList('invariants', nb.invariants || [''], '공통된 핵심 원리를 한 줄로 입력');
+        this.renderDynamicList('invariants', nb.invariants || [''], '공통된 핵심 원리를 입력하세요 (자동 확장)');
         this.renderDynamicList('whys', nb.whys || [''], '왜 그렇게 작동하는가? 한 단계 더 파고들기');
         this.renderDynamicList('falsifications', nb.falsifications || [''], '이 원리가 실패하거나 깨지는 예외 상황');
-        this.updateShuhariUI(nb.shuhari || '수(守)');
+        this.updateShuhariUI(nb.shuhari || '守 (수)');
+        this.restoreSavedAiPanels(nb);
+        this.resizeAllTextareas();
       },
 
       renderDynamicList(key, items, placeholder) {
@@ -1329,17 +1583,40 @@
         if (!container) return;
         const list = items.length > 0 ? items : [''];
         container.innerHTML = list.map((val, idx) => `
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold text-slate-500 w-5 text-center shrink-0">${idx + 1}.</span>
-            <input type="text" value="${this.escapeHtml(val)}"
-              oninput="app.updateListItem('${key}', ${idx}, this.value)"
+          <div class="flex items-start gap-1.5">
+            <span class="text-[11px] font-bold text-slate-500 w-5 text-center pt-2.5 shrink-0">${idx + 1}.</span>
+            <textarea rows="1"
+              oninput="app.updateListItem('${key}', ${idx}, this.value); app.autoResizeTextarea(this);"
               placeholder="${placeholder}"
-              class="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 select-text" />
-            <button onclick="app.removeListItem('${key}', ${idx})" aria-label="항목 삭제" class="p-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 active:scale-95 shrink-0">
+              class="auto-expand flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500/60 select-text">${this.escapeHtml(val)}</textarea>
+            <button onclick="app.removeListItem('${key}', ${idx})" aria-label="항목 삭제" class="p-2 mt-0.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 hover:text-rose-400 active:scale-95 shrink-0">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
         `).join('');
+      },
+
+      restoreSavedAiPanels(nb) {
+        const advices = nb.aiAdvices || {};
+        [1, 2, 3, 4].forEach(step => {
+          const saved = advices[step];
+          const panel = document.getElementById(`ai-panel-${step}`);
+          const contentEl = document.getElementById(`ai-content-${step}`);
+          const actionEl = document.getElementById(`ai-action-${step}`);
+          if (saved && saved.text) {
+            panel.classList.remove('hidden');
+            contentEl.textContent = saved.text;
+            this.aiCache[step] = saved.extracted || '';
+            actionEl.innerHTML = `
+              ${saved.extracted ? `<button onclick="app.applyAiSuggestion(${step})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow active:scale-95 transition">+ 핵심 제안 반영</button>` : ''}
+              <button onclick="app.copyAiResponse(${step})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95 transition">📋 조언 전체 복사</button>
+            `;
+          } else {
+            panel.classList.add('hidden');
+            contentEl.textContent = '';
+            actionEl.innerHTML = '';
+          }
+        });
       },
 
       updateField(field, value) {
@@ -1405,7 +1682,225 @@
         autoAssignTreeCoordinates(nb.tree);
         this.saveToStorage();
         this.switchTab('diagram');
-        this.showToast('트리 다이어그램이 생성되었습니다!');
+        this.showToast('전체 텍스트가 반영된 트리 다이어그램이 생성되었습니다!');
+      },
+
+      /* ---------------- FULL-SCREEN MODALS: FULL DOCUMENT & FULL AI ADVICE ---------------- */
+      openFullDocModal() {
+        const nb = this.getCurrentNotebook();
+        document.getElementById('full-doc-title').textContent = nb.title || '제목 없는 원리 노트';
+
+        const invList = (nb.invariants || []).filter(s => s && s.trim());
+        const whyList = (nb.whys || []).filter(s => s && s.trim());
+        const falList = (nb.falsifications || []).filter(s => s && s.trim());
+        const advices = nb.aiAdvices || {};
+
+        const renderSectionCard = (badge, title, accentClass, bodyHtml) => `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${accentClass}">${badge}</span>
+              <h3 class="text-sm font-extrabold text-white">${title}</h3>
+            </div>
+            <div class="text-xs text-slate-200 leading-relaxed space-y-2">${bodyHtml}</div>
+          </div>
+        `;
+
+        const htmlParts = [];
+
+        // Step 1
+        htmlParts.push(renderSectionCard(
+          'STEP ①',
+          '우수 자료 & 불변 교집합',
+          'bg-emerald-500/20 text-emerald-300',
+          `
+            <div>
+              <div class="text-[11px] font-bold text-slate-400 mb-1">수집한 우수 자료 / 검증 사례</div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words">${this.escapeHtml(nb.sources || '(미입력)')}</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-emerald-400 mb-1">추출된 불변 교집합</div>
+              ${invList.length > 0
+                ? invList.map((item, i) => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 mb-1.5 whitespace-pre-wrap break-words"><strong class="text-emerald-400">${i + 1}.</strong> ${this.escapeHtml(item)}</div>`).join('')
+                : '<div class="text-slate-500">(미입력)</div>'}
+            </div>
+            ${advices[1]?.text ? `
+              <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/35">
+                <div class="text-[11px] font-bold text-emerald-300 mb-1">✨ 저장된 1단계 AI 코치 조언</div>
+                <div class="whitespace-pre-wrap break-words text-slate-100">${this.escapeHtml(advices[1].text)}</div>
+              </div>
+            ` : ''}
+          `
+        ));
+
+        // Step 2
+        htmlParts.push(renderSectionCard(
+          'STEP ②',
+          '제1원리 분해 (5 Whys)',
+          'bg-amber-500/20 text-amber-300',
+          `
+            <div>
+              <div class="text-[11px] font-bold text-slate-400 mb-1">탐구할 표면 현상 / 핵심 질문</div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words">${this.escapeHtml(nb.phenomenon || '(미입력)')}</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-amber-300 mb-1">연속 '왜(Why)?' 분해 체인</div>
+              ${whyList.length > 0
+                ? whyList.map((item, i) => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 mb-1.5 whitespace-pre-wrap break-words"><strong class="text-amber-400">Why ${i + 1}.</strong> ${this.escapeHtml(item)}</div>`).join('')
+                : '<div class="text-slate-500">(미입력)</div>'}
+            </div>
+            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40">
+              <div class="text-[11px] font-extrabold text-amber-300 mb-1">★ 최종 제1원리</div>
+              <div class="font-bold text-amber-100 whitespace-pre-wrap break-words">${this.escapeHtml(nb.firstPrinciple || '(미입력)')}</div>
+            </div>
+            ${advices[2]?.text ? `
+              <div class="p-3 rounded-xl bg-amber-950/35 border border-amber-500/35">
+                <div class="text-[11px] font-bold text-amber-300 mb-1">✨ 저장된 2단계 AI 코치 조언</div>
+                <div class="whitespace-pre-wrap break-words text-slate-100">${this.escapeHtml(advices[2].text)}</div>
+              </div>
+            ` : ''}
+          `
+        ));
+
+        // Step 3
+        htmlParts.push(renderSectionCard(
+          'STEP ③',
+          '역설계 & 인과 메커니즘',
+          'bg-blue-500/20 text-blue-300',
+          `
+            <div class="space-y-2">
+              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words"><strong class="text-blue-300">① 입력 조건:</strong> ${this.escapeHtml(nb.mechInput || '(미입력)')}</div>
+              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words"><strong class="text-blue-300">② 변환 과정:</strong> ${this.escapeHtml(nb.mechProcess || '(미입력)')}</div>
+              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 whitespace-pre-wrap break-words"><strong class="text-blue-300">③ 출력 결과:</strong> ${this.escapeHtml(nb.mechOutput || '(미입력)')}</div>
+            </div>
+            ${advices[3]?.text ? `
+              <div class="p-3 rounded-xl bg-blue-950/35 border border-blue-500/35">
+                <div class="text-[11px] font-bold text-blue-300 mb-1">✨ 저장된 3단계 AI 코치 조언</div>
+                <div class="whitespace-pre-wrap break-words text-slate-100">${this.escapeHtml(advices[3].text)}</div>
+              </div>
+            ` : ''}
+          `
+        ));
+
+        // Step 4
+        htmlParts.push(renderSectionCard(
+          'STEP ④',
+          `반증 & 수파리 최적화 (${this.escapeHtml(nb.shuhari || '守 (수)')})`,
+          'bg-purple-500/20 text-purple-300',
+          `
+            <div>
+              <div class="text-[11px] font-bold text-rose-400 mb-1">반증 & 한계 조건</div>
+              ${falList.length > 0
+                ? falList.map((item, i) => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 mb-1.5 whitespace-pre-wrap break-words"><strong class="text-rose-400">${i + 1}.</strong> ${this.escapeHtml(item)}</div>`).join('')
+                : '<div class="text-slate-500">(미입력)</div>'}
+            </div>
+            <div class="p-3 rounded-xl bg-purple-500/15 border border-purple-500/35">
+              <div class="text-[11px] font-bold text-purple-300 mb-1">내 현실 최적화 규칙 [${this.escapeHtml(nb.shuhari || '守 (수)')}]</div>
+              <div class="whitespace-pre-wrap break-words text-purple-100">${this.escapeHtml(nb.optimization || '(미입력)')}</div>
+            </div>
+            ${advices[4]?.text ? `
+              <div class="p-3 rounded-xl bg-purple-950/35 border border-purple-500/35">
+                <div class="text-[11px] font-bold text-purple-300 mb-1">✨ 저장된 4단계 AI 코치 조언</div>
+                <div class="whitespace-pre-wrap break-words text-slate-100">${this.escapeHtml(advices[4].text)}</div>
+              </div>
+            ` : ''}
+          `
+        ));
+
+        document.getElementById('full-doc-body').innerHTML = htmlParts.join('');
+        document.getElementById('full-doc-modal').classList.remove('hidden');
+      },
+
+      closeFullDocModal() {
+        document.getElementById('full-doc-modal').classList.add('hidden');
+      },
+
+      copyFullDocText() {
+        const nb = this.getCurrentNotebook();
+        const invList = (nb.invariants || []).filter(Boolean).map((v, i) => `  ${i + 1}. ${v}`).join('\n') || '  (없음)';
+        const whyList = (nb.whys || []).filter(Boolean).map((v, i) => `  Why ${i + 1}. ${v}`).join('\n') || '  (없음)';
+        const falList = (nb.falsifications || []).filter(Boolean).map((v, i) => `  ${i + 1}. ${v}`).join('\n') || '  (없음)';
+        const advices = nb.aiAdvices || {};
+
+        const fullText = [
+          `========================================`,
+          `[Principle OS 원리 노트] ${nb.title || '제목 없음'}`,
+          `현재 수파리 단계: ${nb.shuhari || '守 (수)'}`,
+          `========================================`,
+          ``,
+          `[① 우수 자료 & 불변 교집합]`,
+          `• 수집 자료:\n${nb.sources || '(미입력)'}`,
+          `• 불변 교집합:\n${invList}`,
+          advices[1]?.text ? `\n[✨ 1단계 AI 조언]\n${advices[1].text}` : '',
+          ``,
+          `[② 제1원리 분해 (5 Whys)]`,
+          `• 표면 현상: ${nb.phenomenon || '(미입력)'}`,
+          `• Why 체인:\n${whyList}`,
+          `★ 최종 제1원리: ${nb.firstPrinciple || '(미입력)'}`,
+          advices[2]?.text ? `\n[✨ 2단계 AI 조언]\n${advices[2].text}` : '',
+          ``,
+          `[③ 역설계 & 인과 메커니즘]`,
+          `• 입력(Input): ${nb.mechInput || '(미입력)'}`,
+          `• 변환(Mechanism): ${nb.mechProcess || '(미입력)'}`,
+          `• 출력(Output): ${nb.mechOutput || '(미입력)'}`,
+          advices[3]?.text ? `\n[✨ 3단계 AI 조언]\n${advices[3].text}` : '',
+          ``,
+          `[④ 반증 & 수파리 최적화]`,
+          `• 반증 한계 조건:\n${falList}`,
+          `• 현실 최적화 규칙: ${nb.optimization || '(미입력)'}`,
+          advices[4]?.text ? `\n[✨ 4단계 AI 조언]\n${advices[4].text}` : ''
+        ].filter(line => line !== '').join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = fullText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        this.showToast('전체 원리 노트와 코치 조언이 복사되었습니다!');
+      },
+
+      openFullAdviceModal(step) {
+        this.fullAdviceStep = step;
+        const stepTitles = {
+          1: '①단계 AI 교집합 코치 조언',
+          2: '②단계 AI 제1원리 분해 코치 조언',
+          3: '③단계 AI 인과 역설계 코치 조언',
+          4: '④단계 AI 반증 & 수파리 코치 조언'
+        };
+        const contentEl = document.getElementById(`ai-content-${step}`);
+        document.getElementById('full-advice-title').textContent = stepTitles[step] || 'AI 코치 조언';
+        document.getElementById('full-advice-body').textContent = contentEl ? contentEl.textContent : '';
+
+        const applyBtn = document.getElementById('full-advice-apply-btn');
+        if (this.aiCache[step]) {
+          applyBtn.classList.remove('hidden');
+        } else {
+          applyBtn.classList.add('hidden');
+        }
+
+        document.getElementById('full-advice-modal').classList.remove('hidden');
+      },
+
+      closeFullAdviceModal() {
+        document.getElementById('full-advice-modal').classList.add('hidden');
+        this.fullAdviceStep = null;
+      },
+
+      copyFullAdviceModal() {
+        const text = document.getElementById('full-advice-body').textContent || '';
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        this.showToast('코치 조언 전체가 복사되었습니다.');
+      },
+
+      applyFromFullAdviceModal() {
+        if (!this.fullAdviceStep) return;
+        this.applyAiSuggestion(this.fullAdviceStep);
+        this.closeFullAdviceModal();
       },
 
       /* ---------------- STEP-BY-STEP AI ADVISOR ---------------- */
@@ -1413,29 +1908,41 @@
         const savedKey = this.getCleanApiKey();
         const input = document.getElementById('gemini-api-key-input');
         const badge = document.getElementById('api-key-status');
+        const metaBox = document.getElementById('api-key-meta');
+
         if (input) input.value = savedKey;
         if (badge) {
           if (savedKey) {
-            const label = savedKey.startsWith('AQ.') ? '연결됨 (AQ.Ab8 키)' : '연결됨 (AIza 키)';
-            badge.textContent = label;
+            const info = describeApiKey(savedKey);
+            badge.textContent = info.label;
             badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold';
+            if (metaBox) {
+              metaBox.classList.remove('hidden');
+              metaBox.textContent = `✔ 정제된 순수 키: ${info.typeText} (${savedKey.slice(0, 8)}... / 총 ${savedKey.length}자)`;
+            }
           } else {
             badge.textContent = '미설정 (내장 코칭 활성)';
             badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold';
+            if (metaBox) metaBox.classList.add('hidden');
           }
         }
       },
 
       saveApiKey() {
         const raw = document.getElementById('gemini-api-key-input').value || '';
-        const cleaned = raw.replace(/[\s\r\n\t]+/g, '').trim();
+        const cleaned = sanitizeApiKey(raw);
         if (!cleaned) {
-          this.showToast('API 키를 입력해 주세요.');
+          this.showToast('유효한 영문·숫자 API 키를 입력해 주세요.');
           return;
         }
         localStorage.setItem(API_KEY_STORAGE, cleaned);
         this.loadApiKeyUI();
-        this.showToast('API 키가 저장되었습니다. 즉시 테스트를 실행합니다.');
+
+        if (cleaned.length !== raw.trim().length) {
+          this.showToast(`한글·공백 제거 후 순수 키(${cleaned.length}자)만 추출해 저장했습니다!`);
+        } else {
+          this.showToast('API 키가 저장되었습니다. 즉시 연결 테스트를 실행합니다.');
+        }
         this.testApiConnection();
       },
 
@@ -1459,7 +1966,7 @@
         const mechProcess = nb.mechProcess || '(미입력)';
         const mechOutput = nb.mechOutput || '(미입력)';
         const falsifications = (nb.falsifications || []).filter(Boolean).join(' / ') || '(미입력)';
-        const shuhari = nb.shuhari || '수(守)';
+        const shuhari = nb.shuhari || '守 (수)';
         const optimization = nb.optimization || '(미입력)';
 
         if (step === 1) {
@@ -1470,7 +1977,7 @@ ${sources}
 [현재 작성된 불변 교집합]: ${invariants}
 
 요청:
-1. 위 자료들에서 개인의 지엽적 스타일이나 우연을 걷어내고 반드시 남는 '불변 교집합(공통 원리)' 2가지를 핵심만 짚어 추출해 주세요.
+1. 위 자료들에서 개인의 지엽적 스타일이나 우연을 걷어내고 반드시 남는 '불변 교집합(공통 원리)' 2가지를 핵심만 짚어 깊이 있게 추출해 주세요.
 2. 현재 교집합 중 표면적 기법에 머문 것이 있다면 날카롭게 지적해 주세요.
 3. 마지막 줄에 반드시 다음 형식으로 추천 항목 1개를 적어주세요:
 [추천추가]: (한 문장 요약)`;
@@ -1529,6 +2036,18 @@ ${sources}
         this.showToast(`${step}단계 AI 코칭 프롬프트가 복사되었습니다!`);
       },
 
+      copyAiResponse(step) {
+        const contentEl = document.getElementById(`ai-content-${step}`);
+        if (!contentEl) return;
+        const ta = document.createElement('textarea');
+        ta.value = contentEl.textContent || '';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        this.showToast('AI 조언 전체가 복사되었습니다.');
+      },
+
       closeAiPanel(step) {
         const panel = document.getElementById(`ai-panel-${step}`);
         if (panel) panel.classList.add('hidden');
@@ -1539,35 +2058,31 @@ ${sources}
         if (step === 1) {
           const subject = nb.title || '해당 분야';
           return {
-            text: `📌 [내장 구조화 AI 코칭 — 1단계 교집합]\n• 본질 필터: '${subject}'의 상위 자료들을 비교할 때는 '누가 했는가(스타일)'를 지우고 '어떤 조건에서도 동일하게 작동하는가(불변량)'만 남겨야 합니다.\n• 점검 질문: "환경이나 도구, 체형/자본 규모가 정반대로 바뀌어도 여전히 살아남는 공통 규칙은 무엇입니까?"`,
-            applyLabel: '+ 불변 교집합 후보 반영',
+            text: `📌 [내장 구조화 AI 코칭 — ①단계 교집합]\n• 본질 필터: '${subject}'의 상위 자료들을 비교할 때는 '누가 했는가(스타일)'를 지우고 '어떤 조건에서도 동일하게 작동하는가(불변량)'만 남겨야 합니다.\n• 점검 질문: "환경이나 도구, 체형/자본 규모가 정반대로 바뀌어도 여전히 살아남는 공통 규칙은 무엇입니까?"`,
             applyValue: `${subject}의 성패는 지엽적 기법이 아니라 핵심 에너지·자원의 손실 없는 집중과 구조적 일관성에 있다`
           };
         }
         if (step === 2) {
           const phenom = nb.phenomenon || nb.title || '핵심 현상';
           return {
-            text: `📌 [내장 구조화 AI 코칭 — 2단계 제1원리 분해]\n• 심화 진단: '${phenom}'에 대해 "원래 중요하다" 또는 "감각이다"라고 답했다면 아직 바닥에 닿지 않은 것입니다.\n• 추가 Why: 마지막으로 적은 이유에서 "그것이 물리적·구조적으로 작동하게 만드는 가장 작은 인과 단위는 무엇인가?"를 한 번 더 파고드세요.`,
-            applyLabel: '★ 제1원리 뼈대 반영',
+            text: `📌 [내장 구조화 AI 코칭 — ②단계 제1원리 분해]\n• 심화 진단: '${phenom}'에 대해 "원래 중요하다" 또는 "감각이다"라고 답했다면 아직 바닥에 닿지 않은 것입니다.\n• 추가 Why: 마지막으로 적은 이유에서 "그것이 물리적·구조적으로 작동하게 만드는 가장 작은 인과 단위는 무엇인가?"를 한 번 더 파고드세요.`,
             applyValue: `${phenom}의 핵심은 불필요한 저항과 누수를 제거하고 핵심 변수를 순차적으로 정렬하는 데 있다.`
           };
         }
         if (step === 3) {
           return {
-            text: `📌 [내장 구조화 AI 코칭 — 3단계 인과 역설계]\n• 연결 고리 점검: 입력(Input)과 출력(Output) 사이의 변환 과정에 '시간 순서(Sequence)'와 '측정 가능한 기준'이 명확해야 재현성이 생깁니다.\n• 병목 체크: 전체 과정 중 가장 에너지가 새거나 타이밍이 어긋나기 쉬운 단 하나의 병목 구간을 명시하세요.`,
-            applyLabel: '+ 변환 메커니즘 보완',
+            text: `📌 [내장 구조화 AI 코칭 — ③단계 인과 역설계]\n• 연결 고리 점검: 입력(Input)과 출력(Output) 사이의 변환 과정에 '시간 순서(Sequence)'와 '측정 가능한 기준'이 명확해야 재현성이 생깁니다.\n• 병목 체크: 전체 과정 중 가장 에너지가 새거나 타이밍이 어긋나기 쉬운 단 하나의 병목 구간을 명시하세요.`,
             applyValue: `${nb.mechInput || '초기 조건 준비'} → [핵심 병목 구간 정렬 및 타이밍 동기화] → ${nb.mechOutput || '일관된 목표 결과'}`
           };
         }
-        const stage = nb.shuhari || '수(守)';
-        const guide = stage === '수(守)'
-          ? '현재 [수(守)] 단계입니다. 내 편한 습관대로 변형하려는 충동을 억제하고 검증된 정석 폼을 100% 똑같이 복제하는 데 집중하세요.'
-          : stage === '파(破)'
-          ? '현재 [파(破)] 단계입니다. 제1원리는 절대 깨뜨리지 않되, 내 신체·환경 제약에 맞춰 한 번에 변수 하나씩만 실험하고 기록하세요.'
-          : '현재 [리(離)] 단계입니다. 의식적인 공식 계산을 내려놓고 실전의 즉각적인 변화에 반응하는 자동화 감각을 점검하세요.';
+        const stage = nb.shuhari || '守 (수)';
+        const guide = stage.includes('守')
+          ? '현재 [守 (수)] 단계입니다. 내 편한 습관대로 변형하려는 충동을 억제하고 검증된 정석 폼을 100% 똑같이 복제하는 데 집중하세요.'
+          : stage.includes('破')
+          ? '현재 [破 (파)] 단계입니다. 제1원리는 절대 깨뜨리지 않되, 내 신체·환경 제약에 맞춰 한 번에 변수 하나씩만 실험하고 기록하세요.'
+          : '현재 [離 (리)] 단계입니다. 의식적인 공식 계산을 내려놓고 실전의 즉각적인 변화에 반응하는 자동화 감각을 점검하세요.';
         return {
-          text: `📌 [내장 구조화 AI 코칭 — 4단계 반증 & 수파리]\n• 단계 진단: ${guide}\n• 반증 스트레스 테스트: "극단적인 피로, 시간 압박, 또는 전제 조건이 붕괴된 상황에서도 이 원리가 작동합니까?"`,
-          applyLabel: '+ 반증 한계 조건 추가',
+          text: `📌 [내장 구조화 AI 코칭 — ④단계 반증 & 수파리]\n• 단계 진단: ${guide}\n• 반증 스트레스 테스트: "극단적인 피로, 시간 압박, 또는 전제 조건이 붕괴된 상황에서도 이 원리가 작동합니까?"`,
           applyValue: `극단적 압박·피로 상태나 초기 전제 조건이 무너진 환경에서는 기존 공식이 왜곡될 수 있음`
         };
       },
@@ -1578,6 +2093,7 @@ ${sources}
         const contentEl = document.getElementById(`ai-content-${step}`);
         const actionEl = document.getElementById(`ai-action-${step}`);
         const apiKey = this.getCleanApiKey();
+        const nb = this.getCurrentNotebook();
 
         panel.classList.remove('hidden');
         actionEl.innerHTML = '';
@@ -1586,9 +2102,13 @@ ${sources}
           const builtIn = this.generateBuiltInAdvice(step);
           contentEl.textContent = builtIn.text;
           this.aiCache[step] = builtIn.applyValue;
+          nb.aiAdvices[step] = { text: builtIn.text, extracted: builtIn.applyValue };
+          this.saveToStorage();
+
           actionEl.innerHTML = `
-            <button onclick="app.applyAiSuggestion(${step})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold active:scale-95 transition">${builtIn.applyLabel}</button>
-            <button onclick="app.switchTab('system')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-amber-300 text-[11px] font-semibold active:scale-95 transition">Gemini API 키 연결 →</button>
+            <button onclick="app.applyAiSuggestion(${step})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold active:scale-95 transition">+ 핵심 제안 반영</button>
+            <button onclick="app.copyAiResponse(${step})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95 transition">📋 조언 전체 복사</button>
+            <button onclick="app.switchTab('system')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-amber-300 text-[11px] font-semibold active:scale-95 transition">API 키 연결 →</button>
           `;
           return;
         }
@@ -1596,16 +2116,21 @@ ${sources}
         const origHtml = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = `<span class="animate-pulse">분석 중...</span>`;
-        contentEl.textContent = 'Gemini AI 코치가 현재 원리 구조를 정밀 분석하고 있습니다...';
+        contentEl.textContent = '1/3 gemini-3.8-flash 연결 시도 중... (제한시간 8초 · 전체 출력 모드)';
 
-        const prompt = this.buildStepPrompt(step);
-        const result = await this.callGeminiGenerate(prompt, 850);
+        let result;
+        try {
+          const prompt = this.buildStepPrompt(step);
+          result = await this.callGeminiGenerate(prompt, 8192, (statusMsg) => {
+            contentEl.textContent = `⏳ ${statusMsg}`;
+          });
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
 
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-
-        if (!result.ok) {
-          contentEl.textContent = `⚠️ Gemini API 호출 오류 상세 진단:\n${result.message}\n\n• API 키 설정 확인: [3. 설치·유지보수] 탭에서 '⚡ API 연결 즉시 테스트'를 실행해 보세요.`;
+        if (!result || !result.ok) {
+          contentEl.textContent = `⚠️ Gemini API 호출 실패:\n${result?.message || '알 수 없는 오류'}\n\n• [3. 설치·유지보수] 탭에서 '⚡ API 연결 즉시 테스트'로 상태를 확인하세요.`;
           actionEl.innerHTML = `
             <button onclick="app.switchTab('system')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-extrabold active:scale-95 transition">API 설정/진단으로 이동 →</button>
           `;
@@ -1619,12 +2144,6 @@ ${sources}
           3: /\[메커니즘보완\]\s*:\s*(.+)/,
           4: /\[반증추가\]\s*:\s*(.+)/
         };
-        const applyLabels = {
-          1: '+ 불변 교집합에 반영',
-          2: '★ 제1원리 칸에 적용',
-          3: '+ 변환 메커니즘에 반영',
-          4: '+ 반증 조건에 추가'
-        };
 
         let extracted = '';
         const match = responseText.match(tagPatterns[step]);
@@ -1636,13 +2155,15 @@ ${sources}
         }
 
         this.aiCache[step] = extracted;
+        nb.aiAdvices[step] = { text: responseText, extracted };
+        this.saveToStorage();
+
         contentEl.textContent = responseText;
 
-        if (extracted) {
-          actionEl.innerHTML = `
-            <button onclick="app.applyAiSuggestion(${step})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow active:scale-95 transition">${applyLabels[step]}</button>
-          `;
-        }
+        actionEl.innerHTML = `
+          ${extracted ? `<button onclick="app.applyAiSuggestion(${step})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow active:scale-95 transition">+ 핵심 제안 반영</button>` : ''}
+          <button onclick="app.copyAiResponse(${step})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95 transition">📋 조언 전체 복사</button>
+        `;
       },
 
       applyAiSuggestion(step) {
@@ -1666,10 +2187,10 @@ ${sources}
 
         this.saveToStorage();
         this.renderExtractorForm();
-        this.showToast('AI 조언의 핵심 내용이 반영되었습니다!');
+        this.showToast('AI 조언의 핵심 제안이 반영되었습니다!');
       },
 
-      /* ---------------- UNIFIED SVG TREE DIAGRAM ENGINE ---------------- */
+      /* ---------------- UNIFIED SINGLE-SVG TREE DIAGRAM ENGINE (DYNAMIC HEIGHT) ---------------- */
       getAllTreeNodes(root) {
         const list = [];
         function walk(node, parent) {
@@ -1688,7 +2209,7 @@ ${sources}
         this.saveToStorage();
         this.renderSvgDiagram();
         this.fitDiagramToScreen(true);
-        this.showToast('트리가 겹침 없이 자동 정렬되었습니다.');
+        this.showToast('트리가 전체 텍스트 높이에 맞춰 자동 정렬되었습니다.');
       },
 
       renderSvgDiagram() {
@@ -1698,23 +2219,29 @@ ${sources}
           autoAssignTreeCoordinates(nb.tree);
         }
 
+        const items = this.getAllTreeNodes(nb.tree);
+        items.forEach(({ node }) => {
+          node._metrics = computeNodeLayoutMetrics(node);
+          node._h = node._metrics.height;
+        });
+
         const edgesLayer = document.getElementById('svg-edges-layer');
         const nodesLayer = document.getElementById('svg-nodes-layer');
         if (!edgesLayer || !nodesLayer) return;
 
-        const items = this.getAllTreeNodes(nb.tree);
         const svgNS = 'http://www.w3.org/2000/svg';
 
         edgesLayer.innerHTML = '';
         nodesLayer.innerHTML = '';
 
-        // 1. Render Smooth Cubic Bezier Edges
+        // 1. Cubic Bezier Curved Edges
         items.forEach(({ node, parent }) => {
           if (!parent) return;
           const cat = NODE_CATEGORIES[node.type] || NODE_CATEGORIES.mechanism;
+          const parentH = parent._h || SVG_MIN_NODE_H;
 
           const startX = parent.x + SVG_NODE_W / 2;
-          const startY = parent.y + SVG_NODE_H;
+          const startY = parent.y + parentH;
           const endX = node.x + SVG_NODE_W / 2;
           const endY = node.y;
           const midY = (startY + endY) / 2;
@@ -1724,7 +2251,7 @@ ${sources}
           path.setAttribute('fill', 'none');
           path.setAttribute('stroke', cat.stroke);
           path.setAttribute('stroke-width', '2.5');
-          path.setAttribute('stroke-opacity', '0.75');
+          path.setAttribute('stroke-opacity', '0.78');
           path.setAttribute('stroke-linecap', 'round');
           edgesLayer.appendChild(path);
 
@@ -1736,9 +2263,12 @@ ${sources}
           edgesLayer.appendChild(dot);
         });
 
-        // 2. Render Pure SVG Node Cards
+        // 2. Dynamic-Height Rounded Node Cards (Zero Ellipsis Cutoff)
         items.forEach(({ node }) => {
           const cat = NODE_CATEGORIES[node.type] || NODE_CATEGORIES.mechanism;
+          const m = node._metrics || computeNodeLayoutMetrics(node);
+          const nodeH = m.height;
+
           const g = document.createElementNS(svgNS, 'g');
           g.setAttribute('class', 'svg-node-group');
           g.setAttribute('data-node-id', node.id);
@@ -1749,7 +2279,7 @@ ${sources}
           rect.setAttribute('x', '0');
           rect.setAttribute('y', '0');
           rect.setAttribute('width', SVG_NODE_W);
-          rect.setAttribute('height', SVG_NODE_H);
+          rect.setAttribute('height', String(nodeH));
           rect.setAttribute('rx', '16');
           rect.setAttribute('fill', cat.fill);
           rect.setAttribute('stroke', cat.stroke);
@@ -1768,22 +2298,22 @@ ${sources}
           const badgeRect = document.createElementNS(svgNS, 'rect');
           badgeRect.setAttribute('x', '12');
           badgeRect.setAttribute('y', '11');
-          badgeRect.setAttribute('width', '126');
+          badgeRect.setAttribute('width', '76');
           badgeRect.setAttribute('height', '18');
           badgeRect.setAttribute('rx', '6');
           badgeRect.setAttribute('fill', cat.badgeBg);
           g.appendChild(badgeRect);
 
           const badgeText = document.createElementNS(svgNS, 'text');
-          badgeText.setAttribute('x', '18');
+          badgeText.setAttribute('x', '19');
           badgeText.setAttribute('y', '23');
           badgeText.setAttribute('fill', cat.badgeText);
-          badgeText.setAttribute('font-size', '9.5');
+          badgeText.setAttribute('font-size', '10');
           badgeText.setAttribute('font-weight', '700');
           badgeText.textContent = cat.label;
           g.appendChild(badgeText);
 
-          // Quick-Add '+' Button on Top-Right of Node
+          // Quick '+' Child Button
           const quickAdd = document.createElementNS(svgNS, 'g');
           quickAdd.setAttribute('class', 'svg-quick-add');
           quickAdd.setAttribute('data-quick-add-id', node.id);
@@ -1810,26 +2340,28 @@ ${sources}
 
           g.appendChild(quickAdd);
 
-          const titleLines = wrapTextLines(node.title || '제목 없음', 17, 1);
-          const titleEl = document.createElementNS(svgNS, 'text');
-          titleEl.setAttribute('x', '13');
-          titleEl.setAttribute('y', '47');
-          titleEl.setAttribute('fill', cat.titleText);
-          titleEl.setAttribute('font-size', '12.5');
-          titleEl.setAttribute('font-weight', '800');
-          titleEl.textContent = titleLines[0] || '';
-          g.appendChild(titleEl);
+          // Multi-line Title
+          m.titleLines.forEach((tLine, tIdx) => {
+            const titleEl = document.createElementNS(svgNS, 'text');
+            titleEl.setAttribute('x', '13');
+            titleEl.setAttribute('y', String(m.titleStartY + tIdx * m.titleLineH));
+            titleEl.setAttribute('fill', cat.titleText);
+            titleEl.setAttribute('font-size', '12.5');
+            titleEl.setAttribute('font-weight', '800');
+            titleEl.textContent = tLine;
+            g.appendChild(titleEl);
+          });
 
-          const descLines = wrapTextLines(node.desc || '탭하여 원리 편집', 22, 3);
-          descLines.forEach((line, lIdx) => {
-            const tspanText = document.createElementNS(svgNS, 'text');
-            tspanText.setAttribute('x', '13');
-            tspanText.setAttribute('y', String(65 + lIdx * 14));
-            tspanText.setAttribute('fill', cat.descText);
-            tspanText.setAttribute('font-size', '10.2');
-            tspanText.setAttribute('font-weight', '500');
-            tspanText.textContent = line;
-            g.appendChild(tspanText);
+          // Full Multi-line Description (All Lines Displayed)
+          m.descLines.forEach((dLine, dIdx) => {
+            const descEl = document.createElementNS(svgNS, 'text');
+            descEl.setAttribute('x', '13');
+            descEl.setAttribute('y', String(m.descStartY + dIdx * m.descLineH));
+            descEl.setAttribute('fill', cat.descText);
+            descEl.setAttribute('font-size', '10.5');
+            descEl.setAttribute('font-weight', '500');
+            descEl.textContent = dLine;
+            g.appendChild(descEl);
           });
 
           nodesLayer.appendChild(g);
@@ -1842,6 +2374,10 @@ ${sources}
         const camGroup = document.getElementById('svg-camera-group');
         if (camGroup) {
           camGroup.setAttribute('transform', `translate(${this.cam.x}, ${this.cam.y}) scale(${this.cam.scale})`);
+        }
+        const zoomEl = document.getElementById('zoom-readout');
+        if (zoomEl) {
+          zoomEl.textContent = `${Math.round(this.cam.scale * 100)}%`;
         }
       },
 
@@ -1861,6 +2397,21 @@ ${sources}
         this.applySvgCamera();
       },
 
+      resetZoom100() {
+        const svg = document.getElementById('tree-svg-canvas');
+        const nb = this.getCurrentNotebook();
+        if (!svg || !nb.tree) return;
+
+        const rect = svg.getBoundingClientRect();
+        const vw = rect.width || window.innerWidth;
+
+        this.cam.scale = 1.0;
+        this.cam.x = vw / 2 - (nb.tree.x + SVG_NODE_W / 2);
+        this.cam.y = 76 - nb.tree.y;
+        this.applySvgCamera();
+        this.showToast('줌 배율이 100%로 초기화되었습니다.');
+      },
+
       fitDiagramToScreen(showFeedback = false) {
         const svg = document.getElementById('tree-svg-canvas');
         const nb = this.getCurrentNotebook();
@@ -1868,25 +2419,26 @@ ${sources}
 
         const rect = svg.getBoundingClientRect();
         const vw = rect.width || window.innerWidth;
-        const vh = rect.height || (window.innerHeight - 120);
+        const vh = rect.height || (window.innerHeight - 130);
 
         const items = this.getAllTreeNodes(nb.tree);
         if (items.length === 0) return;
 
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
         items.forEach(({ node }) => {
+          const h = node._h || computeNodeLayoutMetrics(node).height;
           minX = Math.min(minX, node.x);
           minY = Math.min(minY, node.y);
           maxX = Math.max(maxX, node.x + SVG_NODE_W);
-          maxY = Math.max(maxY, node.y + SVG_NODE_H);
+          maxY = Math.max(maxY, node.y + h);
         });
 
         const treeW = Math.max(SVG_NODE_W, maxX - minX);
-        const treeH = Math.max(SVG_NODE_H, maxY - minY);
+        const treeH = Math.max(SVG_MIN_NODE_H, maxY - minY);
 
-        const padX = 28;
-        const padTop = 98;
-        const padBottom = 86;
+        const padX = 24;
+        const padTop = 58;
+        const padBottom = 104;
         const availW = Math.max(180, vw - padX * 2);
         const availH = Math.max(180, vh - padTop - padBottom);
 
@@ -1901,7 +2453,7 @@ ${sources}
         }
       },
 
-      /* ---------------- UNIFIED POINTER / TOUCH / PINCH HANDLERS ---------------- */
+      /* ---------------- CONFLICT-FREE POINTER / TOUCH / PINCH HANDLERS ---------------- */
       setupSvgInteractions() {
         const svg = document.getElementById('tree-svg-canvas');
         if (!svg) return;
@@ -2084,11 +2636,11 @@ ${sources}
         if (!parent.children) parent.children = [];
         const newChild = {
           id: 'node-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-          type: parent.type === 'principle' ? 'invariant' : parent.type,
+          type: 'branch',
           title: '새 하위 원리 가지',
           desc: '탭하여 세부 원리와 근거를 입력하세요.',
           x: parent.x,
-          y: parent.y + SVG_NODE_H + SVG_GAP_Y,
+          y: parent.y + (parent._h || SVG_MIN_NODE_H) + SVG_GAP_Y,
           children: []
         };
         parent.children.push(newChild);
@@ -2111,9 +2663,11 @@ ${sources}
         if (!node) return;
 
         this.editingNodeId = nodeId;
-        document.getElementById('modal-node-type').value = NODE_CATEGORIES[node.type] ? node.type : 'mechanism';
-        document.getElementById('modal-node-title').value = node.title || '';
-        document.getElementById('modal-node-desc').value = node.desc || '';
+        document.getElementById('modal-node-type').value = NODE_CATEGORIES[node.type] ? node.type : 'branch';
+        const titleEl = document.getElementById('modal-node-title');
+        const descEl = document.getElementById('modal-node-desc');
+        titleEl.value = node.title || '';
+        descEl.value = node.desc || '';
 
         const delBtn = document.getElementById('btn-delete-node');
         if (nodeId === nb.tree.id) {
@@ -2123,6 +2677,10 @@ ${sources}
         }
 
         document.getElementById('node-modal').classList.remove('hidden');
+        requestAnimationFrame(() => {
+          this.autoResizeTextarea(titleEl);
+          this.autoResizeTextarea(descEl);
+        });
       },
 
       closeNodeModal() {
@@ -2137,6 +2695,7 @@ ${sources}
           node.type = document.getElementById('modal-node-type').value;
           node.title = document.getElementById('modal-node-title').value.trim() || '제목 없음';
           node.desc = document.getElementById('modal-node-desc').value.trim();
+          autoAssignTreeCoordinates(nb.tree);
           this.saveToStorage();
           this.renderSvgDiagram();
         }
@@ -2172,10 +2731,13 @@ ${sources}
 
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
         items.forEach(({ node }) => {
+          const m = computeNodeLayoutMetrics(node);
+          node._metrics = m;
+          node._h = m.height;
           minX = Math.min(minX, node.x);
           minY = Math.min(minY, node.y);
           maxX = Math.max(maxX, node.x + SVG_NODE_W);
-          maxY = Math.max(maxY, node.y + SVG_NODE_H);
+          maxY = Math.max(maxY, node.y + m.height);
         });
 
         const pad = 48;
@@ -2195,8 +2757,9 @@ ${sources}
         items.forEach(({ node, parent }) => {
           if (!parent) return;
           const cat = NODE_CATEGORIES[node.type] || NODE_CATEGORIES.mechanism;
+          const parentH = parent._h || SVG_MIN_NODE_H;
           const sx = parent.x - minX + pad + SVG_NODE_W / 2;
-          const sy = parent.y - minY + pad + SVG_NODE_H;
+          const sy = parent.y - minY + pad + parentH;
           const ex = node.x - minX + pad + SVG_NODE_W / 2;
           const ey = node.y - minY + pad;
           const my = (sy + ey) / 2;
@@ -2213,12 +2776,13 @@ ${sources}
           const x = node.x - minX + pad;
           const y = node.y - minY + pad;
           const cat = NODE_CATEGORIES[node.type] || NODE_CATEGORIES.mechanism;
+          const m = node._metrics || computeNodeLayoutMetrics(node);
 
           ctx.fillStyle = cat.fill;
           ctx.strokeStyle = cat.stroke;
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.roundRect(x, y, SVG_NODE_W, SVG_NODE_H, 16);
+          ctx.roundRect(x, y, SVG_NODE_W, m.height, 16);
           ctx.fill();
           ctx.stroke();
 
@@ -2231,16 +2795,16 @@ ${sources}
           ctx.font = 'bold 10px sans-serif';
           ctx.fillText(cat.label, x + 14, y + 23);
 
-          const titleLine = wrapTextLines(node.title, 17, 1)[0] || '';
           ctx.fillStyle = cat.titleText;
           ctx.font = 'bold 12.5px sans-serif';
-          ctx.fillText(titleLine, x + 14, y + 46);
+          m.titleLines.forEach((tLine, tIdx) => {
+            ctx.fillText(tLine, x + 14, y + m.titleStartY + tIdx * m.titleLineH);
+          });
 
-          const descLines = wrapTextLines(node.desc, 22, 3);
           ctx.fillStyle = cat.descText;
           ctx.font = '10.5px sans-serif';
-          descLines.forEach((line, idx) => {
-            ctx.fillText(line, x + 14, y + 65 + idx * 14);
+          m.descLines.forEach((dLine, dIdx) => {
+            ctx.fillText(dLine, x + 14, y + m.descStartY + dIdx * m.descLineH);
           });
         });
 
@@ -2248,13 +2812,13 @@ ${sources}
         link.download = `${(nb.title || 'PrincipleOS').replace(/\s+/g, '_')}_원리트리.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
-        this.showToast('고해상도 PNG 이미지가 저장되었습니다.');
+        this.showToast('전체 텍스트가 포함된 고해상도 PNG가 저장되었습니다.');
       },
 
       exportAllJSON() {
         const dataStr = JSON.stringify({
           app: 'Principle OS',
-          version: '1.6',
+          version: '2.1',
           exportedAt: new Date().toISOString(),
           notebooks: this.notebooks
         }, null, 2);
@@ -2280,7 +2844,7 @@ ${sources}
               this.notebooks = parsed.notebooks;
               this.currentId = this.notebooks[0].id;
               this.saveToStorage();
-              this.renderNotebookSelector();
+              this.renderNotebookPills();
               this.renderExtractorForm();
               if (this.activeTab === 'diagram') {
                 this.renderSvgDiagram();
@@ -2311,7 +2875,7 @@ ${sources}
         a.download = 'index.html';
         a.click();
         URL.revokeObjectURL(url);
-        this.showToast('index.html 소스코드 파일이 다운로드되었습니다.');
+        this.showToast('index.html (v2.1) 소스코드 파일이 다운로드되었습니다.');
       },
 
       /* ---------------- TOAST & ESCAPE HELPERS ---------------- */
@@ -2324,7 +2888,7 @@ ${sources}
         clearTimeout(this._toastTimer);
         this._toastTimer = setTimeout(() => {
           toast.classList.add('opacity-0');
-        }, 2500);
+        }, 2600);
       },
 
       escapeHtml(str) {
