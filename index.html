@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8fafc" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Principle OS v2.9 — 제1원리 추출 · 다중 트리 매핑 · 자동 역설계 엔진</title>
+  <title>Principle OS v3.1 - 제1원리 추출 및 인과 재조립 시스템</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,7 +36,6 @@
       max-width: 100%;
     }
 
-    /* 배지 라벨 한 줄 말줄임 처리 */
     .badge-ellipsis {
       max-width: 100%;
       overflow: hidden;
@@ -45,7 +44,7 @@
       display: inline-block;
     }
 
-    /* 안정화된 자동 높이 조절 입력창 */
+    /* 자동 높이 확장 입력창 */
     textarea.auto-resize-field {
       width: 100%;
       max-width: 100%;
@@ -93,7 +92,7 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
     <div class="max-w-[880px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
 
-      <!-- 1행: 브랜드 아이덴티티 & 전역 문서/채팅 복사 버튼 -->
+      <!-- 1행: 브랜드 타이틀 & 전역 액션 버튼 -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-black text-sm text-white shadow-xs shrink-0">
@@ -101,27 +100,31 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">Principle OS v2.9</h1>
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">Principle OS v3.1</h1>
               <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                제1원리 추출 · 다중 트리 매핑 · 자동 역설계 엔진
+                역설계 분해 → 인과 재조립
               </span>
             </div>
-            <p class="text-[11px] text-slate-500 truncate">제1원리 추출 · 다중 트리 매핑 · 자동 역설계 엔진</p>
+            <p class="text-[11px] text-slate-500 truncate">제1원리 추출 및 인과 재조립 시스템</p>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" onclick="openFullRecordModal()"
-            class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-[11px] sm:text-xs font-bold text-slate-700 border border-slate-200 transition flex items-center gap-1">
+            class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-[11px] sm:text-xs font-bold text-slate-700 border border-slate-200 transition flex items-center gap-1 whitespace-nowrap">
             <span>📑</span>
-            <span class="hidden sm:inline">내 기록 전체 한눈에 보기</span>
+            <span class="hidden sm:inline">전체 기록 한눈에 보기</span>
             <span class="sm:hidden">전체보기</span>
           </button>
           <button type="button" onclick="copyFullProjectPrompt()"
-            class="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-[11px] sm:text-xs font-extrabold text-white shadow-xs transition flex items-center gap-1">
+            class="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-[11px] sm:text-xs font-extrabold text-white shadow-xs transition flex items-center gap-1 whitespace-nowrap">
             <span>📋</span>
             <span class="hidden sm:inline">전체 기록+질문 복사</span>
             <span class="sm:hidden">전체복사</span>
+          </button>
+          <button type="button" onclick="resetCurrentTopicToDefault()" title="현재 주제 예시로 초기화"
+            class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 active:scale-95 text-[11px] sm:text-xs font-bold text-slate-600 hover:text-rose-600 border border-slate-200 transition whitespace-nowrap">
+            초기화
           </button>
         </div>
       </div>
@@ -132,15 +135,15 @@
           class="flex-1 min-w-0 bg-slate-50 text-slate-900 text-xs sm:text-sm font-bold rounded-xl px-3 py-2 border border-slate-300 truncate">
         </select>
         <button type="button" onclick="openCreateTopicModal()"
-          class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-xs font-extrabold text-white shrink-0 transition">
+          class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-xs font-extrabold text-white shrink-0 whitespace-nowrap transition">
           + 새 주제
         </button>
         <button type="button" onclick="openRenameTopicModal()" title="주제명 수정"
-          class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 shrink-0 transition">
+          class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 shrink-0 whitespace-nowrap transition">
           수정
         </button>
         <button type="button" onclick="deleteActiveTopic()" title="주제 삭제"
-          class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 active:scale-95 text-xs font-bold text-slate-600 hover:text-rose-600 border border-slate-200 shrink-0 transition">
+          class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 active:scale-95 text-xs font-bold text-slate-600 hover:text-rose-600 border border-slate-200 shrink-0 whitespace-nowrap transition">
           🗑️ 삭제
         </button>
       </div>
@@ -151,11 +154,11 @@
   <main class="flex-1 w-full max-w-[880px] mx-auto px-3 sm:px-4 pt-4 pb-28">
 
     <!-- ============================================================
-         탭 1: 1. 원리 추출기 (4단계 트리 워크플로우 + 2->3 자동 역설계)
+         탭 1: 1. 원리 추출기 (4단계 분해·재조립 워크플로우)
          ============================================================ -->
     <section id="tab-panel-extractor" class="space-y-5">
 
-      <!-- 분야별 탐구 렌즈 & ROOT 주제 정의 카드 -->
+      <!-- 분야별 탐구 렌즈 & 사고 흐름 안내 배너 -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-indigo-600">탐구 분야 렌즈 (제1원리 관점 선택)</span>
@@ -167,6 +170,26 @@
         <div id="domain-lens-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
         <div id="domain-heuristic-box" class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3 text-xs text-indigo-950 safe-wrap leading-relaxed"></div>
+
+        <!-- 사고 프로세스 요약 도식 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+          <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5">
+            <div class="font-extrabold text-emerald-800">1. 현상·불변교집합</div>
+            <div class="text-emerald-700 text-[10px]">반복되는 줄기 포착</div>
+          </div>
+          <div class="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5">
+            <div class="font-extrabold text-amber-800">2. 순차 분해 (역설계)</div>
+            <div class="text-amber-700 text-[10px]">현상 → 원자 단위 해체</div>
+          </div>
+          <div class="rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1.5">
+            <div class="font-extrabold text-indigo-800">3. 인과 연쇄 재조립</div>
+            <div class="text-indigo-700 text-[10px]">원인 → 과정 → 결과 연결</div>
+          </div>
+          <div class="rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1.5">
+            <div class="font-extrabold text-rose-800">4. 반증·최종 원리</div>
+            <div class="text-rose-700 text-[10px]">붕괴 경계 검증·확정</div>
+          </div>
+        </div>
 
         <div>
           <label for="input-root-topic" class="block text-[11px] font-bold text-slate-500 mb-1">ROOT · 핵심 탐구 주제</label>
@@ -181,14 +204,14 @@
         <div class="flex flex-col gap-2.5 border-b border-slate-100 pb-3.5">
           <!-- 1행: 배지 & 액션 버튼 -->
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[11px] font-black tracking-wide">STEP 1</span>
-            <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[11px] font-black tracking-wide shrink-0 whitespace-nowrap">STEP 1</span>
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="copyStagePrompt(1)"
-                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 transition">
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 shrink-0 whitespace-nowrap transition">
                 📋 이 단계 질문 복사
               </button>
               <button type="button" id="btn-ai-step-1" onclick="requestStageAiCoaching(1)"
-                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-xs font-extrabold text-white shadow-xs transition">
+                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-xs font-extrabold text-white shadow-xs shrink-0 whitespace-nowrap transition">
                 ✨ AI 조언
               </button>
             </div>
@@ -205,7 +228,7 @@
           <div class="flex items-center justify-between gap-2">
             <label class="text-xs font-extrabold text-slate-700">1-A. 1급 자료 / 핵심 현상 (원전 · 데이터 · 관찰 사실)</label>
             <button type="button" onclick="addSourceItem()"
-              class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-indigo-700 border border-slate-200 shrink-0 transition">
+              class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-indigo-700 border border-slate-200 shrink-0 whitespace-nowrap transition">
               + 추가
             </button>
           </div>
@@ -217,11 +240,11 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <label class="text-xs font-extrabold text-emerald-700">1-B. 불변 교집합 (Level 1)</label>
-              <p class="text-[11px] text-slate-500">상황이 바뀌어도 공통으로 살아남는 핵심 줄기 (2단계 분해의 부모 노드가 됩니다)</p>
+              <p class="text-[11px] text-slate-500">시공간이 바뀌어도 반복되는 공통 줄기 (2단계 순차 분해의 출발점이 됩니다)</p>
             </div>
             <button type="button" onclick="addInvariantItem()"
-              class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-extrabold text-emerald-800 border border-emerald-200 shrink-0 transition">
-              + 추가
+              class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-extrabold text-emerald-800 border border-emerald-200 shrink-0 whitespace-nowrap transition">
+              + 불변 교집합 추가
             </button>
           </div>
           <div id="container-invariants" class="space-y-2.5"></div>
@@ -230,28 +253,32 @@
         <div id="coach-box-1" class="hidden"></div>
       </article>
 
-      <!-- ==================== STEP 2: 제1원리 심층 파고들기 (2단 분리 헤더) ==================== -->
-      <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-4">
+      <!-- ==================== STEP 2: 최소 단위 순차 분해 (역설계) (2단 분리 헤더) ==================== -->
+      <article class="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs space-y-4">
         <div class="flex flex-col gap-2.5 border-b border-slate-100 pb-3.5">
           <!-- 1행: 배지 & 액션 버튼 -->
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="px-2.5 py-1 rounded-md bg-amber-600 text-white text-[11px] font-black tracking-wide">STEP 2</span>
-            <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-md bg-amber-600 text-white text-[11px] font-black tracking-wide shrink-0 whitespace-nowrap">STEP 2 · 역설계 분해</span>
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="copyStagePrompt(2)"
-                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 transition">
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 shrink-0 whitespace-nowrap transition">
                 📋 이 단계 질문 복사
               </button>
               <button type="button" id="btn-ai-step-2" onclick="requestStageAiCoaching(2)"
-                class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-xs font-extrabold text-white shadow-xs transition">
+                class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-xs font-extrabold text-white shadow-xs shrink-0 whitespace-nowrap transition">
                 ✨ AI 조언
               </button>
             </div>
           </div>
           <!-- 2행: 가로 100% 전체 너비 제목 및 설명란 -->
           <div class="w-full space-y-1">
-            <h2 class="text-base font-bold text-slate-900 w-full">제1원리 심층 파고들기 (근본 전제 분해)</h2>
+            <h2 class="text-base font-bold text-slate-900 w-full">최소 단위 순차 분해 (역설계 · Level 2)</h2>
             <p id="desc-step-2" class="text-xs text-slate-600 leading-relaxed w-full safe-wrap"></p>
           </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 text-xs text-amber-950 safe-wrap leading-relaxed">
+          <strong class="font-extrabold">🔍 역설계 분해 규칙:</strong> 1단계의 불변 교집합을 겉껍질부터 한 단계씩 거슬러 내려가며 <strong>"더 이상 쪼갤 수 없는 최소 원자 단위(근본 전제)"</strong>까지 순차적으로 해체하세요. 분해가 끝난 각 원자 단위는 바로 3단계 인과 조립의 출발점(원인)이 됩니다.
         </div>
 
         <div id="container-premises-grouped" class="space-y-3.5"></div>
@@ -259,46 +286,46 @@
         <div id="coach-box-2" class="hidden"></div>
       </article>
 
-      <!-- ==================== STEP 3: 역설계 메커니즘 (2단 분리 헤더) ==================== -->
+      <!-- ==================== STEP 3: 순차적 인과 연쇄 재조립 (인과 설계) (2단 분리 헤더) ==================== -->
       <article class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-xs space-y-4">
         <div class="flex flex-col gap-2.5 border-b border-slate-100 pb-3.5">
           <!-- 1행: 배지 & 액션 버튼 -->
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="px-2.5 py-1 rounded-md bg-indigo-600 text-white text-[11px] font-black tracking-wide">STEP 3</span>
-            <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-md bg-indigo-600 text-white text-[11px] font-black tracking-wide shrink-0 whitespace-nowrap">STEP 3 · 인과 재조립</span>
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="copyStagePrompt(3)"
-                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 transition">
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 shrink-0 whitespace-nowrap transition">
                 📋 이 단계 질문 복사
               </button>
               <button type="button" id="btn-ai-step-3" onclick="requestStageAiCoaching(3)"
-                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shadow-xs transition">
+                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shadow-xs shrink-0 whitespace-nowrap transition">
                 ✨ AI 조언
               </button>
             </div>
           </div>
           <!-- 2행: 가로 100% 전체 너비 제목 및 설명란 -->
           <div class="w-full space-y-1">
-            <h2 class="text-base font-bold text-slate-900 w-full">역설계 메커니즘 (If → Mechanism → Then)</h2>
+            <h2 class="text-base font-bold text-slate-900 w-full">순차적 인과 연쇄 재조립 (인과 설계 · Level 3)</h2>
             <p id="desc-step-3" class="text-xs text-slate-600 leading-relaxed w-full safe-wrap"></p>
           </div>
         </div>
 
-        <!-- 2 -> 3 자동 역설계 실행 바 -->
+        <!-- 2 -> 3 일괄 인과 재조립 실행 바 -->
         <div class="rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="space-y-0.5 min-w-0">
-            <div class="text-xs font-extrabold text-indigo-900">⚡ 2단계 분해단위 → 3단계 역설계 자동 연결</div>
+            <div class="text-xs font-extrabold text-indigo-900">⚡ 2단계 최소 분해단위 → 3단계 순차적 인과 연쇄 재조립</div>
             <p class="text-[11px] text-indigo-700 safe-wrap">
-              2단계에서 도출한 모든 근본 전제를 중복 없이 <strong class="font-extrabold">[작동 조건 → 인과 메커니즘 → 발현 결과]</strong> 카드로 변환합니다.
+              2단계에서 바닥까지 해체한 모든 원자 단위를 출발점으로 삼아 <strong class="font-extrabold">[발동 조건(원인) → 순차적 인과 과정 → 최종 발현 결과]</strong> 카드로 중복 없이 일괄 생성합니다.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
             <button type="button" onclick="batchConvertPremisesToMechanisms()"
-              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shadow-xs transition">
-              ⚡ 2단계 분해단위 전체 일괄 역설계
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shadow-xs whitespace-nowrap transition">
+              ⚡ 2단계 분해단위 전체 일괄 인과 조립
             </button>
             <button type="button" onclick="addStandaloneMechanismItem()"
-              class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 text-xs font-bold text-slate-700 border border-slate-300 transition">
-              + 수동 카드 추가
+              class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 text-xs font-bold text-slate-700 border border-slate-300 whitespace-nowrap transition">
+              + 수동 인과 카드 추가
             </button>
           </div>
         </div>
@@ -308,55 +335,55 @@
         <div id="coach-box-3" class="hidden"></div>
       </article>
 
-      <!-- ==================== STEP 4: 반증 · 스트레스 테스트 및 최종 원리 (2단 분리 헤더) ==================== -->
+      <!-- ==================== STEP 4: 반증 조건 및 최종 제1원리 확정 (2단 분리 헤더) ==================== -->
       <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-4">
         <div class="flex flex-col gap-2.5 border-b border-slate-100 pb-3.5">
           <!-- 1행: 배지 & 액션 버튼 -->
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[11px] font-black tracking-wide">STEP 4</span>
-            <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[11px] font-black tracking-wide shrink-0 whitespace-nowrap">STEP 4 · 검증·확정</span>
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="copyStagePrompt(4)"
-                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 transition">
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 shrink-0 whitespace-nowrap transition">
                 📋 이 단계 질문 복사
               </button>
               <button type="button" id="btn-ai-step-4" onclick="requestStageAiCoaching(4)"
-                class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-xs font-extrabold text-white shadow-xs transition">
+                class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-xs font-extrabold text-white shadow-xs shrink-0 whitespace-nowrap transition">
                 ✨ AI 조언
               </button>
             </div>
           </div>
           <!-- 2행: 가로 100% 전체 너비 제목 및 설명란 -->
           <div class="w-full space-y-1">
-            <h2 class="text-base font-bold text-slate-900 w-full">반증 · 스트레스 테스트 및 최종 원리</h2>
+            <h2 class="text-base font-bold text-slate-900 w-full">반증 조건 및 최종 제1원리 확정 (Level 4)</h2>
             <p id="desc-step-4" class="text-xs text-slate-600 leading-relaxed w-full safe-wrap"></p>
           </div>
         </div>
 
-        <!-- 4-A. 반증 시나리오 / 한계 조건 -->
+        <!-- 4-A. 반증 시나리오 / 붕괴 경계 조건 -->
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <label class="text-xs font-extrabold text-rose-700">4-A. 반증 시나리오 / 한계 조건</label>
-              <p class="text-[11px] text-slate-500">이 메커니즘이 작동하지 않거나 붕괴하는 극단적 조건을 기록하세요</p>
+              <label class="text-xs font-extrabold text-rose-700">4-A. 반증 시나리오 / 한계 경계 조건</label>
+              <p class="text-[11px] text-slate-500">3단계에서 조립한 인과 연쇄가 끊어지거나 작동하지 않는 극단적 반례 조건</p>
             </div>
             <button type="button" onclick="addFalsificationItem()"
-              class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-extrabold text-rose-700 border border-rose-200 shrink-0 transition">
-              + 추가
+              class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-extrabold text-rose-700 border border-rose-200 shrink-0 whitespace-nowrap transition">
+              + 반증 시나리오 추가
             </button>
           </div>
           <div id="container-falsifications" class="space-y-2"></div>
         </div>
 
-        <!-- 4-B. 최종 확정 제1원리 -->
+        <!-- 4-B. 최종 확정 제1원리 선언문 -->
         <div class="space-y-2 pt-3 border-t border-slate-100">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <label class="text-xs font-extrabold text-violet-700">4-B. 최종 확정 제1원리</label>
-              <p class="text-[11px] text-slate-500">반증 테스트를 통과한 가장 간결하고 단단한 본질 선언문</p>
+              <p class="text-[11px] text-slate-500">역설계 분해와 인과 재조립, 반증 테스트를 모두 통과한 본질 선언문</p>
             </div>
             <button type="button" onclick="addFinalPrincipleItem()"
-              class="px-3 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-xs font-extrabold text-violet-700 border border-violet-200 shrink-0 transition">
-              + 추가
+              class="px-3 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-xs font-extrabold text-violet-700 border border-violet-200 shrink-0 whitespace-nowrap transition">
+              + 최종 원리 추가
             </button>
           </div>
           <div id="container-final-principles" class="space-y-2"></div>
@@ -368,22 +395,22 @@
     </section>
 
     <!-- ============================================================
-         탭 2: 2. 원리 트리 맵 (4계층 인터랙티브 SVG 트리 캔버스)
+         탭 2: 2. 원리 트리 맵 (4계층 인터랙티브 SVG 트리 다이어그램)
          ============================================================ -->
     <section id="tab-panel-diagram" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">🌳 4계층 인터랙티브 원리 트리 맵</h2>
-            <p class="text-[11px] text-slate-500">노드를 탭하면 전체 내용을 확인·편집하거나 하위 원리 가지를 즉시 추가할 수 있습니다.</p>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">🌳 통합 원리 트리 맵 (분해 → 인과 재조립 구조도)</h2>
+            <p class="text-[11px] text-slate-500">노드를 탭하면 전체 내용을 편집하거나 하위 분해·인과 노드를 즉시 추가할 수 있습니다.</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="addBranchFromDiagram()"
-              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-xs font-extrabold text-white transition">
-              + 새 가지 추가
+              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-xs font-extrabold text-white whitespace-nowrap transition">
+              + 새 불변 가지 추가
             </button>
             <button type="button" onclick="downloadSvgFile()"
-              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 transition">
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-bold text-slate-700 border border-slate-200 whitespace-nowrap transition">
               🖼️ SVG 저장
             </button>
           </div>
@@ -394,8 +421,8 @@
           <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
             <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">ROOT 주제</span>
             <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">L1 불변교집합</span>
-            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">L2 분해단위</span>
-            <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">L3 역설계</span>
+            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">L2 순차분해(역설계)</span>
+            <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">L3 인과재조립</span>
             <span class="px-2 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200">L4 반증·최종원리</span>
           </div>
           <div class="flex items-center gap-1">
@@ -416,7 +443,7 @@
     </section>
 
     <!-- ============================================================
-         탭 3: 3. 설치·유지보수 (API 설정, 진단 테스트, 백업, index.html 추출)
+         탭 3: 3. 설치·유지보수 (API 연동, 진단 테스트, 백업, index.html 추출)
          ============================================================ -->
     <section id="tab-panel-maintenance" class="hidden space-y-4">
 
@@ -424,9 +451,9 @@
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">🔑 Google Gemini API 연결 설정</h2>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">🔑 Google Gemini API 연결 설정 (v3.1 Dual-Mode 인증)</h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              호출 모델: <code class="text-indigo-700 font-bold">models/gemini-3.8-flash</code> · 신규 키(<code class="text-emerald-700">AQ.*</code>) 및 표준 키(<code class="text-emerald-700">AIza*</code>) 이중 인증
+              호출 모델: <code class="text-indigo-700 font-bold">models/gemini-3.8-flash</code> · <code class="text-emerald-700 font-bold">AQ.*</code> 키는 <code class="text-emerald-700 font-bold">x-goog-api-key</code> 전용 헤더로, <code class="text-indigo-700 font-bold">AIza*</code> 키는 쿼리 파라미터로 자동 분기 전송합니다.
             </p>
           </div>
           <span id="api-key-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
@@ -437,29 +464,29 @@
         <div class="space-y-2">
           <label for="api-key-input" class="block text-xs font-bold text-slate-700">Google AI Studio API 키</label>
           <div class="flex gap-1.5">
-            <input id="api-key-input" type="password" placeholder="AQ.Ab8... 또는 AIza... 키를 붙여넣으세요"
+            <input id="api-key-input" type="password" oninput="updateLiveKeyPreviewBadge(this.value)" placeholder="AQ.Ab8... (53자) 또는 AIza... 키를 붙여넣으세요"
               class="flex-1 min-w-0 bg-slate-50 text-slate-900 text-xs sm:text-sm font-mono rounded-xl px-3 py-2.5 border border-slate-300" />
             <button type="button" onclick="toggleApiKeyVisibility()" id="btn-toggle-key"
-              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200 shrink-0">
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200 shrink-0 whitespace-nowrap">
               표시
             </button>
             <button type="button" onclick="saveSanitizedApiKey()"
-              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shrink-0">
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shrink-0 whitespace-nowrap">
               저장
             </button>
           </div>
           <p class="text-[11px] text-slate-500 leading-relaxed">
-            * 한글 안내 문구나 공백이 섞여 붙여넣어져도 <code class="text-indigo-700">sanitizeApiKey()</code>가 순수 ASCII 키 토큰만 자동 추출합니다.
+            * 한글 안내문이나 공백이 함께 복사되어도 <code class="text-indigo-700">replace(/[^\x21-\x7E]/g, '').trim()</code> 정제기로 순수 ASCII 키만 추출해 저장합니다.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <button type="button" id="btn-test-api" onclick="runLiveApiTest()"
-            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-xs font-extrabold text-white shadow-xs transition">
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-xs font-extrabold text-white shadow-xs whitespace-nowrap transition">
             ⚡ API 연결 즉시 테스트
           </button>
           <button type="button" onclick="clearSavedApiKey()"
-            class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-xs font-bold text-slate-600 hover:text-rose-600 border border-slate-200 transition">
+            class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-xs font-bold text-slate-600 hover:text-rose-600 border border-slate-200 whitespace-nowrap transition">
             키 삭제
           </button>
         </div>
@@ -472,7 +499,7 @@
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-slate-900">💾 데이터 JSON 백업 · 복원 및 index.html 추출</h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            탐구 데이터를 JSON으로 백업하거나, GitHub Pages에 업로드할 최신 <code class="text-indigo-700 font-bold">index.html</code>을 내려받습니다.
+            탐구 기록을 JSON으로 백업하거나, GitHub Pages에 업로드할 최신 <code class="text-indigo-700 font-bold">index.html</code>을 내려받습니다.
           </p>
         </div>
 
@@ -537,7 +564,7 @@
           <select id="new-topic-domain" class="w-full bg-slate-50 text-slate-900 text-sm font-bold rounded-xl px-3 py-2.5 border border-slate-300">
             <option value="investing">📈 투자·시장시스템</option>
             <option value="philosophy">🏛️ 철학·인문</option>
-            <option value="biomechanics">⚡ 신체·역학</option>
+            <option value="biomechanics">⚡ 신체·역학(스포츠)</option>
             <option value="business">🧭 비즈니스·일반</option>
           </select>
         </div>
@@ -572,18 +599,18 @@
     </div>
   </div>
 
-  <!-- ==================== 모달 3: 내 기록 전체 한눈에 보기 ==================== -->
+  <!-- ==================== 모달 3: 전체 기록 한눈에 보기 ==================== -->
   <div id="modal-full-record" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-        <h3 id="full-record-title" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">📑 내 기록 전체 한눈에 보기</h3>
+        <h3 id="full-record-title" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">📑 전체 기록 한눈에 보기</h3>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" onclick="copyFullProjectPrompt()"
-            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-extrabold text-white">
+            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-extrabold text-white whitespace-nowrap">
             📋 전체 기록+질문 복사
           </button>
           <button type="button" onclick="closeFullRecordModal()"
-            class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-800">
+            class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-800 whitespace-nowrap">
             닫기
           </button>
         </div>
@@ -599,11 +626,11 @@
         <h3 id="coach-reader-title" class="text-sm sm:text-base font-extrabold text-indigo-950 truncate">📖 AI 코치 조언 전체 보기</h3>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="coach-reader-copy"
-            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-extrabold text-white">
+            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-extrabold text-white whitespace-nowrap">
             📋 조언 복사
           </button>
           <button type="button" onclick="closeCoachReaderModal()"
-            class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-800">
+            class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-800 whitespace-nowrap">
             닫기
           </button>
         </div>
@@ -612,7 +639,7 @@
     </div>
   </div>
 
-  <!-- ==================== 모달 5: 트리 맵 노드 상세 편집 / 하위 가지 추가 ==================== -->
+  <!-- ==================== 모달 5: 트리 맵 노드 상세 편집 / 하위 노드 추가 ==================== -->
   <div id="modal-tree-node" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -638,26 +665,26 @@
 
   <script>
     /* ==========================================================================
-       1. 분야별 제1원리 탐구 렌즈 정의
+       1. 분야별 제1원리 탐구 렌즈 정의 (2단계 역설계 분해 <-> 3단계 인과 재조립 반영)
        ========================================================================== */
     const DOMAIN_CONFIG = {
       investing: {
         id: 'investing',
         label: '투자·시장시스템',
         icon: '📈',
-        heuristic: '핵심 관점: "단기 가격 소음과 대중 심리를 제거했을 때, 자본 흐름·가치 창출·비대칭 리스크를 지배하는 구조적 불변량은 무엇인가?"',
-        step1Desc: '1급 자료(재무·역사적 사이클·원전)를 기록하고, 시장 국면이 바뀌어도 반복되는 불변 교집합(Level 1)을 추출하세요.',
-        step2Desc: '불변 교집합 이면의 유동성·인간 편향·복리/파산 확률 등 더 이상 쪼갤 수 없는 근본 전제 분해 단위(Level 2)를 도출하세요.',
-        step3Desc: '2단계 분해 단위를 [작동 조건(If) → 인과 메커니즘 → 발현 결과(Then)] 구조로 역설계하세요.',
-        step4Desc: '유동성 경색·강제 청산 등 메커니즘이 붕괴하는 반증 조건을 명시하고 최종 제1원리를 확정하세요.',
+        heuristic: '핵심 관점: "단기 가격 소음과 대중 심리를 겉껍질부터 벗겨 내렸을 때, 자본 흐름·가치 창출·비대칭 리스크를 지배하는 원자 단위 전제와 인과 연쇄는 무엇인가?"',
+        step1Desc: '1급 자료(재무·역사적 사이클·원전)를 수집하고, 시장 국면이 바뀌어도 반복되는 불변 교집합(Level 1)을 추출하세요.',
+        step2Desc: '1단계의 현상과 불변 교집합을 겉껍질부터 한 단계씩 거슬러 내려가며, 더 이상 쪼갤 수 없는 최소 원자 단위(근본 전제)까지 순차적으로 역설계 분해하세요.',
+        step3Desc: '2단계에서 바닥까지 분해해 낸 원자 단위들을 출발점(원인)으로 삼아, [발동 조건(원인) → 순차적 인과 과정 → 최종 발현 결과]의 순차적 인과관계로 재조립하세요.',
+        step4Desc: '유동성 경색·강제 청산 등 3단계 인과 연쇄가 붕괴하는 반증 조건을 검증하고 최종 제1원리를 확정하세요.',
         placeholders: {
-          source: '예: 조지 소로스 — 시장 참여자의 편향된 인식이 펀더멘털 자체를 변화시키는 이중 피드백 루프',
+          source: '예: 조지 소로스 《금융의 연금술》 — 참여자의 편향된 인식이 펀더멘털 자체를 변화시키는 이중 피드백 루프',
           invariant: '예: 인식과 펀더멘털의 상호 피드백(재귀성)에 의한 자기강화',
           premise: '예: 주가는 기업 가치의 수동적 거울이 아니라, 주가 상승 자체가 자본조달 비용을 낮춰 실제 펀더멘털을 개선시킨다.',
           condition: '예: 혁신 내러티브 확산 + 유동성 공급 증가로 자본조달 비용이 급락할 때',
-          process: '예: 주가 상승 → 유리한 자본조달 및 인재 유치 → 실제 실적 성장 → 내러티브 정당화',
+          process: '예: 주가 상승 → 유리한 자본조달 및 인재 유치 → 실제 실적 성장 가속 → 내러티브 정당화',
           outcome: '예: 펀더멘털과 주가가 동반 상승하는 자기강화 추세 형성 후 임계점 돌파 시 반전',
-          falsification: '예: 중앙은행의 무제한 유동성 개입으로 가격 발견 기능이 정지된 통제 시장에서는 작동 지연',
+          falsification: '예: 중앙은행의 무제한 유동성 개입으로 가격 발견 기능이 정지된 통제 시장에서는 인과 연쇄 작동 지연',
           finalPrinciple: '예: 시장은 균형으로 수렴하는 기계가 아니라 인식과 펀더멘털이 서로를 증폭시키는 반사적 시스템이다.'
         }
       },
@@ -665,10 +692,10 @@
         id: 'philosophy',
         label: '철학·인문',
         icon: '🏛️',
-        heuristic: '핵심 관점: "권위·관습·수사적 표현을 모두 지웠을 때, 논리적 모순 없이 끝까지 살아남는 개념의 본질과 인식 조건은 무엇인가?"',
-        step1Desc: '원전과 핵심 사상을 기록하고, 시대와 학파를 초월해 공통으로 남는 불변 교집합을 추출하세요.',
-        step2Desc: '각 불변 교집합 아래에 "왜 필연적인가?"를 파고들어 더 이상 쪼갤 수 없는 근본 전제를 도출하세요.',
-        step3Desc: '근본 전제가 실제 사고와 판단에서 작동하는 [조건 → 논리 메커니즘 → 결과]를 역설계하세요.',
+        heuristic: '핵심 관점: "권위·관습·수사적 표현을 한 꺼풀씩 벗겨 냈을 때, 논리적 모순 없이 남는 최소 공리(원자 전제)와 필연적 귀결의 인과 구조는 무엇인가?"',
+        step1Desc: '원전과 핵심 사상을 기록하고, 시대와 학파를 초월해 공통으로 남는 불변 교집합(Level 1)을 추출하세요.',
+        step2Desc: '1단계의 불변 교집합에서 "왜 필연적인가?"를 순차적으로 파고들어, 더 이상 쪼갤 수 없는 최소 공리(근본 전제)까지 역설계 분해하세요.',
+        step3Desc: '2단계에서 분해한 최소 공리를 출발점으로 삼아, [인식 조건(원인) → 논리적 인과 과정 → 판단/행동 결과]로 순차 재조립하세요.',
         step4Desc: '자기모순이나 극단적 반례가 발생하는 경계 조건을 점검하고 최종 철학 원리를 확정하세요.',
         placeholders: {
           source: '예: 소크라테스 문답법 — 상대의 정의에서 내적 모순을 이끌어내 무지를 자각시킴',
@@ -683,12 +710,12 @@
       },
       biomechanics: {
         id: 'biomechanics',
-        label: '신체·역학',
+        label: '신체·역학(스포츠)',
         icon: '⚡',
-        heuristic: '핵심 관점: "겉으로 드러난 자세(폼)를 걷어냈을 때, 지면반력·관절 정렬·근막 장력이 힘을 생성하고 전달하는 물리적 원리는 무엇인가?"',
-        step1Desc: '움직임 관찰 데이터와 해부학 팩트를 모으고, 체형이 달라도 공통으로 나타나는 역학적 불변 교집합을 추출하세요.',
-        step2Desc: '작용-반작용, 토크, 신장-단축 주기(SSC) 등 신체를 지배하는 물리·생리학적 분해 단위를 도출하세요.',
-        step3Desc: '근본 역학 전제를 [신체 세팅 조건 → 운동 사슬 전달 메커니즘 → 출력 결과]로 역설계하세요.',
+        heuristic: '핵심 관점: "겉으로 드러난 자세(폼)를 한 꺼풀씩 분해했을 때, 지면반력·관절 정렬·근막 장력이 힘을 생성하고 전달하는 최소 역학 단위와 인과 사슬은 무엇인가?"',
+        step1Desc: '움직임 관찰 데이터와 해부학 팩트를 모으고, 체형이 달라도 공통으로 나타나는 역학적 불변 교집합(Level 1)을 추출하세요.',
+        step2Desc: '1단계의 움직임 현상을 겉동작에서 관절·근막·지면반력 순으로 순차 분해하여 최소 물리 단위(근본 전제)까지 역설계하세요.',
+        step3Desc: '2단계의 최소 물리 단위를 출발점으로 삼아, [신체 세팅 조건(원인) → 운동 사슬 인과 전달 → 출력 결과]로 순차 재조립하세요.',
         step4Desc: '가동성 제한·피로 누적·보상 작용이 발생하는 부상 경계 조건을 명시하고 최종 움직임 원리를 확정하세요.',
         placeholders: {
           source: '예: 지면반력(GRF) 벡터 — 말단 분절의 속도는 중심부의 감속과 지면 지지에서 생성됨',
@@ -705,10 +732,10 @@
         id: 'business',
         label: '비즈니스·일반',
         icon: '🧭',
-        heuristic: '핵심 관점: "기존 관행과 유행 도구를 지웠을 때, 고객의 본질적 욕구와 가치 교환을 성립시키는 최소 단위의 인과 구조는 무엇인가?"',
-        step1Desc: '현장 데이터와 성공·실패 사례를 기록하고, 업종과 시대를 넘어 반복되는 가치 창출의 불변 교집합을 추출하세요.',
-        step2Desc: '원자재 비용 하한선, 고객의 시간·불확실성 마찰 등 시스템을 지배하는 근본 분해 단위를 도출하세요.',
-        step3Desc: '근본 분해 단위를 [시장/고객 조건 → 시스템 메커니즘 → 가치 창출 결과]로 역설계하세요.',
+        heuristic: '핵심 관점: "기존 관행과 유행 도구를 한 꺼풀씩 벗겨 냈을 때, 고객의 본질적 욕구와 가치 교환을 성립시키는 최소 원가·마찰 단위와 인과 구조는 무엇인가?"',
+        step1Desc: '현장 데이터와 성공·실패 사례를 기록하고, 업종과 시대를 넘어 반복되는 가치 창출의 불변 교집합(Level 1)을 추출하세요.',
+        step2Desc: '1단계의 현상을 관행적 포장부터 벗겨 원자재 비용·시간 마찰 등 더 이상 쪼갤 수 없는 최소 단위(근본 전제)까지 순차 역설계 분해하세요.',
+        step3Desc: '2단계에서 도출한 최소 단위를 출발점으로 삼아, [시장/고객 조건(원인) → 시스템 인과 과정 → 가치 창출 결과]로 순차 재조립하세요.',
         step4Desc: '단위 경제성 붕괴·전환 비용 장벽 등 모델이 실패하는 반례 조건을 검증하고 최종 원리를 확정하세요.',
         placeholders: {
           source: '예: 배터리 팩 분해 — 완제품 시장가가 아닌 구성 원자재 시세 합산 기준으로 원가 하한선 도출',
@@ -747,10 +774,10 @@
     }
 
     /* ==========================================================================
-       3. 상태 관리 및 로컬스토리지 영구 저장 (`principle_os_v2_data`)
+       3. 상태 관리 및 로컬스토리지 영구 저장 (`principle_os_v3_1_data`)
        ========================================================================== */
-    const STORAGE_KEY_DATA = 'principle_os_v2_data';
-    const STORAGE_KEY_API = 'principle_os_v2_api_key';
+    const STORAGE_KEY_DATA = 'principle_os_v3_1_data';
+    const STORAGE_KEY_API = 'principle_os_v3_1_api_key';
 
     let state = {
       topics: [],
@@ -763,7 +790,7 @@
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
-    function buildDefaultTopic() {
+    function buildDefaultTopic(domainId = 'investing', customTitle = '') {
       const inv1 = createId('inv');
       const inv2 = createId('inv');
       const prm1 = createId('prm');
@@ -772,26 +799,26 @@
 
       return {
         id: createId('topic'),
-        domain: 'investing',
-        title: '조지 소로스 재귀성 이론과 시장 가격 형성 원리',
+        domain: domainId,
+        title: customTitle || '조지 소로스 재귀성(Reflexivity)과 동적 균형 원리',
         sources: [
-          { id: createId('src'), text: '조지 소로스 《금융의 연금술》: 참여자의 편향된 인식이 펀더멘털 자체를 변화시키는 이중 피드백 루프' },
-          { id: createId('src'), text: '역사적 버블과 붕괴 사례(1929, 2000, 2008): 신용 팽창과 강제 청산의 비대칭 속도' }
+          { id: createId('src'), text: '조지 소로스 《금융의 연금술》: 시장 참여자의 불완전한 인식이 객관적 펀더멘털 자체를 변화시키는 이중 피드백 함수' },
+          { id: createId('src'), text: '역사적 자산 버블과 붕괴 사이클(1929, 2000, 2008): 신용 팽창의 점진성과 강제 청산의 비대칭 속도' }
         ],
         invariants: [
-          { id: inv1, text: '인식과 펀더멘털의 상호 피드백(재귀성)에 의한 자기강화' },
-          { id: inv2, text: '레버리지와 유동성 임계점 도달 시 발생하는 비선형 추세 전환' }
+          { id: inv1, text: '인식 함수와 참여 함수의 상호 피드백(재귀성)에 의한 자기강화' },
+          { id: inv2, text: '신용 레버리지와 유동성 임계점 도달 시 발생하는 비선형 추세 반전' }
         ],
         premises: [
-          { id: prm1, parentInvariantId: inv1, text: '주가는 기업 가치의 수동적 거울이 아니라, 주가 상승 자체가 자본조달 비용을 낮춰 실제 펀더멘털을 개선시킨다.' },
-          { id: prm2, parentInvariantId: inv1, text: '추세가 지속될수록 참여자의 확증편향이 커지며, 실제 펀더멘털 개선 속도보다 기대치 상승 속도가 앞지른다.' },
-          { id: prm3, parentInvariantId: inv2, text: '레버리지가 극대화된 시스템에서는 신규 매수 여력이 고갈된 상태에서 작은 유동성 충격만으로도 연쇄 마진콜이 촉발된다.' }
+          { id: prm1, parentInvariantId: inv1, text: '[분해 1단계→원자단위] 주가는 기업 가치의 수동적 거울이 아니라, 주가 상승 자체가 자본조달 비용을 낮춰 실제 펀더멘털을 개선시킨다.' },
+          { id: prm2, parentInvariantId: inv1, text: '[분해 2단계→원자단위] 추세가 지속될수록 참여자의 확증편향이 커지며, 펀더멘털 개선 속도보다 기대치 상승 속도가 앞지른다.' },
+          { id: prm3, parentInvariantId: inv2, text: '[분해 1단계→원자단위] 레버리지가 극대화된 시스템에서는 신규 매수 여력이 고갈된 상태에서 작은 유동성 충격만으로도 연쇄 마진콜이 촉발된다.' }
         ],
         mechanisms: [
           {
             id: createId('mec'),
             parentId: prm1,
-            premiseLabel: '주가는 기업 가치의 수동적 거울이 아니라, 주가 상승 자체가 자본조달 비용을 낮춰 실제 펀더멘털을 개선시킨다.',
+            premiseLabel: '[분해 1단계→원자단위] 주가는 기업 가치의 수동적 거울이 아니라, 주가 상승 자체가 자본조달 비용을 낮춰 실제 펀더멘털을 개선시킨다.',
             condition: '혁신 내러티브 확산 + 유동성 공급 증가로 자본조달 비용이 급락할 때',
             process: '주가 상승 → 유리한 유상증자·회사채 발행 및 인재 유치 → 실제 실적 성장 가속 → 내러티브 정당화',
             outcome: '초기 저평가 구간을 넘어 펀더멘털과 주가가 동반 상승하는 자기강화적 추세 형성'
@@ -799,17 +826,17 @@
           {
             id: createId('mec'),
             parentId: prm3,
-            premiseLabel: '레버리지가 극대화된 시스템에서는 신규 매수 여력이 고갈된 상태에서 작은 유동성 충격만으로도 연쇄 마진콜이 촉발된다.',
+            premiseLabel: '[분해 1단계→원자단위] 레버리지가 극대화된 시스템에서는 신규 매수 여력이 고갈된 상태에서 작은 유동성 충격만으로도 연쇄 마진콜이 촉발된다.',
             condition: '신용융자·파생 레버리지 비율이 역사적 상단에 도달하고 변동성이 확대될 때',
             process: '가격 하락 → 담보가치 부족으로 기계적 강제 청산 발동 → 호가 공백 속 추가 급락 → 연쇄 청산',
             outcome: '상승에 걸린 시간보다 훨씬 빠른 속도로 수직 급락하는 비선형 추세 붕괴 발생'
           }
         ],
         falsifications: [
-          { id: createId('fal'), text: '중앙은행의 무제한 유동성 공급으로 담보가치 하락을 인위적으로 차단하거나 가격 발견 기능이 동결된 시장에서는 작동 지연' }
+          { id: createId('fal'), text: '중앙은행의 무제한 유동성 공급으로 담보가치 하락을 인위적으로 차단하거나 가격 발견 기능이 동결된 통제 시장에서는 인과 연쇄 작동 지연' }
         ],
         finalPrinciples: [
-          { id: createId('fin'), text: '시장은 균형으로 수렴하는 기계가 아니라 인식과 펀더멘털이 서로를 증폭시키는 반사적 시스템이며, 추세의 끝은 자기강화적 레버리지가 한계점에 도달할 때 온다.' }
+          { id: createId('fin'), text: '시장은 정적 균형으로 수렴하는 기계가 아니라 인식과 펀더멘털이 서로를 증폭시키는 반사적 시스템이며, 추세의 붕괴는 자기강화적 레버리지가 한계점에 도달할 때 필연적으로 발생한다.' }
         ],
         aiAdvice: { 1: '', 2: '', 3: '', 4: '' }
       };
@@ -854,7 +881,9 @@
 
     function loadState() {
       try {
-        const rawData = localStorage.getItem(STORAGE_KEY_DATA);
+        const rawData = localStorage.getItem(STORAGE_KEY_DATA)
+          || localStorage.getItem('principle_os_v3_data')
+          || localStorage.getItem('principle_os_v2_data');
         if (rawData) {
           const parsed = JSON.parse(rawData);
           if (parsed && Array.isArray(parsed.topics) && parsed.topics.length > 0) {
@@ -862,18 +891,6 @@
             state.activeTopicId = state.topics.some(t => t.id === parsed.activeTopicId)
               ? parsed.activeTopicId
               : state.topics[0].id;
-            return;
-          }
-        }
-        // 이전 v2.8 키 호환 마이그레이션
-        const legacyTopics = localStorage.getItem('principle_os_v2_8_topics');
-        const legacyActive = localStorage.getItem('principle_os_v2_8_active');
-        if (legacyTopics) {
-          const parsedLegacy = JSON.parse(legacyTopics);
-          if (Array.isArray(parsedLegacy) && parsedLegacy.length > 0) {
-            state.topics = parsedLegacy.map(normalizeTopic);
-            state.activeTopicId = state.topics.some(t => t.id === legacyActive) ? legacyActive : state.topics[0].id;
-            saveState();
             return;
           }
         }
@@ -904,7 +921,7 @@
     }
 
     /* ==========================================================================
-       4. 안정화된 결정론적 자동 높이 조절 (무한 루프 및 가로 팽창 차단)
+       4. 안정화된 자동 높이 조절
        ========================================================================== */
     function autoResize(el) {
       if (!el || !el.isConnected) return;
@@ -921,38 +938,49 @@
     }
 
     /* ==========================================================================
-       5. API 키 정제 및 Google Gemini API 호출 (gemini-3.8-flash)
+       5. v3.1 API 키 정제 및 Dual-Mode 인증 (AQ.* 헤더 전용 vs AIza* 쿼리 파라미터)
        ========================================================================== */
     function sanitizeApiKey(raw) {
       if (!raw) return '';
       const str = String(raw);
       const tokenMatch = str.match(/(?:AQ\.[A-Za-z0-9._-]+|AIza[A-Za-z0-9._-]+)/);
       if (tokenMatch) {
-        return tokenMatch[0].replace(/[^\x21-\x7E]/g, '');
+        return tokenMatch[0].replace(/[^\x21-\x7E]/g, '').trim();
       }
-      return str.replace(/[^\x21-\x7E]/g, '');
+      return str.replace(/[^\x21-\x7E]/g, '').trim();
     }
 
     function getStoredApiKey() {
-      const key = localStorage.getItem(STORAGE_KEY_API) || localStorage.getItem('principle_os_v2_8_api_key') || '';
+      const key = localStorage.getItem(STORAGE_KEY_API)
+        || localStorage.getItem('principle_os_v3_api_key')
+        || localStorage.getItem('principle_os_v2_api_key')
+        || '';
       return sanitizeApiKey(key);
+    }
+
+    function isHeaderOnlyKey(apiKey) {
+      return apiKey.startsWith('AQ.') || apiKey.length > 45;
+    }
+
+    function updateLiveKeyPreviewBadge(rawVal) {
+      const clean = sanitizeApiKey(rawVal);
+      const badge = document.getElementById('api-key-badge');
+      if (!badge) return;
+      if (!clean) {
+        badge.textContent = '미설정';
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200';
+        return;
+      }
+      const modeText = isHeaderOnlyKey(clean) ? 'AQ.* 헤더 인증 모드' : 'AIza* 쿼리 인증 모드';
+      badge.textContent = `${modeText} · ${clean.length}자`;
+      badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
     }
 
     function refreshApiKeyBadge() {
       const key = getStoredApiKey();
       const input = document.getElementById('api-key-input');
-      const badge = document.getElementById('api-key-badge');
       if (input && input.value !== key) input.value = key;
-      if (badge) {
-        if (key) {
-          const label = key.startsWith('AQ.') ? '신규 키(AQ.*)' : (key.startsWith('AIza') ? '표준 키(AIza)' : '사용자 키');
-          badge.textContent = `${label} · ${key.length}자`;
-          badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-        } else {
-          badge.textContent = '미설정';
-          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200';
-        }
-      }
+      updateLiveKeyPreviewBadge(key);
     }
 
     function saveSanitizedApiKey() {
@@ -967,12 +995,14 @@
       }
       localStorage.setItem(STORAGE_KEY_API, clean);
       refreshApiKeyBadge();
-      showToast(`API 키가 정제되어 저장되었습니다 (${clean.length}자).`);
+      const modeLabel = isHeaderOnlyKey(clean) ? 'x-goog-api-key 헤더 전용 모드' : 'URL 쿼리 인증 모드';
+      showToast(`API 키가 저장되었습니다 (${clean.length}자 · ${modeLabel}).`);
     }
 
     function clearSavedApiKey() {
       localStorage.removeItem(STORAGE_KEY_API);
-      localStorage.removeItem('principle_os_v2_8_api_key');
+      localStorage.removeItem('principle_os_v3_api_key');
+      localStorage.removeItem('principle_os_v2_api_key');
       document.getElementById('api-key-input').value = '';
       document.getElementById('api-test-output').classList.add('hidden');
       refreshApiKeyBadge();
@@ -1002,32 +1032,40 @@
       }
 
       const model = 'gemini-3.8-flash';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const maxAttempts = 2;
+      const baseEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const useHeaderAuth = isHeaderOnlyKey(apiKey);
 
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const requestUrl = useHeaderAuth
+        ? baseEndpoint
+        : `${baseEndpoint}?key=${encodeURIComponent(apiKey)}`;
+
+      const requestHeaders = useHeaderAuth
+        ? { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' }
+        : { 'Content-Type': 'application/json' };
+
+      const backoffDelays = [0, 2000, 4000];
+
+      for (let attempt = 0; attempt < backoffDelays.length; attempt++) {
+        const delayMs = backoffDelays[attempt];
+        if (delayMs > 0) {
+          if (onProgress) {
+            onProgress(`서버 혼잡(HTTP 503) / 시간 초과 감지 — ${delayMs / 1000}초 대기 후 재시도 (${attempt + 1}/3)...`);
+          }
+          await new Promise(r => setTimeout(r, delayMs));
+        }
+
         if (onProgress) {
-          onProgress(attempt === 1
-            ? 'models/gemini-3.8-flash 연결 시도 중 (제한시간 10초)...'
-            : '서버 혼잡(HTTP 503) 감지 — 2초 대기 후 1회 재시도 중...'
-          );
+          const authDesc = useHeaderAuth ? 'x-goog-api-key 헤더 인증' : '쿼리 키 인증';
+          onProgress(`models/${model} 호출 중 (${authDesc} · 시도 ${attempt + 1}/3 · 제한시간 10초)...`);
         }
 
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 10000);
 
         try {
-          const headers = {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          };
-          if (apiKey.startsWith('AQ.')) {
-            headers['Authorization'] = `Bearer ${apiKey}`;
-          }
-
-          const res = await fetch(url, {
+          const res = await fetch(requestUrl, {
             method: 'POST',
-            headers,
+            headers: requestHeaders,
             body: JSON.stringify({
               contents: [{ parts: [{ text: promptText }] }],
               generationConfig: {
@@ -1047,12 +1085,16 @@
             if (!cleanedReply) {
               return { ok: false, status: res.status, message: '서버에서 빈 응답이 반환되었습니다.' };
             }
-            return { ok: true, status: res.status, text: cleanedReply };
+            return {
+              ok: true,
+              status: res.status,
+              text: cleanedReply,
+              authMode: useHeaderAuth ? 'x-goog-api-key 헤더' : 'URL 쿼리 키'
+            };
           }
 
           const detail = data?.error?.message || res.statusText || 'API 오류';
 
-          // HTTP 429 무료 한도 초과 -> 즉시 중단 (불필요한 재시도 차단)
           if (res.status === 429) {
             return {
               ok: false,
@@ -1061,31 +1103,39 @@
             };
           }
 
-          // HTTP 503 일시적 트래픽 혼잡 -> 2초 대기 후 1회 재시도
-          if (res.status === 503 && attempt < maxAttempts) {
-            if (onProgress) onProgress('서버 일시 혼잡(HTTP 503) — 2초 후 1회 재시도합니다...');
-            await new Promise(r => setTimeout(r, 2000));
+          if (res.status === 401 || res.status === 400 || res.status === 403 || res.status === 404) {
+            return {
+              ok: false,
+              status: res.status,
+              message: `[HTTP ${res.status} / 모델: ${model} / 방식: ${useHeaderAuth ? 'x-goog-api-key 헤더' : 'URL 쿼리'}]\n사유: ${detail}`
+            };
+          }
+
+          if (res.status === 503 && attempt < backoffDelays.length - 1) {
             continue;
           }
 
           return {
             ok: false,
             status: res.status,
-            message: `[HTTP ${res.status} / 모델: ${model}]\n사유: ${detail}`
+            message: `[HTTP ${res.status} / 모델: ${model} / 시도 ${attempt + 1}/3]\n사유: ${detail}`
           };
         } catch (err) {
           clearTimeout(timer);
           if (err.name === 'AbortError') {
+            if (attempt < backoffDelays.length - 1) {
+              continue;
+            }
             return {
               ok: false,
               status: 408,
-              message: '요청 제한 시간(10초)이 초과되었습니다. 네트워크 상태를 확인하거나 아래 채팅 질문 복사 기능을 이용해 주세요.'
+              message: '요청 제한 시간(10초)이 3회 연속 초과되었습니다. 네트워크 상태를 확인하거나 아래 채팅 질문 복사 기능을 이용해 주세요.'
             };
           }
           return {
             ok: false,
             status: 0,
-            message: `네트워크/연결 예외: ${err.message}`
+            message: `네트워크 연결 예외: ${err.message}`
           };
         }
       }
@@ -1107,7 +1157,7 @@
       btn.textContent = '⏳ 연결 확인 중...';
       out.className = 'rounded-xl p-3.5 text-xs safe-wrap border bg-slate-50 border-slate-200 text-slate-700';
 
-      const result = await callGeminiFlash('한 줄로 "Principle OS v2.9 연결 정상!"이라고만 답해줘.', (msg) => {
+      const result = await callGeminiFlash('한 줄로 "Principle OS v3.1 연결 정상!"이라고만 답해줘.', (msg) => {
         out.textContent = msg;
       });
 
@@ -1116,21 +1166,27 @@
 
       if (result.ok) {
         out.className = 'rounded-xl p-3.5 text-xs safe-wrap border bg-emerald-50 border-emerald-200 text-emerald-900 font-bold';
-        out.textContent = `✅ 연결 성공! (정제 키 ${key.length}자 / models/gemini-3.8-flash)\n응답: ${result.text}`;
+        out.textContent = `✅ 연결 성공! (정제 키 ${key.length}자 / ${result.authMode} / models/gemini-3.8-flash)\n응답: ${result.text}`;
       } else {
-        out.className = 'rounded-xl p-3.5 text-xs safe-wrap border bg-rose-50 border-rose-200 text-rose-800';
-        out.textContent = `❌ 연결 실패 (키 ${key.length}자)\n${result.message}`;
+        out.className = 'rounded-xl p-3.5 text-xs safe-wrap border bg-rose-50 border-rose-200 text-rose-800 space-y-2.5';
+        out.innerHTML = `
+          <div class="safe-wrap">❌ 연결 실패 (정제 키 ${key.length}자)\n${escapeHtml(result.message)}</div>
+          <button type="button" onclick="copyFullProjectPrompt()"
+            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shadow-xs transition">
+            📋 지금 바로 채팅용 질문 복사하기
+          </button>
+        `;
       }
     }
 
     /* ==========================================================================
-       6. 2단계 분해단위 -> 3단계 역설계 자동화 (중복 누적 완전 방지)
+       6. 2단계 최소 분해단위(역설계) -> 3단계 순차적 인과 연쇄 재조립 자동화
        ========================================================================== */
     function formatMechanismOneLine(mec) {
       const parts = [];
-      if (mec.condition?.trim()) parts.push(`[조건] ${mec.condition.trim()}`);
-      if (mec.process?.trim()) parts.push(`[메커니즘] ${mec.process.trim()}`);
-      if (mec.outcome?.trim()) parts.push(`[결과] ${mec.outcome.trim()}`);
+      if (mec.condition?.trim()) parts.push(`[발동조건] ${mec.condition.trim()}`);
+      if (mec.process?.trim()) parts.push(`[인과과정] ${mec.process.trim()}`);
+      if (mec.outcome?.trim()) parts.push(`[발현결과] ${mec.outcome.trim()}`);
       return parts.join(' → ');
     }
 
@@ -1144,7 +1200,7 @@
         existing.premiseLabel = cleanTextOutput(premise.text) || '(분해 단위 미입력)';
         saveState();
         renderAll();
-        showToast('이미 3단계 역설계 카드와 연결되어 있습니다. 연결 전제 라벨을 최신화했습니다.');
+        showToast('이미 3단계 인과 조립 카드와 연결되어 있습니다. 연결 전제를 최신화했습니다.');
         if (scrollToCard) {
           requestAnimationFrame(() => {
             document.getElementById(`mec-box-${existing.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1165,7 +1221,7 @@
 
       saveState();
       renderAll();
-      showToast('⚙️ 2단계 분해단위가 3단계 역설계 카드로 자동 연결되었습니다.');
+      showToast('⚙️ 2단계 최소 분해단위가 3단계 순차 인과 조립 카드로 연결되었습니다.');
 
       if (scrollToCard) {
         requestAnimationFrame(() => {
@@ -1179,7 +1235,7 @@
       const validPremises = topic.premises.filter(p => p.text && p.text.trim());
 
       if (validPremises.length === 0) {
-        showToast('먼저 STEP 2에서 분해 단위(근본 전제)를 1개 이상 입력해 주세요.');
+        showToast('먼저 STEP 2에서 최소 분해 단위(역설계 전제)를 1개 이상 입력해 주세요.');
         return;
       }
 
@@ -1209,9 +1265,9 @@
       renderAll();
 
       if (added > 0) {
-        showToast(`⚡ ${added}개의 새 역설계 카드가 생성되었습니다! (기존 ${synced}개 동기화 완료)`);
+        showToast(`⚡ ${added}개의 새 인과 조립 카드가 생성되었습니다! (기존 ${synced}개 동기화 완료)`);
       } else {
-        showToast(`모든 2단계 분해단위(${synced}개)가 이미 3단계 역설계 카드와 연결되어 있습니다.`);
+        showToast(`모든 2단계 분해단위(${synced}개)가 이미 3단계 인과 조립 카드와 연결되어 있습니다.`);
       }
     }
 
@@ -1222,24 +1278,24 @@
       if (!mec) return '';
 
       const linkedPrm = topic.premises.find(p => p.id === mec.parentId);
-      const premiseText = linkedPrm ? linkedPrm.text.trim() : (mec.premiseLabel || '(전제 미입력)');
+      const premiseText = linkedPrm ? linkedPrm.text.trim() : (mec.premiseLabel || '(분해 단위 미입력)');
 
-      return `안녕하세요! Principle OS v2.9에서 다음 제1원리 분해 단위를 실제 작동 메커니즘으로 역설계하려고 합니다.
+      return `안녕하세요! Principle OS v3.1에서 2단계 역설계로 도출한 최소 분해 단위를 3단계 순차적 인과 연쇄로 재조립하려고 합니다.
 
 ■ 탐구 주제: ${topic.title}
 ■ 탐구 분야: ${domain.label}
-■ 역설계 대상 분해 단위(근본 전제): ${premiseText}
+■ 2단계 최소 분해 단위(출발 원인): ${premiseText}
 
-위 근본 전제가 현실에서 작동하는 인과 구조를 아래 3가지 항목으로 간결하고 명확하게 역설계해 주세요:
-1) 작동 조건 (If / 변수): 어떤 조건이 갖춰질 때 이 원리가 발동하는가?
-2) 인과 메커니즘 (How / 작동 원리): 내부에서 어떤 연쇄 작용(A → B → C)이 일어나는가?
-3) 발현 결과 (Then / 출력): 최종적으로 어떤 구체적 결과와 패턴이 관측되는가?`;
+위 최소 분해 단위를 출발점(원인)으로 삼아, 현실에서 작동하는 순차적 인과관계를 아래 3가지 단계로 간결하고 명확하게 재조립해 주세요:
+1) 발동 조건 (원인 · If): 어떤 변수나 환경 조건이 갖춰질 때 이 원자 전제가 작동하기 시작하는가?
+2) 순차적 인과 과정 (과정 · How): 내부에서 어떤 인과 연쇄(1단계 → 2단계 → 3단계)가 순차적으로 일어나는가?
+3) 최종 발현 결과 (결과 · Then): 그 인과 연쇄의 끝에서 최종적으로 어떤 결과와 패턴이 관측되는가?`;
     }
 
     function copySinglePremisePrompt(mecId) {
       const text = buildSinglePremisePrompt(mecId);
       if (!text) return;
-      copyTextSafe(text, '이 전제의 역설계 질문이 복사되었습니다! 채팅창에 바로 붙여넣으세요.');
+      copyTextSafe(text, '이 단위의 인과 조립 질문이 복사되었습니다! 채팅창에 바로 붙여넣으세요.');
     }
 
     async function generateSinglePremiseAiDraft(mecId) {
@@ -1252,21 +1308,21 @@
       if (btn) btn.disabled = true;
       if (statusBox) {
         statusBox.classList.remove('hidden');
-        statusBox.innerHTML = `<span class="text-indigo-700 font-semibold">⏳ gemini-3.8-flash가 이 전제의 역설계 초안을 작성 중...</span>`;
+        statusBox.innerHTML = `<span class="text-indigo-700 font-semibold">⏳ gemini-3.8-flash가 순차적 인과 연쇄 초안을 조립 중...</span>`;
       }
 
       const linkedPrm = topic.premises.find(p => p.id === mec.parentId);
       const premiseText = linkedPrm ? linkedPrm.text.trim() : (mec.premiseLabel || '');
       const domain = DOMAIN_CONFIG[topic.domain] || DOMAIN_CONFIG.investing;
 
-      const prompt = `당신은 제1원리 역설계 전문가입니다.
+      const prompt = `당신은 제1원리 인과 재조립 전문가입니다.
 주제: "${topic.title}" (분야: ${domain.label})
-근본 전제: "${premiseText}"
+2단계 역설계로 도출된 최소 분해 단위(원인): "${premiseText}"
 
-위 전제를 현실에서 작동하는 역설계 메커니즘으로 분해해 반드시 아래 3가지 태그 형식으로만 깔끔한 한국어 평문으로 출력하세요 (마크다운 기호 ** 나 ### 사용 금지):
-[IF] 작동 조건 및 트리거 변수
-[HOW] 내부 인과 메커니즘 (A → B → C 작동 원리)
-[THEN] 최종 발현 결과 및 관측 출력`;
+위 최소 분해 단위를 출발점으로 삼아 현실에서 작동하는 순차적 인과 연쇄를 반드시 아래 3가지 태그 형식으로만 깔끔한 한국어 평문으로 출력하세요 (마크다운 기호 ** 나 ### 사용 금지):
+[IF] 발동 조건 및 초기 원인 변수
+[HOW] 순차적 인과 과정 (A → B → C 인과 연쇄)
+[THEN] 최종 발현 결과 및 관측 패턴`;
 
       const res = await callGeminiFlash(prompt, (msg) => {
         if (statusBox) statusBox.innerHTML = `<span class="text-indigo-700 font-semibold">⏳ ${escapeHtml(msg)}</span>`;
@@ -1290,7 +1346,7 @@
 
         saveState();
         renderAll();
-        showToast('✨ AI 역설계 초안이 깔끔하게 반영되었습니다!');
+        showToast('✨ AI 인과 연쇄 초안이 깔끔하게 조립되었습니다!');
       } else {
         if (statusBox) {
           statusBox.innerHTML = `
@@ -1325,14 +1381,14 @@
       }
       lines.push('');
 
-      lines.push('[STEP 1-B & STEP 2. 불변 교집합 → 제1원리 분해 단위 트리]');
+      lines.push('[STEP 1-B 불변 교집합 → STEP 2 최소 단위 순차 분해(역설계)]');
       if (topic.invariants.length) {
         topic.invariants.forEach((inv, idx) => {
           lines.push(`  • 불변 교집합 ${idx + 1}: ${inv.text.trim() || '(미입력)'}`);
           const kids = topic.premises.filter(p => p.parentInvariantId === inv.id);
           if (kids.length) {
             kids.forEach((k, kIdx) => {
-              lines.push(`    └─ 분해단위 ${idx + 1}-${kIdx + 1}: ${k.text.trim() || '(미입력)'}`);
+              lines.push(`    └─ 역설계 분해단위 ${idx + 1}-${kIdx + 1}: ${k.text.trim() || '(미입력)'}`);
             });
           }
         });
@@ -1341,20 +1397,20 @@
       }
       lines.push('');
 
-      lines.push('[STEP 3. 역설계 메커니즘 (If → Mechanism → Then)]');
+      lines.push('[STEP 3. 순차적 인과 연쇄 재조립 (발동조건 → 인과과정 → 발현결과)]');
       if (topic.mechanisms.length) {
         topic.mechanisms.forEach((m, i) => {
-          lines.push(`  • 역설계 #${i + 1}${m.premiseLabel ? ` (연결 전제: ${m.premiseLabel})` : ''}`);
-          if (m.condition?.trim()) lines.push(`    - 작동 조건(If): ${m.condition.trim()}`);
-          if (m.process?.trim()) lines.push(`    - 인과 메커니즘(How): ${m.process.trim()}`);
-          if (m.outcome?.trim()) lines.push(`    - 발현 결과(Then): ${m.outcome.trim()}`);
+          lines.push(`  • 인과 조립 #${i + 1}${m.premiseLabel ? ` (출발 분해단위: ${m.premiseLabel})` : ''}`);
+          if (m.condition?.trim()) lines.push(`    - 발동 조건(원인): ${m.condition.trim()}`);
+          if (m.process?.trim()) lines.push(`    - 순차적 인과 과정: ${m.process.trim()}`);
+          if (m.outcome?.trim()) lines.push(`    - 최종 발현 결과: ${m.outcome.trim()}`);
         });
       } else {
         lines.push('  (미입력)');
       }
       lines.push('');
 
-      lines.push('[STEP 4-A. 반증 · 스트레스 테스트 조건]');
+      lines.push('[STEP 4-A. 반증 시나리오 / 붕괴 경계 조건]');
       const validFal = topic.falsifications.filter(f => f.text.trim());
       if (validFal.length) {
         validFal.forEach((f, i) => lines.push(`  • 반증 조건 ${i + 1}: ${f.text.trim()}`));
@@ -1379,17 +1435,17 @@
       const summary = serializeTopicText(topic);
       const stageInstructions = {
         1: '위 기록의 [STEP 1: 1급 자료 및 불변 교집합]을 검토해 주세요.\n1) 현재 추출한 불변 교집합이 표면적 현상이 아니라 본질적 불변량인지 진단해 주세요.\n2) 놓치고 있는 핵심 불변 교집합 가지 2개를 추가로 제안해 주세요.',
-        2: '위 기록의 [STEP 2: 제1원리 심층 파고들기(근본 전제 분해)]를 검토해 주세요.\n1) 각 불변 교집합 아래의 분해 단위가 더 이상 쪼갤 수 없는 근본 전제까지 내려갔는지 점검해 주세요.\n2) 3단계 역설계에 바로 활용할 수 있는 정교한 분해 단위 후보를 제안해 주세요.',
-        3: '위 기록의 [STEP 2 분해 단위]와 [STEP 3 역설계 메커니즘]을 대조해 주세요.\n1) [작동 조건(If) → 인과 메커니즘(How) → 발현 결과(Then)] 연결에 논리적 비약이나 누락 변수가 없는지 검증해 주세요.\n2) 비어 있거나 보완이 필요한 전제의 역설계 초안을 제시해 주세요.',
-        4: '위 기록의 [STEP 4: 반증 · 스트레스 테스트 및 최종 원리]를 검토해 주세요.\n1) 이 메커니즘이 붕괴하는 가장 치명적인 반례나 경계 조건 2가지를 찾아주세요.\n2) 반증 조건까지 품어 더 단단해진 최종 제1원리 선언문으로 다듬어 주세요.'
+        2: '위 기록의 [STEP 2: 최소 단위 순차 분해(역설계)]를 검토해 주세요.\n1) 1단계 현상과 불변 교집합에서 겉껍질을 벗겨 더 이상 쪼갤 수 없는 최소 원자 단위(근본 전제)까지 충분히 내려갔는지 점검해 주세요.\n2) 중간 단계에서 멈춘 항목이 있다면 바닥의 최소 분해 단위까지 순차적으로 더 쪼개어 제안해 주세요.',
+        3: '위 기록의 [STEP 2 역설계 분해단위]와 [STEP 3 순차적 인과 연쇄 재조립]을 대조해 주세요.\n1) 2단계에서 분해한 최소 원자 단위를 출발점(원인)으로 삼아 [발동 조건(원인) → 순차적 인과 과정 → 최종 발현 결과]가 논리적 비약 없이 연결되었는지 검증해 주세요.\n2) 보완이 필요한 분해 단위의 순차적 인과 연쇄 초안을 제시해 주세요.',
+        4: '위 기록의 [STEP 4: 반증 조건 및 최종 제1원리 확정]을 검토해 주세요.\n1) 3단계에서 조립한 인과 연쇄가 끊어지거나 붕괴하는 가장 치명적인 반례 조건 2가지를 찾아주세요.\n2) 반증 경계 조건까지 품어 더 단단해진 최종 제1원리 선언문으로 다듬어 주세요.'
       };
-      return `안녕하세요! Principle OS v2.9에서 '${topic.title}' 주제의 제1원리를 탐구하고 있습니다.\n\n${summary}\n\n----------------------------------------\n[STEP ${step} AI 코칭 요청]\n${stageInstructions[step]}`;
+      return `안녕하세요! Principle OS v3.1에서 '${topic.title}' 주제의 제1원리를 탐구하고 있습니다.\n\n${summary}\n\n----------------------------------------\n[STEP ${step} AI 코칭 요청]\n${stageInstructions[step]}`;
     }
 
     function buildFullProjectPrompt() {
       const topic = getActiveTopic();
       const summary = serializeTopicText(topic);
-      return `안녕하세요! Principle OS v2.9에서 '${topic.title}' 주제의 전체 원리 트리와 역설계 구조를 작성했습니다.\n\n${summary}\n\n----------------------------------------\n[전체 원리 트리 종합 분석 요청]\n1) ROOT → 불변 교집합(L1) → 분해 단위(L2) → 역설계(L3) → 반증·최종원리(L4)로 이어지는 전체 인과 사슬의 완성도를 평가해 주세요.\n2) 가장 약한 고리(숨겨진 가정)를 지적하고 보완할 최종 제1원리 선언문을 제안해 주세요.`;
+      return `안녕하세요! Principle OS v3.1에서 '${topic.title}' 주제의 [불변 교집합 → 순차 역설계 분해 → 순차 인과 재조립 → 반증·최종원리] 전체 구조를 작성했습니다.\n\n${summary}\n\n----------------------------------------\n[전체 분해·인과 재조립 시스템 종합 분석 요청]\n1) 2단계(현상에서 최소 원자 단위로의 역설계 분해)가 바닥까지 정확히 해체되었는지, 3단계(최소 단위에서 발현 결과로의 순차적 인과 재조립)가 논리적 비약 없이 연결되었는지 평가해 주세요.\n2) 가장 약한 인과 고리를 지적하고 보완할 최종 제1원리 선언문을 제안해 주세요.`;
     }
 
     async function copyTextSafe(text, successMsg) {
@@ -1423,7 +1479,7 @@
     }
 
     function copyFullProjectPrompt() {
-      copyTextSafe(buildFullProjectPrompt(), '전체 원리 트리 + 질문이 복사되었습니다! 채팅창에 바로 붙여넣으세요.');
+      copyTextSafe(buildFullProjectPrompt(), '전체 기록 + 질문이 복사되었습니다! 채팅창에 바로 붙여넣으세요.');
     }
 
     async function requestStageAiCoaching(step) {
@@ -1489,11 +1545,11 @@
             <span class="text-xs font-extrabold text-indigo-900">✨ AI 코치 조언 (STEP ${step})</span>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="openCoachReaderModal(${step})"
-                class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-[11px] font-bold text-indigo-800 border border-indigo-200 transition">
+                class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-[11px] font-bold text-indigo-800 border border-indigo-200 whitespace-nowrap transition">
                 📖 전체 화면으로 크게 읽기
               </button>
               <button type="button" onclick="copyCoachAdvice(${step})"
-                class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 border border-slate-200 transition">
+                class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 border border-slate-200 whitespace-nowrap transition">
                 📋 조언 복사
               </button>
             </div>
@@ -1585,12 +1641,12 @@
         </div>
       `).join('');
 
-      // 6. STEP 2: 불변 교집합별 분해 단위 그룹
+      // 6. STEP 2: 불변 교집합별 순차 분해 단위(역설계) 그룹
       const step2Box = document.getElementById('container-premises-grouped');
       if (topic.invariants.length === 0) {
         step2Box.innerHTML = `
           <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
-            먼저 STEP 1에서 <strong class="text-emerald-700">[+ 추가]</strong> 버튼을 눌러 불변 교집합(Level 1) 가지를 만들어 주세요.
+            먼저 STEP 1에서 <strong class="text-emerald-700">[+ 불변 교집합 추가]</strong> 버튼을 눌러 Level 1 줄기를 만들어 주세요.
           </div>
         `;
       } else {
@@ -1601,11 +1657,11 @@
               <div class="flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <span class="text-[10px] font-black text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded">
-                    상위 가지 L1-${invIdx + 1} · 불변 교집합
+                    분해 대상 L1-${invIdx + 1} · 불변 교집합
                   </span>
                   <button type="button" onclick="addPremiseItem('${inv.id}')"
-                    class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-xs font-extrabold text-white shrink-0 transition">
-                    + 추가
+                    class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-xs font-extrabold text-white shrink-0 whitespace-nowrap transition">
+                    + 하위 분해 단위(역설계) 추가
                   </button>
                 </div>
                 <div id="inv-group-label-${inv.id}" class="text-xs sm:text-sm font-extrabold text-slate-900 w-full safe-wrap">
@@ -1615,14 +1671,14 @@
 
               <div class="space-y-2.5 pl-2.5 border-l-2 border-amber-300">
                 ${children.length === 0 ? `
-                  <div class="text-xs text-slate-400 py-1">하위 분해 단위가 없습니다. 위 [+ 추가] 버튼으로 추가해 주세요.</div>
+                  <div class="text-xs text-slate-400 py-1">분해 단위가 없습니다. 위 [+ 하위 분해 단위(역설계) 추가] 버튼으로 원자 단위까지 파고들어 보세요.</div>
                 ` : children.map((prm, pIdx) => {
                   const linkedMec = topic.mechanisms.find(m => m.parentId === prm.id);
                   return `
                     <div class="rounded-xl bg-white border border-slate-200 p-2.5 space-y-2 shadow-2xs">
                       <div class="flex items-start gap-2">
                         <span class="mt-2 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-black shrink-0">
-                          L2 ${invIdx + 1}-${pIdx + 1}
+                          분해 ${invIdx + 1}-${pIdx + 1}
                         </span>
                         <textarea rows="1" oninput="updatePremiseContent('${prm.id}', this.value); autoResize(this)"
                           placeholder="${escapeHtml(domain.placeholders.premise)}"
@@ -1633,11 +1689,11 @@
 
                       <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                         <span class="text-[11px] font-bold ${linkedMec ? 'text-indigo-700' : 'text-slate-400'}">
-                          ${linkedMec ? '✓ 3단계 역설계 카드와 연결됨' : '미연결'}
+                          ${linkedMec ? '✓ 3단계 인과 조립 카드와 연결됨' : '미연결 (분해 완료 시 3단계로 전송)'}
                         </span>
                         <button type="button" onclick="sendPremiseToReverseEng('${prm.id}', true)"
-                          class="px-3 py-1.5 rounded-lg ${linkedMec ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-indigo-600 hover:bg-indigo-700 text-white'} active:scale-95 text-[11px] font-extrabold transition">
-                          ${linkedMec ? '⚙️ 연결된 역설계 카드 보기' : '⚙️ 역설계로 보내기'}
+                          class="px-3 py-1.5 rounded-lg ${linkedMec ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-indigo-600 hover:bg-indigo-700 text-white'} active:scale-95 text-[11px] font-extrabold whitespace-nowrap transition">
+                          ${linkedMec ? '⚙️ 연결된 인과 조립 카드 보기' : '⚙️ 3단계 인과 조립으로 보내기'}
                         </button>
                       </div>
                     </div>
@@ -1649,19 +1705,19 @@
         }).join('');
       }
 
-      // 7. STEP 3: 역설계 메커니즘 카드 목록
+      // 7. STEP 3: 순차적 인과 연쇄 재조립 카드 목록
       const mecContainer = document.getElementById('container-mechanisms');
       if (topic.mechanisms.length === 0) {
         mecContainer.innerHTML = `
           <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
-            상단의 <strong class="text-indigo-700">[⚡ 2단계 분해단위 전체 일괄 역설계]</strong> 버튼을 누르면 모든 분해 단위가 즉시 역설계 카드로 생성됩니다.
+            상단의 <strong class="text-indigo-700">[⚡ 2단계 분해단위 전체 일괄 인과 조립]</strong> 버튼을 누르면 모든 최소 분해 단위가 순차적 인과 조립 카드로 생성됩니다.
           </div>
         `;
       } else {
         mecContainer.innerHTML = topic.mechanisms.map((mec, idx) => {
           const parentPrm = topic.premises.find(p => p.id === mec.parentId);
           const badgeLabel = parentPrm
-            ? (parentPrm.text.trim() || '(2단계 분해 전제 미입력)')
+            ? (parentPrm.text.trim() || '(2단계 분해 단위 미입력)')
             : (mec.premiseLabel || '');
 
           return `
@@ -1669,20 +1725,20 @@
               <div class="flex flex-col gap-2 border-b border-slate-200 pb-2.5">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-black">역설계 #${idx + 1}</span>
+                    <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-black">인과 연쇄 #${idx + 1}</span>
                     ${parentPrm
-                      ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">🔗 2단계 전제 연결됨</span>`
-                      : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">수동 카드</span>`
+                      ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">🔗 2단계 분해단위 연결됨</span>`
+                      : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">수동 인과 카드</span>`
                     }
                   </div>
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
                     <button type="button" onclick="copySinglePremisePrompt('${mec.id}')"
-                      class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 active:scale-95 text-[11px] font-bold text-slate-700 border border-slate-300 transition">
-                      📋 이 전제 역설계 질문 복사
+                      class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 active:scale-95 text-[11px] font-bold text-slate-700 border border-slate-300 whitespace-nowrap transition">
+                      📋 이 단위 인과 질문 복사
                     </button>
                     <button type="button" id="btn-draft-${mec.id}" onclick="generateSinglePremiseAiDraft('${mec.id}')"
-                      class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-[11px] font-extrabold text-white transition">
-                      ✨ AI 역설계 초안
+                      class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-[11px] font-extrabold text-white whitespace-nowrap transition">
+                      ✨ AI 인과 초안
                     </button>
                     <button type="button" onclick="removeItem('mechanisms', '${mec.id}')" title="삭제"
                       class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold text-base">×</button>
@@ -1692,7 +1748,7 @@
                 ${badgeLabel ? `
                   <div class="w-full overflow-hidden">
                     <span class="badge-ellipsis text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1" title="${escapeHtml(badgeLabel)}">
-                      연결 전제: ${escapeHtml(badgeLabel)}
+                      출발 분해단위(원인): ${escapeHtml(badgeLabel)}
                     </span>
                   </div>
                 ` : ''}
@@ -1702,21 +1758,21 @@
 
               <div class="space-y-2.5">
                 <div>
-                  <label class="block text-[11px] font-extrabold text-sky-800 mb-1">1) 작동 조건 (If / 변수)</label>
+                  <label class="block text-[11px] font-extrabold text-sky-800 mb-1">1) 발동 조건 (원인 · If)</label>
                   <textarea rows="1" oninput="updateItemField('mechanisms', '${mec.id}', 'condition', this.value); autoResize(this)"
                     placeholder="${escapeHtml(domain.placeholders.condition)}"
                     class="auto-resize-field bg-white text-xs sm:text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">${escapeHtml(mec.condition || '')}</textarea>
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-extrabold text-indigo-800 mb-1">2) 인과 메커니즘 (How / 작동 원리)</label>
+                  <label class="block text-[11px] font-extrabold text-indigo-800 mb-1">2) 순차적 인과 과정 (과정 · How)</label>
                   <textarea rows="1" oninput="updateItemField('mechanisms', '${mec.id}', 'process', this.value); autoResize(this)"
                     placeholder="${escapeHtml(domain.placeholders.process)}"
                     class="auto-resize-field bg-white text-xs sm:text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">${escapeHtml(mec.process || '')}</textarea>
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-extrabold text-emerald-800 mb-1">3) 발현 결과 (Then / 출력)</label>
+                  <label class="block text-[11px] font-extrabold text-emerald-800 mb-1">3) 최종 발현 결과 (결과 · Then)</label>
                   <textarea rows="1" oninput="updateItemField('mechanisms', '${mec.id}', 'outcome', this.value); autoResize(this)"
                     placeholder="${escapeHtml(domain.placeholders.outcome)}"
                     class="auto-resize-field bg-white text-xs sm:text-sm text-slate-900 border border-slate-300 rounded-lg px-3 py-2">${escapeHtml(mec.outcome || '')}</textarea>
@@ -1898,6 +1954,19 @@
       if (state.activeTab === 'diagram') renderSvgTree();
     }
 
+    function resetCurrentTopicToDefault() {
+      const current = getActiveTopic();
+      const idx = state.topics.findIndex(t => t.id === current.id);
+      if (idx === -1) return;
+      const fresh = buildDefaultTopic(current.domain, current.title);
+      fresh.id = current.id;
+      state.topics[idx] = fresh;
+      saveState();
+      renderAll();
+      if (state.activeTab === 'diagram') renderSvgTree();
+      showToast('현재 주제의 내용을 기본 샘플 구조로 초기화했습니다.');
+    }
+
     /* 주제 전환/생성/수정/삭제 */
     function switchTopic(topicId) {
       state.activeTopicId = topicId;
@@ -1983,7 +2052,7 @@
     }
 
     /* ==========================================================================
-       10. 내 기록 전체 한눈에 보기 모달
+       10. 전체 기록 한눈에 보기 모달
        ========================================================================== */
     function openFullRecordModal() {
       const topic = getActiveTopic();
@@ -2004,7 +2073,7 @@
             <div class="pl-3 border-l-2 border-amber-300 space-y-2">
               ${kids.map((k, kIdx) => `
                 <div class="bg-white border border-slate-200 rounded-lg p-2.5 safe-wrap">
-                  <strong class="text-amber-700 mr-1">[L2 ${idx + 1}-${kIdx + 1}]</strong>${escapeHtml(k.text || '(미입력)')}
+                  <strong class="text-amber-700 mr-1">[역설계 분해 ${idx + 1}-${kIdx + 1}]</strong>${escapeHtml(k.text || '(미입력)')}
                 </div>
               `).join('') || '<div class="text-xs text-slate-400">하위 분해단위 없음</div>'}
             </div>
@@ -2014,10 +2083,10 @@
 
       const mecHtml = topic.mechanisms.map((m, i) => `
         <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5 space-y-1.5">
-          <div class="font-extrabold text-indigo-900 text-xs safe-wrap">⚙️ 역설계 #${i + 1} ${m.premiseLabel ? `(연결 전제: ${escapeHtml(m.premiseLabel)})` : ''}</div>
-          ${m.condition ? `<div class="safe-wrap"><strong class="text-sky-800">• 작동 조건(If):</strong> ${escapeHtml(m.condition)}</div>` : ''}
-          ${m.process ? `<div class="safe-wrap"><strong class="text-indigo-800">• 인과 메커니즘(How):</strong> ${escapeHtml(m.process)}</div>` : ''}
-          ${m.outcome ? `<div class="safe-wrap"><strong class="text-emerald-800">• 발현 결과(Then):</strong> ${escapeHtml(m.outcome)}</div>` : ''}
+          <div class="font-extrabold text-indigo-900 text-xs safe-wrap">⚙️ 인과 연쇄 #${i + 1} ${m.premiseLabel ? `(출발 분해단위: ${escapeHtml(m.premiseLabel)})` : ''}</div>
+          ${m.condition ? `<div class="safe-wrap"><strong class="text-sky-800">• 발동 조건(원인):</strong> ${escapeHtml(m.condition)}</div>` : ''}
+          ${m.process ? `<div class="safe-wrap"><strong class="text-indigo-800">• 순차적 인과 과정:</strong> ${escapeHtml(m.process)}</div>` : ''}
+          ${m.outcome ? `<div class="safe-wrap"><strong class="text-emerald-800">• 최종 발현 결과:</strong> ${escapeHtml(m.outcome)}</div>` : ''}
         </div>
       `).join('');
 
@@ -2050,8 +2119,8 @@
           <div class="text-base sm:text-lg font-black text-slate-900 safe-wrap">${escapeHtml(topic.title)}</div>
         </div>
         ${srcHtml ? `<div class="space-y-2"><h4 class="text-xs font-extrabold text-slate-500">STEP 1-A · 1급 자료</h4>${srcHtml}</div>` : ''}
-        <div class="space-y-2"><h4 class="text-xs font-extrabold text-emerald-700">STEP 1-B & 2 · 불변 교집합 및 분해 단위</h4>${treeHtml}</div>
-        ${mecHtml ? `<div class="space-y-2"><h4 class="text-xs font-extrabold text-indigo-700">STEP 3 · 역설계 메커니즘</h4>${mecHtml}</div>` : ''}
+        <div class="space-y-2"><h4 class="text-xs font-extrabold text-emerald-700">STEP 1-B 불변 교집합 → STEP 2 최소 단위 순차 분해(역설계)</h4>${treeHtml}</div>
+        ${mecHtml ? `<div class="space-y-2"><h4 class="text-xs font-extrabold text-indigo-700">STEP 3 · 순차적 인과 연쇄 재조립</h4>${mecHtml}</div>` : ''}
         ${falHtml ? `<div class="space-y-2"><h4 class="text-xs font-extrabold text-rose-700">STEP 4-A · 반증 조건</h4>${falHtml}</div>` : ''}
         ${finHtml ? `<div class="space-y-2"><h4 class="text-xs font-extrabold text-violet-700">STEP 4-B · 최종 제1원리 선언문</h4>${finHtml}</div>` : ''}
         ${coachHtml ? `<div class="space-y-2 pt-3 border-t border-slate-200"><h4 class="text-xs font-extrabold text-indigo-700">저장된 AI 코칭 기록</h4>${coachHtml}</div>` : ''}
@@ -2065,7 +2134,7 @@
     }
 
     /* ==========================================================================
-       11. 4계층 인터랙티브 SVG 트리 다이어그램 (줄바꿈 & 가변 높이 계산)
+       11. 4계층 인터랙티브 SVG 트리 다이어그램 (가변 높이 & 말줄임 없음)
        ========================================================================== */
     function splitLinesByWidth(text, maxChars = 20) {
       const clean = cleanTextOutput(text);
@@ -2091,9 +2160,9 @@
       if (!svg) return;
       const topic = getActiveTopic();
 
-      const NODE_W = 236;
+      const NODE_W = 240;
       const H_GAP = 24;
-      const V_GAP = 52;
+      const V_GAP = 54;
       const PAD = 30;
 
       const level4Nodes = [
@@ -2137,8 +2206,8 @@
                 id: mec.id,
                 level: 3,
                 kind: 'mechanism',
-                badge: `L3 역설계 ${invIdx + 1}-${pIdx + 1}-${mIdx + 1}`,
-                text: formatMechanismOneLine(mec) || '(역설계 조건·과정·결과 입력)',
+                badge: `L3 인과조립 ${invIdx + 1}-${pIdx + 1}-${mIdx + 1}`,
+                text: formatMechanismOneLine(mec) || '(발동조건·인과과정·발현결과 입력)',
                 fill: '#f0f9ff',
                 stroke: '#0284c7',
                 badgeBg: '#e0f2fe',
@@ -2150,7 +2219,7 @@
               id: prm.id,
               level: 2,
               kind: 'premise',
-              badge: `L2 분해단위 ${invIdx + 1}-${pIdx + 1}`,
+              badge: `L2 역설계분해 ${invIdx + 1}-${pIdx + 1}`,
               text: prm.text,
               fill: '#fffbeb',
               stroke: '#d97706',
@@ -2178,8 +2247,8 @@
         id: mec.id,
         level: 3,
         kind: 'mechanism',
-        badge: `L3 수동역설계 #${idx + 1}`,
-        text: formatMechanismOneLine(mec) || '(역설계 내용 입력)',
+        badge: `L3 수동인과조립 #${idx + 1}`,
+        text: formatMechanismOneLine(mec) || '(인과 조립 내용 입력)',
         fill: '#f0f9ff',
         stroke: '#0284c7',
         badgeBg: '#e0f2fe',
@@ -2387,9 +2456,9 @@
             class="auto-resize-field bg-slate-50 text-slate-900 text-sm font-bold rounded-xl p-3 border border-slate-300">${escapeHtml(inv.text)}</textarea>
         `;
         extra.innerHTML = `
-          <button type="button" onclick="addPremiseItem('${inv.id}', ''); closeTreeNodeModal(); renderSvgTree(); showToast('하위 분해 단위가 추가되었습니다.');"
+          <button type="button" onclick="addPremiseItem('${inv.id}', ''); closeTreeNodeModal(); renderSvgTree(); showToast('하위 역설계 분해 단위가 추가되었습니다.');"
             class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-extrabold">
-            + 하위 분해단위(L2) 추가
+            + 하위 역설계 분해단위(L2) 추가
           </button>
         `;
         delBtn.onclick = () => {
@@ -2408,7 +2477,7 @@
       } else if (kind === 'premise') {
         const prm = topic.premises.find(p => p.id === id);
         if (!prm) return;
-        badge.textContent = 'L2 · 분해 단위 편집';
+        badge.textContent = 'L2 · 역설계 분해 단위 편집';
         body.innerHTML = `
           <textarea id="tm-main" rows="3" oninput="autoResize(this)"
             class="auto-resize-field bg-slate-50 text-slate-900 text-sm rounded-xl p-3 border border-slate-300">${escapeHtml(prm.text)}</textarea>
@@ -2416,7 +2485,7 @@
         extra.innerHTML = `
           <button type="button" onclick="prm.text = document.getElementById('tm-main').value; sendPremiseToReverseEng('${prm.id}', false); closeTreeNodeModal(); renderSvgTree();"
             class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">
-            ⚙️ 이 전제를 3단계 역설계 노드로 연결
+            ⚙️ 이 단위를 3단계 인과 조립 노드로 연결
           </button>
         `;
         delBtn.onclick = () => {
@@ -2434,21 +2503,21 @@
       } else if (kind === 'mechanism') {
         const mec = topic.mechanisms.find(m => m.id === id);
         if (!mec) return;
-        badge.textContent = 'L3 · 역설계 메커니즘 편집';
+        badge.textContent = 'L3 · 순차적 인과 연쇄 편집';
         body.innerHTML = `
           <div class="space-y-2">
             <div>
-              <label class="block text-[11px] font-bold text-sky-800 mb-1">1) 작동 조건 (If)</label>
+              <label class="block text-[11px] font-bold text-sky-800 mb-1">1) 발동 조건 (원인 · If)</label>
               <textarea id="tm-cond" rows="2" oninput="autoResize(this)"
                 class="auto-resize-field bg-slate-50 text-slate-900 text-xs sm:text-sm rounded-xl p-2.5 border border-slate-300">${escapeHtml(mec.condition || '')}</textarea>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-indigo-800 mb-1">2) 인과 메커니즘 (How)</label>
+              <label class="block text-[11px] font-bold text-indigo-800 mb-1">2) 순차적 인과 과정 (과정 · How)</label>
               <textarea id="tm-proc" rows="2" oninput="autoResize(this)"
                 class="auto-resize-field bg-slate-50 text-slate-900 text-xs sm:text-sm rounded-xl p-2.5 border border-slate-300">${escapeHtml(mec.process || '')}</textarea>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-emerald-800 mb-1">3) 발현 결과 (Then)</label>
+              <label class="block text-[11px] font-bold text-emerald-800 mb-1">3) 최종 발현 결과 (결과 · Then)</label>
               <textarea id="tm-out" rows="2" oninput="autoResize(this)"
                 class="auto-resize-field bg-slate-50 text-slate-900 text-xs sm:text-sm rounded-xl p-2.5 border border-slate-300">${escapeHtml(mec.outcome || '')}</textarea>
             </div>
@@ -2457,7 +2526,7 @@
         delBtn.onclick = () => {
           removeItem('mechanisms', mec.id);
           closeTreeNodeModal();
-          showToast('역설계 노드를 삭제했습니다.');
+          showToast('인과 조립 노드를 삭제했습니다.');
         };
         saveBtn.onclick = () => {
           mec.condition = document.getElementById('tm-cond').value;
@@ -2467,7 +2536,7 @@
           renderAll();
           renderSvgTree();
           closeTreeNodeModal();
-          showToast('역설계 메커니즘이 수정되었습니다.');
+          showToast('순차적 인과 연쇄가 수정되었습니다.');
         };
       } else {
         const key = kind === 'falsification' ? 'falsifications' : 'finalPrinciples';
@@ -2531,7 +2600,7 @@
 
     function exportBackupJson() {
       const payload = {
-        app: 'Principle OS v2.9',
+        app: 'Principle OS v3.1',
         exportedAt: new Date().toISOString(),
         topics: state.topics
       };
@@ -2539,7 +2608,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `principle-os-v2.9-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `principle-os-v3.1-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('전체 주제 JSON 백업 파일이 다운로드되었습니다.');
